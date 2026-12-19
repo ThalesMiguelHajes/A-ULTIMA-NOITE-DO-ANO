@@ -12,6 +12,6 @@ export const profiles: ProfileSource[] = [
   { id: 'j2', pin: '1758', characterName: 'Leroy Pinheiro Zuch', displayName: 'Leroy Pinheiro Zuch', chalet: 'Chalé 01' },
   { id: 'j3', pin: '6043', characterName: 'Caio Henrique Dos Santos', displayName: 'Caio Henrique Dos Santos', chalet: 'Chalé 02' },
   { id: 'j4', pin: '9271', characterName: 'Agnes Andrade', displayName: 'Agnes Andrade', chalet: 'Chalé 02' },
-  { id: 'j5', pin: '3569', characterName: 'Hóspede 05', displayName: 'Hóspede 05', chalet: 'Chalé 03', notes: 'Nome do personagem a definir.' },
+  { id: 'j5', pin: '3569', characterName: 'Kim Min-ho', displayName: 'Kim Min-ho', chalet: 'Chalé 03' },
   { id: 'j6', pin: '7482', characterName: 'Hóspede 06', displayName: 'Hóspede 06', chalet: 'Chalé 03', notes: 'Nome do personagem a definir.' },
 ];

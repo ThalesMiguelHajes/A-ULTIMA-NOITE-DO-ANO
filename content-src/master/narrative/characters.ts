@@ -27,6 +27,15 @@ export const characterSeeds: Record<string, Record<string, string>> = {
     gift: 'Um livro, de qualquer gênero.',
     notes: 'Origem: Militar. AGI 3, FOR 3, INT 2, PRE 0, VIG 2. Personalidade extremamente carinhosa.',
   },
+  j5: {
+    character: 'Kim Min-ho', age: '27', klass: 'Especialista', trail: 'Atirador de Elite', nex: '20%', patente: 'Operador',
+    appearance: 'Homem coreano, de porte esguio e atlético, cabelo preto desalinhado e brincos discretos. Usa uma faixa cobrindo um dos olhos, onde tem uma cicatriz. Na viagem: blusa escura de gola alta, jaqueta quente e impermeável, calça resistente e botas, com uma camada extra para o frio da noite.',
+    object: 'Um isqueiro antigo que pertencia ao parceiro que desapareceu.',
+    happyMemory: 'Depois de uma missão difícil, dividiu uma refeição de madrugada com a equipe e percebeu que já se sentia parte do grupo.',
+    forget: 'O momento em que fugiu ferido, sem conseguir voltar para procurar o parceiro.',
+    couldntLose: 'A irmã mais nova, que vive na Coreia.',
+    gift: 'Uma câmera analógica pequena, para tirar uma foto da equipe.',
+  },
   j4: {
     player: 'Rapayo/Moon', character: 'Agnes Andrade', klass: 'Ocultista', nex: '20%', patente: 'Operador',
     pv: '22', pvMax: '22', san: '35', sanMax: '35', pe: '28', peMax: '28',

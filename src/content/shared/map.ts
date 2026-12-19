@@ -53,7 +53,7 @@ export const secretSanta: Record<string, { target: string; preferences: string; 
   j1: { target: 'j2', preferences: 'Qualquer artigo relacionado a metal ou nu-metal.', message: 'Feliz Natal! Que o ano novo seja mais tranquilo que esse. 🎄' },
   j2: { target: 'j3', preferences: 'Um livro, de qualquer gênero.', message: 'Obrigado por segurar as pontas esse ano!' },
   j3: { target: 'j4', preferences: 'Vinho, música antiga e qualquer coisa com araucária.', message: 'Que venham dias mais calmos!' },
-  j4: { target: 'j5', preferences: 'Canecas, chás e cadernos de capa dura.', message: 'Você merece um descanso de verdade.' },
+  j4: { target: 'j5', preferences: 'Uma câmera analógica pequena, para tirar uma foto da equipe.', message: 'Você merece um descanso de verdade.' },
   j5: { target: 'j1', preferences: 'Prensa francesa portátil e café artesanal da serra.', message: 'Boas festas! Nada de trabalho até janeiro. 😄' },
   // j6: cadastrado, mas fora do sorteio desta sessão (5 jogadores).
 };
