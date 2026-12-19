@@ -1,0 +1,11 @@
+{
+  "name": "Pousada Vale do Cedro",
+  "short_name": "Vale do Cedro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#132C24",
+  "theme_color": "#132C24",
+  "lang": "pt-BR",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
