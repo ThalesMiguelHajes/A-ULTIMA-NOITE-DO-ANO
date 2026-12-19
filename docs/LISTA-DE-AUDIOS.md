@@ -26,7 +26,6 @@ aquela aba do navegador, sem upload).
 | 99.90 | `radio-9990.mp3` | Música com falhas |
 | 101.37 | `radio-10137.mp3` | Registro científico |
 | 102.60 | `radio-10260.mp3` | Sons da própria pousada |
-| 104.73 | `radio-10473.mp3` | Conversa de um ciclo anterior (a partir do ciclo 3) |
 | 105.50 | `radio-10550.mp3` | Música ambiente |
 | 106.66 | `radio-10666.mp3` | Contagem regressiva |
 | 107.93 | `radio-10793.mp3` | Pedido de socorro de Lívia |
@@ -41,6 +40,9 @@ aquela aba do navegador, sem upload).
 | fita-04 | `fita-04.mp3` | Sem etiqueta |
 | fita-05 | `fita-05.mp3` | Emergência |
 | fita-06 | `fita-06.mp3` | Lívia — para vocês |
+
+Gravação anual de Lívia e Beatriz (dezembro de 2024), tocada pelo mestre na
+biblioteca de efeitos e no acontecimento do ciclo 04: `recordings/memoria-2024.mp3`.
 
 ## Soundboard do mestre (`public/assets/audio/`)
 

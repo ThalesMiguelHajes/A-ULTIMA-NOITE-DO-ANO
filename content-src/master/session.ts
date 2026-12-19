@@ -41,7 +41,6 @@ Entretanto, observamos uma exceção.
 
 Os registros magnéticos permanecem intactos após o reinício."` },
   { freq: '102.60', title: 'Sons da própria pousada', file: 'radio-10260.mp3', description: 'Captação ao vivo de sons da pousada (risos, taças, lareira).', clue: 'Às vezes toca o que vai acontecer em alguns minutos.', script: '—', cycles: 'Todos' },
-  { freq: '104.73', title: 'Conversa de um ciclo anterior', file: 'radio-10473.mp3', description: 'Espaço para uma conversa fornecida pelo mestre (gravar os próprios jogadores!).', clue: 'Os personagens ouvem a si mesmos.', script: '[Preparar: conversa gravada pelo mestre — idealmente trechos dos próprios jogadores em sessão anterior.]', cycles: 'Ciclo 03+' },
   { freq: '105.50', title: 'Música ambiente', file: 'radio-10550.mp3', description: 'Lounge suave.', clue: 'Nenhuma.', script: '—', cycles: 'Todos' },
   { freq: '106.66', title: 'Contagem regressiva', file: 'radio-10666.mp3', description: 'Voz neutra conta de dez a um.', clue: 'Toca em todos os rádios às 23h50.', cycles: 'Todos', script: `"Dez. Nove. Oito. Sete. Seis. Cinco. Quatro. Três. Dois. Um."
 
@@ -168,6 +167,7 @@ export const sounds: SoundDef[] = [
   s('fx-grito', 'Grito', 'efeito', 'effects/grito.mp3', false, 'scream'),
   s('fx-lampadas', 'Lâmpadas estourando', 'efeito', 'effects/lampadas.mp3', false, 'pop'),
   s('fx-reinicio', 'Reinício temporal', 'efeito', 'effects/reinicio.mp3', false, 'rewind'),
+  s('grav-2024', 'Gravação anual — dezembro de 2024', 'gravacao', 'recordings/memoria-2024.mp3', false, 'tape-memoria', 0.9),
 ];
 
 export const checklist: ChecklistItem[] = [
@@ -178,7 +178,6 @@ export const checklist: ChecklistItem[] = [
   { id: 'c5', group: 'Técnico', text: 'Celulares dos jogadores carregados e com o portal salvo na tela inicial.' },
   { id: 'c6', group: 'Conteúdo', text: 'Definir nomes dos personagens (content-src/profiles.ts).' },
   { id: 'c7', group: 'Conteúdo', text: 'Gravar ou escolher os áudios das frequências e fitas (docs/LISTA-DE-AUDIOS.md).' },
-  { id: 'c8', group: 'Conteúdo', text: 'Preparar a conversa de 104.73 MHz.' },
   { id: 'c9', group: 'Conteúdo', text: 'Revisar ficha de O Último Instante (pendente de balanceamento).' },
   { id: 'c10', group: 'Mesa', text: 'Fichas dos personagens NEX 20% prontas.' },
   { id: 'c11', group: 'Mesa', text: 'Imprimir QR Codes dos eventos (opcional).' },

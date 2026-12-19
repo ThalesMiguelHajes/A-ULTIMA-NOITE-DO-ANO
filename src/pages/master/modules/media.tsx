@@ -188,6 +188,7 @@ export function SoundboardModule(ctx: MasterCtx) {
       <section>
         <h2 className="m-h2">Gravações</h2>
         <div className="sb-grid">
+          {sounds.filter((s) => s.category === 'gravacao').map(card)}
           {vault.tapes.map((t) => card({ id: `tape-${t.id}`, name: `${t.label} — ${t.title}`, category: 'gravacao', file: `recordings/${t.file}`, loop: false, volume: 0.9, recipe: `tape-${t.id}` }))}
           {stations.map((s) => card({ id: `radio-${s.freq.toFixed(2)}`, name: `Rádio ${s.freq.toFixed(2)}`, category: 'gravacao', file: `radio/${s.file}`, loop: true, volume: 0.8, recipe: s.recipe }))}
         </div>
