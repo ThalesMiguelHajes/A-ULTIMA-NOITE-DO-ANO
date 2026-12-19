@@ -43,7 +43,7 @@ export interface NarrativeState {
 
 export function createNarrativeState(): NarrativeState {
   return {
-    status: {}, hNotes: {}, visited: {}, everVisited: [], variant: {}, envNotes: {}, currentEnv: 'estrada', objects: {}, blackout: 'auto', cycleStartedAt: new Date().toISOString(),
+    status: {}, hNotes: {}, visited: {}, everVisited: [], variant: {}, envNotes: {}, currentEnv: 'estrada', objects: {}, blackout: 'auto', cycleStartedAt: '',
     npcManual: {}, groups: [], focusGroup: null, clues: {}, procedure: {},
     characters: Object.fromEntries(PLAYER_IDS.map((p) => [p, emptySheet()])),
     snapshots: [], customCycles: [], patch: emptyPatch(), quickNotes: '', endModalSeen: {},
