@@ -15,7 +15,7 @@ import {
 import { useNar } from './useNar';
 import { Txt } from './parts';
 
-const pname = (ctx: MasterCtx, p: PlayerId) => ctx.ms.nar.characters[p]?.character || profilesBundle.profiles.find((x) => x.id === p)?.characterName || p;
+const pname = (ctx: MasterCtx, p: PlayerId) => ctx.ms.nar.characters[p]?.character || ctx.vault.narrative.characters?.[p]?.character || profilesBundle.profiles.find((x) => x.id === p)?.characterName || p;
 
 /* ================================================================== */
 /* NPCs: onde estão + rotinas + fichas                                 */
@@ -293,7 +293,9 @@ const SHEET_FIELDS: [keyof CharacterSheet, string, 'text' | 'area' | 'num'][] = 
 export function CharactersModule(ctx: MasterCtx) {
   const nar = useNar(ctx);
   const [sel, setSel] = useState<PlayerId>((ctx.focus as PlayerId) || 'j1');
-  const sheet = nar.n.characters[sel] ?? emptySheet();
+  const seed = (nar.nv.characters?.[sel] ?? {}) as Partial<CharacterSheet>;
+  const stored = nar.n.characters[sel] ?? emptySheet();
+  const sheet = Object.fromEntries(Object.entries({ ...emptySheet(), ...stored }).map(([k, v]) => [k, v === '' && seed[k as keyof CharacterSheet] != null ? seed[k as keyof CharacterSheet] : v])) as unknown as CharacterSheet;
   const set = (k: keyof CharacterSheet, v: string | number) => nar.setNar((x) => ({ ...x, characters: { ...x.characters, [sel]: { ...(x.characters[sel] ?? emptySheet()), [k]: v } } }));
   return (
     <div className="m-page">

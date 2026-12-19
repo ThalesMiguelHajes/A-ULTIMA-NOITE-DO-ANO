@@ -174,4 +174,6 @@ export interface NarrativeVault {
   finals: FinalCondition[];
   collapseIdeas: string[];
   timeCosts: { label: string; minutes: number }[];
+  /** Valores iniciais das fichas (privados, só no cofre do mestre). */
+  characters?: Record<string, Record<string, string>>;
 }

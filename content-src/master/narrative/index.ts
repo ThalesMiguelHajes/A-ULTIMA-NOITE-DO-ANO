@@ -3,6 +3,7 @@ import { baseTimeline } from './timeline';
 import { narrativeCycles, collapseIdeas } from './cycles';
 import { environmentsA } from './environments-a';
 import { environmentsB } from './environments-b';
+import { characterSeeds } from './characters';
 import { routines, clues, mysteries, procedure, finals, timeCosts } from './investigation';
 
 export const narrative: NarrativeVault = {
@@ -16,4 +17,5 @@ export const narrative: NarrativeVault = {
   finals,
   collapseIdeas,
   timeCosts,
+  characters: characterSeeds,
 };
