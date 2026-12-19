@@ -10,7 +10,7 @@
     "build": "npm run content && tsc -b && vite build && tsx scripts/postbuild.ts",
     "preview": "vite preview",
     "test": "npm run content && vitest run",
-    "lint": "eslint . && tsc -b --noEmit",
+    "lint": "npm run content && eslint . && tsc -b --noEmit",
     "validate": "tsx scripts/build-content.ts --check"
   },
   "dependencies": {
