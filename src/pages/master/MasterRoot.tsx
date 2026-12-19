@@ -2,23 +2,29 @@ import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetSt
 import { Sigil, type Element } from '../../components/Sigils';
 import {
   BookOpen, Calendar, Clapperboard, Compass, Dices, Eye, FileSearch, FlaskConical, Gauge, Ghost, Hourglass, KeyRound, LayoutDashboard, ListChecks,
-  LogOut, Map as MapIcon, Menu, MessageSquare, Minus, Music, NotebookPen, Radio, Search, Settings, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag, RotateCcw,
+  LogOut, Map as MapIcon, Menu, MessageSquare, Music, Play, DoorOpen, Split, IdCard, Lock, Target, History, PenLine, ListOrdered, NotebookPen, Radio, Search, Settings, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag,
 } from 'lucide-react';
 import type { MasterVault } from '../../types';
 import { openMasterVault } from '../../services/vault';
 import { usePersistent } from '../../hooks/usePersistent';
 import { createMasterState, migrateMasterState, type MasterState } from './masterState';
 import { Modal, Spinner, toast } from '../../components/ui';
-import { cycleLabel, fmtTime, parseTime, CYCLE_START } from '../../utils/time';
+import { fmtTime } from '../../utils/time';
 import { uid } from '../../utils/random';
 import { DiceTool, type DiceHost } from '../../features/dice/DiceTool';
 import { Overview, StoryModule, GuideModule, ChecklistModule, NotesModule } from './modules/docs';
 import { SceneModule, TimelineModule, CyclesModule } from './modules/scenes';
-import { NpcModule, LocationsModule, EvidenceModule, TestsModule, AnomaliesModule } from './modules/world';
+import { LocationsModule, EvidenceModule, TestsModule, AnomaliesModule } from './modules/world';
 import { RadioModule, RecordingsModule, SoundboardModule } from './modules/media';
 import { EventsModule, MessagesModule, PlayersModule, PreviewModule } from './modules/control';
 import { DiceModule, CombatModule, OutcomesModule, SettingsModule } from './modules/session';
 import { buildSearchIndex, type SearchHit } from './search';
+import { useNar } from './narrative/useNar';
+import { NarrativeBar, IntervalReview, EndOfInterval, CycleChange, type PendingTime } from './narrative/TimeFlow';
+import { ConductModule, NarrativeTimelineModule, EnvironmentsModule, SecretsModule } from './narrative/ConductPages';
+import { NpcRoutinesModule, GroupsModule, CluesModule, ProcedureModule, CharactersModule, CycleHistoryModule } from './narrative/TablePages';
+import { NarrativeEditorModule } from './narrative/EditorPage';
+import { happeningsBetween } from '../../features/narrative/engine';
 
 export interface MasterCtx {
   vault: MasterVault;
@@ -31,28 +37,41 @@ export interface MasterCtx {
   setOverride: (key: string, value: string | null) => void;
   log: (text: string) => void;
   diceHost: DiceHost;
+  /** Pede para mudar o horário: revisa os acontecimentos do intervalo antes. */
+  requestTime: (to: number) => void;
 }
 
 export type ModuleKey =
+  | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
   | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview';
 
-const GROUP_ELEMENT: Record<string, Element> = { Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
+const GROUP_ELEMENT: Record<string, Element> = { Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
 export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen; group: string }[] = [
-  { key: 'visao', label: 'Visão geral', icon: LayoutDashboard, group: 'Sessão' },
-  { key: 'cena', label: 'Cena atual', icon: Clapperboard, group: 'Sessão' },
-  { key: 'linha', label: 'Linha do tempo', icon: Calendar, group: 'Sessão' },
-  { key: 'ciclos', label: 'Ciclos', icon: Hourglass, group: 'Sessão' },
+  { key: 'conduzir', label: 'Conduzir sessão', icon: Play, group: 'Conduzir' },
+  { key: 'linha', label: 'Linha do tempo', icon: Calendar, group: 'Conduzir' },
+  { key: 'ambientes', label: 'Ambientes', icon: DoorOpen, group: 'Conduzir' },
+  { key: 'npcs', label: 'NPCs', icon: Ghost, group: 'Conduzir' },
+  { key: 'grupos', label: 'Grupos separados', icon: Split, group: 'Conduzir' },
+  { key: 'personagens', label: 'Personagens', icon: IdCard, group: 'Conduzir' },
+  { key: 'pistas', label: 'Pistas', icon: Search, group: 'Investigação' },
+  { key: 'segredos', label: 'Segredos', icon: Lock, group: 'Investigação' },
+  { key: 'procedimento', label: 'Procedimento e finais', icon: Target, group: 'Investigação' },
+  { key: 'historico', label: 'Histórico de ciclos', icon: History, group: 'Investigação' },
+  { key: 'editor', label: 'Editor narrativo', icon: PenLine, group: 'Investigação' },
+  { key: 'visao', label: 'Visão geral', icon: LayoutDashboard, group: 'Roteiro' },
+  { key: 'cena', label: 'Cenas do roteiro', icon: Clapperboard, group: 'Roteiro' },
+  { key: 'roteiro', label: 'Roteiro das cenas', icon: ListOrdered, group: 'Roteiro' },
+  { key: 'ciclos', label: 'Ciclos (reinício)', icon: Hourglass, group: 'Roteiro' },
   { key: 'jogadores', label: 'Jogadores', icon: Users, group: 'Controle' },
   { key: 'eventos', label: 'Eventos', icon: KeyRound, group: 'Controle' },
   { key: 'mensagens', label: 'Mensagens individuais', icon: MessageSquare, group: 'Controle' },
   { key: 'preview', label: 'Ver como jogador', icon: Eye, group: 'Controle' },
   { key: 'historia', label: 'História completa', icon: BookOpen, group: 'Consulta' },
   { key: 'guia', label: 'Guia de condução', icon: Compass, group: 'Consulta' },
-  { key: 'npcs', label: 'NPCs', icon: Ghost, group: 'Consulta' },
   { key: 'locais', label: 'Locais', icon: MapIcon, group: 'Consulta' },
-  { key: 'evidencias', label: 'Evidências', icon: FileSearch, group: 'Consulta' },
+  { key: 'evidencias', label: 'Evidências (cartões)', icon: FileSearch, group: 'Consulta' },
   { key: 'testes', label: 'Testes', icon: Gauge, group: 'Consulta' },
   { key: 'anomalias', label: 'Anomalias', icon: FlaskConical, group: 'Consulta' },
   { key: 'radio', label: 'Rádio', icon: Radio, group: 'Áudio' },
@@ -85,13 +104,15 @@ export default function MasterRoot({ masterKey, onLogout }: { masterKey: string;
 
 function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => void }) {
   const [ms, setMs] = usePersistent<MasterState>('mestre', 'state', createMasterState, migrateMasterState);
-  const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'visao');
+  const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'conduzir');
   const [focus, setFocus] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [reading, setReading] = useState<{ title: string; text: string } | null>(null);
   const [diceOpen, setDiceOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [timeInput, setTimeInput] = useState('');
+  const [pendingT, setPendingT] = useState<PendingTime | null>(null);
+  const [endOpen, setEndOpen] = useState(false);
+  const [cycleKind, setCycleKind] = useState<'advance' | 'restart' | null>(null);
 
   useEffect(() => sessionStorage.setItem('vdc:mod', mod), [mod]);
   useEffect(() => {
@@ -121,7 +142,21 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     profileId: 'mestre', name: 'Mestre', cycle: ms.cycle, time: fmtTime(ms.time), history: ms.dice.history, favorites: ms.dice.favorites,
     setDice: (fn) => setMs((s) => ({ ...s, dice: fn(s.dice) })), sound: true, vibration: false, reduceFx: false,
   };
-  const ctx: MasterCtx = { vault, ms, setMs, go, focus, read: (title, text) => setReading({ title, text }), txt, setOverride, log, diceHost };
+  const requestTime = (raw: number) => {
+    const to = Math.max(0, Math.min(1439, Math.round(raw)));
+    const from = ms.time;
+    if (to === from) {
+      if (to >= 1439) setEndOpen(true);
+      return;
+    }
+    const items = happeningsBetween(nar.list, from, to, (h) => nar.status(h));
+    if (items.length === 0) {
+      setMs((s) => ({ ...s, time: to }));
+      if (to >= 1439) setEndOpen(true);
+    } else setPendingT({ from, to });
+  };
+  const ctx: MasterCtx = { vault, ms, setMs, go, focus, read: (title, text) => setReading({ title, text }), txt, setOverride, log, diceHost, requestTime };
+  const nar = useNar(ctx);
 
   const index = useMemo(() => buildSearchIndex(vault), [vault]);
   const hits: SearchHit[] = useMemo(() => {
@@ -142,18 +177,26 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const addTime = (d: number) => setMs((s) => ({ ...s, time: Math.max(0, Math.min(1439, s.time + d)) }));
-  const scene = [...vault.scenes, ...ms.customScenes].find((s) => s.id === ms.sceneId);
 
   let page: ReactNode;
   switch (mod) {
+    case 'conduzir': page = <ConductModule {...ctx} />; break;
+    case 'ambientes': page = <EnvironmentsModule {...ctx} />; break;
+    case 'grupos': page = <GroupsModule {...ctx} />; break;
+    case 'pistas': page = <CluesModule {...ctx} />; break;
+    case 'segredos': page = <SecretsModule {...ctx} />; break;
+    case 'procedimento': page = <ProcedureModule {...ctx} />; break;
+    case 'personagens': page = <CharactersModule {...ctx} />; break;
+    case 'historico': page = <CycleHistoryModule {...ctx} />; break;
+    case 'editor': page = <NarrativeEditorModule {...ctx} />; break;
+    case 'roteiro': page = <TimelineModule {...ctx} />; break;
     case 'visao': page = <Overview {...ctx} />; break;
     case 'historia': page = <StoryModule {...ctx} />; break;
     case 'guia': page = <GuideModule {...ctx} />; break;
     case 'cena': page = <SceneModule {...ctx} />; break;
-    case 'linha': page = <TimelineModule {...ctx} />; break;
+    case 'linha': page = <NarrativeTimelineModule {...ctx} />; break;
     case 'ciclos': page = <CyclesModule {...ctx} />; break;
-    case 'npcs': page = <NpcModule {...ctx} />; break;
+    case 'npcs': page = <NpcRoutinesModule {...ctx} />; break;
     case 'locais': page = <LocationsModule {...ctx} />; break;
     case 'evidencias': page = <EvidenceModule {...ctx} />; break;
     case 'testes': page = <TestsModule {...ctx} />; break;
@@ -206,32 +249,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
       <div className="m-mainwrap">
         <header className="m-top">
           <button className="icon-btn m-burger" onClick={() => setNavOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="m-pill" title="Ciclo atual">
-            <Hourglass size={14} /> {cycleLabel(ms.cycle)}
-          </div>
-          <div className="m-time">
-            <button className="icon-btn" onClick={() => addTime(-5)} aria-label="Voltar 5 minutos"><Minus size={14} /></button>
-            <input
-              className="m-time-input"
-              value={timeInput || fmtTime(ms.time)}
-              onFocus={() => setTimeInput(fmtTime(ms.time))}
-              onChange={(e) => setTimeInput(e.target.value)}
-              onBlur={() => {
-                const t = parseTime(timeInput);
-                if (t != null) setMs((s) => ({ ...s, time: t }));
-                setTimeInput('');
-              }}
-              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-              aria-label="Horário narrativo"
-            />
-            {[5, 15, 30, 60].map((d) => (
-              <button key={d} className="m-tbtn" onClick={() => addTime(d)} aria-label={`Avançar ${d} minutos`}>+{d}</button>
-            ))}
-            <button className="icon-btn" onClick={() => setMs((s) => ({ ...s, time: CYCLE_START }))} title="Voltar para 17h40" aria-label="Voltar para 17h40"><RotateCcw size={14} /></button>
-          </div>
-          <button className="m-pill m-scene" onClick={() => go('cena')} title="Cena atual">
-            <Clapperboard size={14} /> {scene?.title ?? '—'}
-          </button>
+          <NarrativeBar ctx={ctx} nar={nar} onCycle={setCycleKind} />
           <div className="m-search">
             <Search size={16} />
             <input id="m-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar na história… (/)" aria-label="Busca global" />
@@ -258,6 +276,9 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
       <Modal open={diceOpen} onClose={() => setDiceOpen(false)} title="Dados do mestre" wide>
         <DiceTool host={diceHost} />
       </Modal>
+      <IntervalReview ctx={ctx} nar={nar} pending={pendingT} onClose={(end) => { setPendingT(null); if (end) setEndOpen(true); }} />
+      <EndOfInterval ctx={ctx} nar={nar} open={endOpen} onClose={() => setEndOpen(false)} onCycle={() => setCycleKind('advance')} />
+      <CycleChange ctx={ctx} nar={nar} kind={cycleKind} onClose={() => setCycleKind(null)} />
       {reading && <ReadingMode title={reading.title} text={reading.text} onClose={() => setReading(null)} />}
       {navOpen && <div className="m-scrim" onClick={() => setNavOpen(false)} />}
     </div>

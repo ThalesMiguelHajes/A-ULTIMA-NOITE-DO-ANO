@@ -1,7 +1,7 @@
 # A Última Noite do Ano — Pousada Vale do Cedro
 
-Aplicação web para uma sessão de **Ordem Paranormal RPG 1.3** (5 jogadores +
-mestre, NEX 20%). Para os jogadores é o portal de uma pousada comum na Serra
+Aplicação web para uma sessão de **Ordem Paranormal RPG 1.3** (6 jogadores +
+mestre, NEX 20%, patente Operador). Para os jogadores é o portal de uma pousada comum na Serra
 Catarinense, aberto no celular. Para o mestre, um painel completo de condução
 no computador. Roda 100% no navegador e pode ser hospedado no GitHub Pages,
 sem servidor.
@@ -11,7 +11,7 @@ sem servidor.
 | Perfil | PIN |
 |---|---|
 | Mestre | definido em `content-src/profiles.ts` |
-| Hóspedes 01–05 | definidos em `content-src/profiles.ts` |
+| Hóspedes 01–06 | definidos em `content-src/profiles.ts` |
 
 Os PINs não aparecem no site publicado: o build guarda apenas hashes.
 Para trocar, veja [docs/CONFIGURACAO-DE-CONTEUDO.md](docs/CONFIGURACAO-DE-CONTEUDO.md).
@@ -34,7 +34,23 @@ Para trocar, veja [docs/CONFIGURACAO-DE-CONTEUDO.md](docs/CONFIGURACAO-DE-CONTEU
   "reduzir movimento" do sistema e tem opção própria de reduzir efeitos.
 
 **Painel do mestre (computador)**
-- 24 módulos: visão geral, cena atual com blocos de narração/segredo/teste/
+- **Conduzir sessão**: ambiente atual com narração por momento/ciclo
+  (primeira visita, retorno, noite, apagão, ciclos 02–05, colapso), sentidos,
+  objetos clicáveis (testes, achados, segredos, pistas, coletado por quem),
+  NPCs presentes, acontecimentos próximos, saídas e Consulta rápida.
+- **Tempo narrativo controlado pelo mestre** (17h40–23h59): ±5, +10, +15, +30,
+  +1h, horário manual, próximo acontecimento, reiniciar/avançar ciclo. Antes de
+  avançar, o painel lista os acontecimentos do intervalo para confirmar,
+  alterar, impedir, adiar ou ignorar; irreversíveis nunca rodam sozinhos.
+  Às 23h59 abre o modal de fim do intervalo.
+- Linha do tempo base + variações dos ciclos 01–05 (e extras 06+), 29
+  ambientes (os 25 do roteiro + áreas de passagem), rotinas dos 6 NPCs com
+  mover/bloquear e alertas, grupos separados (avanço pelo maior tempo),
+  pistas E01–E22 com árvore de mistérios, procedimento final e finais A–D,
+  fichas dos 6 personagens, histórico e comparação de ciclos, segredos,
+  **Modo narração** e **editor narrativo** (exportar/importar JSON, restaurar
+  original por item).
+- Módulos anteriores mantidos: visão geral, cena atual com blocos de narração/segredo/teste/
   evento/áudio, linha do tempo, ciclos, NPCs, locais, evidências, testes,
   anomalias, rádio, gravações, soundboard com sequência REINÍCIO, dados,
   combate e iniciativa, desfechos, anotações, checklist, configurações.

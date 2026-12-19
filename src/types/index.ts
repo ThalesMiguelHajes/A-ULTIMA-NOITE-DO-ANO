@@ -1,9 +1,9 @@
 // Tipos centrais compartilhados entre o portal, o painel do mestre,
 // os scripts de build de conteúdo e os testes.
 
-export type PlayerId = 'j1' | 'j2' | 'j3' | 'j4' | 'j5';
+export type PlayerId = 'j1' | 'j2' | 'j3' | 'j4' | 'j5' | 'j6';
 export type ProfileId = PlayerId | 'mestre';
-export const PLAYER_IDS: PlayerId[] = ['j1', 'j2', 'j3', 'j4', 'j5'];
+export const PLAYER_IDS: PlayerId[] = ['j1', 'j2', 'j3', 'j4', 'j5', 'j6'];
 
 /** Módulos do portal que podem ser liberados/bloqueados individualmente. */
 export type ModuleId =
@@ -389,6 +389,7 @@ export interface MasterVault {
   hidden: HiddenVault;
   cycles: { cycle: number; name: string; summary: string; code: string; anomalies: number }[];
   electricalCombos: { circuits: string[]; watts: number; result: string }[];
+  narrative: import('./narrative').NarrativeVault;
 }
 
 export interface VaultFile {

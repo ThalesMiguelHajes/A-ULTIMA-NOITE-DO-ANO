@@ -34,7 +34,7 @@ Se a validação falhar, o build para com a lista de erros.
 
 Edite `content-src/profiles.ts`, rode `npm run build` e publique.
 Jogadores precisarão entrar de novo; o progresso salvo no aparelho é mantido
-(é guardado pelo ID interno `j1`…`j5`, nunca pelo PIN).
+(é guardado pelo ID interno `j1`…`j6`, nunca pelo PIN).
 
 ## Criar um evento novo
 

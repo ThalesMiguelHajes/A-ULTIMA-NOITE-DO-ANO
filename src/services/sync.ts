@@ -21,6 +21,7 @@ export interface SyncPayload {
   e?: string[]; // códigos de eventos a aplicar
   g?: string[]; // fitas liberadas
   o?: OutcomeId | null; // desfecho exibido
+  ch?: string; // chalé atribuído pelo mestre
 }
 
 export async function encodeSyncToken(p: SyncPayload): Promise<string> {

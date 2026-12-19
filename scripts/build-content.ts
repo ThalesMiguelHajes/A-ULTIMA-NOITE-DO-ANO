@@ -28,6 +28,7 @@ import { tapes } from '../content-src/master/tapes.ts';
 import { timeline, npcs, locations, questions, evidence, tests, anomalies, anomalyIntensity } from '../content-src/master/world.ts';
 import { radio, finalAct, outcomes, threats, sounds, checklist, electricalCombos } from '../content-src/master/session.ts';
 import { mapLocations } from '../src/content/shared/map.ts';
+import { narrative } from '../content-src/master/narrative/index.ts';
 import { stations } from '../src/content/shared/radio.ts';
 import { MODULES } from '../src/content/shared/modules.ts';
 
@@ -109,6 +110,59 @@ export function validate() {
   for (const r of radio) if (!stations.some((s) => s.freq.toFixed(2) === r.freq)) errors.push(`Roteiro de rádio ${r.freq}: frequência não configurada`);
   for (const c of cycles) if (c.code && !codes.has(c.code)) errors.push(`Ciclo ${c.cycle}: código inexistente`);
 
+  // Narrativa (Conduzir sessão)
+  {
+    const n = narrative;
+    const envIds = dupes('Ambientes', n.environments.map((e) => e.id));
+    dupes('Números de ambiente', n.environments.map((e) => String(e.number)));
+    const npcSet = new Set(npcs.map((x) => x.id));
+    const codeSet = new Set(events.map((e) => e.code));
+    const soundSet = new Set(sounds.map((x) => x.id));
+    const clueIds = dupes('Pistas', n.clues.map((x) => x.id));
+    const hIds = dupes('Acontecimentos', n.baseTimeline.map((h) => h.id));
+    const storyIds = new Set(narrations.map((x) => x.id));
+    dupes('Objetos', n.environments.flatMap((e) => e.objects.map((o) => o.id)));
+    const checkH = (label: string, h: { location?: string; npcs?: string[]; events?: string[]; audio?: string[]; narrationRef?: string }) => {
+      if (h.location && !envIds.has(h.location)) errors.push(`${label}: ambiente inexistente "${h.location}"`);
+      for (const x of h.npcs ?? []) if (!npcSet.has(x)) errors.push(`${label}: NPC inexistente "${x}"`);
+      for (const x of h.events ?? []) if (!codeSet.has(x)) errors.push(`${label}: código inexistente "${x}"`);
+      for (const x of h.audio ?? []) if (!soundSet.has(x)) errors.push(`${label}: áudio inexistente "${x}"`);
+      if (h.narrationRef && !storyIds.has(h.narrationRef)) errors.push(`${label}: narração inexistente "${h.narrationRef}"`);
+    };
+    for (const h of n.baseTimeline) checkH(`Acontecimento ${h.id}`, h);
+    for (const cy of n.cycles) {
+      for (const [id, ov] of Object.entries(cy.overrides)) {
+        if (!hIds.has(id)) errors.push(`Ciclo ${cy.cycle}: substituição de acontecimento inexistente "${id}"`);
+        checkH(`Ciclo ${cy.cycle} / ${id}`, ov);
+      }
+      for (const h of cy.extra) checkH(`Ciclo ${cy.cycle} / ${h.id}`, h);
+      for (const x of cy.clues) if (!clueIds.has(x)) errors.push(`Ciclo ${cy.cycle}: pista inexistente "${x}"`);
+      for (const x of cy.codes) if (!codeSet.has(x.code)) errors.push(`Ciclo ${cy.cycle}: código inexistente "${x.code}"`);
+    }
+    for (const e of n.environments) {
+      for (const x of e.connections) if (!envIds.has(x)) errors.push(`Ambiente ${e.id}: conexão inexistente "${x}"`);
+      for (const x of e.sounds) if (!soundSet.has(x)) errors.push(`Ambiente ${e.id}: áudio inexistente "${x}"`);
+      for (const x of e.events) if (!codeSet.has(x)) errors.push(`Ambiente ${e.id}: código inexistente "${x}"`);
+      if (!e.narration.first) errors.push(`Ambiente ${e.id}: sem narração de primeira entrada`);
+      for (const o of e.objects) {
+        for (const x of o.evidence ?? []) if (!clueIds.has(x)) errors.push(`Objeto ${o.id}: pista inexistente "${x}"`);
+        for (const x of o.events ?? []) if (!codeSet.has(x)) errors.push(`Objeto ${o.id}: código inexistente "${x}"`);
+        if (!o.found && !o.description) errors.push(`Objeto ${o.id}: sem descrição`);
+      }
+    }
+    for (const rt of n.routines) {
+      if (!npcSet.has(rt.npc)) errors.push(`Rotina: NPC inexistente "${rt.npc}"`);
+      for (const st of rt.stops) if (!envIds.has(st.location)) errors.push(`Rotina ${rt.npc}: ambiente inexistente "${st.location}"`);
+    }
+    const mIds = new Set(n.mysteries.map((m) => m.id));
+    for (const cl of n.clues) {
+      if (!envIds.has(cl.location)) errors.push(`Pista ${cl.id}: ambiente inexistente "${cl.location}"`);
+      for (const x of cl.related) if (!clueIds.has(x)) errors.push(`Pista ${cl.id}: relação inexistente "${x}"`);
+      for (const x of cl.mysteries) if (!mIds.has(x)) errors.push(`Pista ${cl.id}: mistério inexistente "${x}"`);
+    }
+    for (const pr of n.procedure) if (!envIds.has(pr.location)) errors.push(`Procedimento ${pr.id}: ambiente inexistente`);
+  }
+
   // Arquivos de mídia (ausência é apenas aviso: há placeholders)
   const pub = join(root, 'public', 'assets', 'audio');
   for (const s of stations) if (!existsSync(join(pub, 'radio', s.file))) warnings.push(`Áudio ausente (placeholder ativo): radio/${s.file}`);
@@ -133,7 +187,7 @@ async function generate() {
   // Cofre do mestre
   const master: MasterVault = {
     story, rules, guide, narrations, scenes, timeline, npcs, locations, evidence, questions, tests, anomalies, anomalyIntensity,
-    radio, tapes, outcomes, finalAct, threats, sounds, checklist, events, hidden, cycles, electricalCombos,
+    radio, tapes, outcomes, finalAct, threats, sounds, checklist, events, hidden, cycles, electricalCombos, narrative,
   };
   const masterPin = profiles.find((p) => p.id === 'mestre')!.pin;
   const mSalt = toB64(randomBytes(16));

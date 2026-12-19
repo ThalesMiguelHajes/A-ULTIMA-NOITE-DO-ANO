@@ -3,7 +3,10 @@
 ## Dias antes
 - [ ] `npm run build` sem erros e `npm run test` passando.
 - [ ] Site publicado no GitHub Pages; abrir o endereço em um celular.
-- [ ] Testar login de cada um dos 5 PINs em aparelhos diferentes (ou abas anônimas).
+- [ ] Testar login dos 6 jogadores e do mestre em aparelhos diferentes (ou abas anônimas).
+- [ ] Conferir os chalés na aba Jogadores (padrão: 01 = J1+J2, 02 = J3+J4, 03 = J5+J6) e sincronizar se mudar.
+- [ ] Preencher as 6 fichas em Personagens.
+- [ ] Exportar as edições narrativas (Editor narrativo → Exportar) se tiver editado algo.
 - [ ] Imprimir/ter à mão a lista de códigos (`docs/CODIGOS-DE-EVENTOS.md`).
 - [ ] (Opcional) adicionar áudios reais (`docs/LISTA-DE-AUDIOS.md`).
 

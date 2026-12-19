@@ -15,6 +15,7 @@ import './styles/player.css';
 import './styles/tools.css';
 import './styles/master.css';
 import './styles/macabre.css';
+import './styles/narrative.css';
 import { InkFilters } from './components/Sigils';
 
 createRoot(document.getElementById('root')!).render(

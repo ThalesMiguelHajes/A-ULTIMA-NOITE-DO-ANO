@@ -27,6 +27,11 @@ export function buildSearchIndex(v: MasterVault): SearchHit[] {
   v.anomalies.forEach((a) => add('anomalias', `Anomalia ${a.n}`, a.text));
   v.radio.forEach((r) => add('radio', `${r.freq} MHz — ${r.title}`, [r.description, r.clue, r.script].join(' '), r.freq));
   v.tapes.forEach((t) => add('gravacoes', `${t.label} — ${t.title}`, t.transcript ?? '', t.id));
+  const n = v.narrative;
+  n.environments.forEach((e) => add('ambientes', `Ambiente ${String(e.number).padStart(2, '0')}: ${e.name}`, [e.short, ...Object.values(e.narration), ...e.objects.map((o) => `${o.name} ${o.description} ${o.found ?? ''}`), ...e.secrets].join(' '), e.id));
+  n.baseTimeline.forEach((x) => add('linha', `${String(Math.floor(x.time / 60)).padStart(2, '0')}h${String(x.time % 60).padStart(2, '0')} — ${x.title}`, [x.narration, x.secret ?? '', ...(x.lines ?? []).map((l) => l.text)].join(' '), x.id));
+  n.cycles.forEach((c) => Object.entries(c.overrides).forEach(([id, o]) => add('linha', `Ciclo ${c.cycle}: ${o.title ?? id}`, [o.change, o.narration ?? '', ...(o.lines ?? []).map((l) => l.text)].join(' '), id)));
+  n.clues.forEach((c) => add('pistas', `${c.id} — ${c.name}`, [c.description, c.reveals, c.masterOnly].join(' '), c.id));
   v.events.forEach((e) => add('eventos', `${e.code} — ${e.name}`, [e.description, e.masterEffect].join(' '), e.code));
   v.outcomes.forEach((o) => add('desfechos', `Desfecho ${o.id} — ${o.title}`, o.narration + ' ' + o.requirements, o.id));
   add('desfechos', 'Ato final', v.finalAct.narration + ' ' + v.finalAct.objectives.join(' '));

@@ -78,7 +78,8 @@ export function PlayerApp(props: {
   onLogout?: () => void;
   preview?: boolean;
 }) {
-  const { state, setState, hidden, route, navigate, profile, preview } = props;
+  const { state, setState, hidden, route, navigate, preview } = props;
+  const profile = state.chaletOverride ? { ...props.profile, chalet: state.chaletOverride } : props.profile;
   const [diceOpen, setDiceOpen] = useState(false);
   const cv = hidden.cycles[String(state.cycle)] ?? hidden.cycles['1'];
   const level = state.theme ?? cv.level;

@@ -16,8 +16,11 @@ describe('publicação', () => {
     const files = walk(dist);
     expect(files.some((f) => f.includes(`${'/'}docs${'/'}`))).toBe(false);
     const text = files.filter((f) => /\.(js|html|json|css|webmanifest)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
-    for (const secret of ['Pêndulo', 'Pendulo', 'Último Instante', 'P2_REGULADOR', '4926', 'Mauro descer sozinho', 'salvaria a Lívia']) {
+    for (const secret of ['Pêndulo', 'Pendulo', 'Último Instante', 'P2_REGULADOR', 'Mauro descer sozinho', 'salvaria a Lívia']) {
       expect(text.includes(secret), secret).toBe(false);
+    }
+    for (const pin of ['8317', '4926', '1758', '6043', '9271', '3569', '7482']) {
+      expect(new RegExp(`(?<![A-Za-z0-9+/=_-])${pin}(?![A-Za-z0-9+/=_-])`).test(text), `PIN ${pin}`).toBe(false);
     }
     const html = readFileSync(join(dist, 'index.html'), 'utf8');
     expect(html).toContain('./assets/');

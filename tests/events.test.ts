@@ -29,12 +29,12 @@ describe('eventos', () => {
   });
   it('envia mensagens individuais diferentes por perfil', async () => {
     const ev = (await resolveEventCode('578231'))!;
-    const bodies = (['j1', 'j2', 'j3', 'j4', 'j5'] as const).map((p) => {
+    const bodies = (['j1', 'j2', 'j3', 'j4', 'j5', 'j6'] as const).map((p) => {
       const r = applyEvent(createPlayerState(p), ev);
       expect(r.state.messages).toHaveLength(1);
       return r.state.messages[0].body;
     });
-    expect(new Set(bodies).size).toBe(5);
+    expect(new Set(bodies).size).toBe(6);
   });
   it('mudança de ciclo preserva evidências e fitas, reinicia o temporário', async () => {
     let s = createPlayerState('j3');

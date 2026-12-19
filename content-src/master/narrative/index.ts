@@ -1,0 +1,19 @@
+import type { NarrativeVault } from '../../../src/types/narrative';
+import { baseTimeline } from './timeline';
+import { narrativeCycles, collapseIdeas } from './cycles';
+import { environmentsA } from './environments-a';
+import { environmentsB } from './environments-b';
+import { routines, clues, mysteries, procedure, finals, timeCosts } from './investigation';
+
+export const narrative: NarrativeVault = {
+  baseTimeline,
+  cycles: narrativeCycles,
+  environments: [...environmentsA, ...environmentsB].sort((a, b) => a.number - b.number),
+  routines,
+  clues,
+  mysteries,
+  procedure,
+  finals,
+  collapseIdeas,
+  timeCosts,
+};

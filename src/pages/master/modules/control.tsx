@@ -201,6 +201,10 @@ export function PlayersModule(ctx: MasterCtx) {
                 <th key={p}>
                   <div className="mx-head">
                     <strong>{pname(p)}</strong>
+                    <select className="tiny-input" value={ms.chalets[p] ?? ''} onChange={(e) => setMs((s) => ({ ...s, chalets: { ...s.chalets, [p]: e.target.value || undefined } }))} aria-label={`Chalé de ${pname(p)}`} title="Chalé (vai no próximo link de sincronização)">
+                      <option value="">{profilesBundle.profiles.find((x) => x.id === p)?.chalet ?? '—'} (padrão)</option>
+                      {['Chalé 01', 'Chalé 02', 'Chalé 03', 'Chalé 04', 'Chalé 05', 'Chalé 06'].map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
                     <span className="tiny muted">{plan(p).lastSentAt ? `seq ${plan(p).seq} · ${fmtRealTime(plan(p).lastSentAt!)}` : 'não enviado'}</span>
                     <button className="m-tbtn gold" onClick={() => setSync(p)}><Send size={14} /> Sincronizar</button>
                   </div>
@@ -291,6 +295,7 @@ function SyncModal({ ctx, p, onClose }: { ctx: MasterCtx; p: PlayerId | null; on
       e: plan.events.length ? plan.events : undefined,
       g: plan.tapes.length ? plan.tapes : undefined,
       o: plan.outcome,
+      ch: ms.chalets[pl] || undefined,
     });
     const short = await encodeShortCode({ p: pl, seq8: seq & 0xff, cycle: plan.includeCycle ? ms.cycle : 0, mode: plan.mode, modules: plan.modules });
     const link = `${appBaseUrl()}#/sync/${token}`;

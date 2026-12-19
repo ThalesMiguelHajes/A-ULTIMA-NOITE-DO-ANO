@@ -32,18 +32,45 @@
 O código curto leva ferramentas e ciclo; o QR/link leva também horário,
 fitas, eventos e desfecho.
 
+## Conduzir sessão (comece por aqui)
+
+O módulo **Conduzir sessão** junta tudo numa tela: o ambiente onde a cena está
+(narração escolhida automaticamente pelo horário, apagão e ciclo, ou à mão),
+os objetos clicáveis, os NPCs presentes pela rotina, os acontecimentos
+próximos e a Consulta rápida. Use **Modo narração** para ler em voz alta sem
+testes, segredos, códigos nem consequências (fonte grande, tela cheia, copiar).
+
+- **Tempo**: só você avança. Ao avançar, o painel lista o que acontece no
+  intervalo; para cada item escolha Confirmar, Alterado, Impedido, Adiar ou
+  Ignorar. A árvore (22h17), o apagão (22h43) e a morte (23h59) exigem decisão.
+- **23h59**: escolha entre encerrar o ciclo, interromper, iniciar confronto,
+  aplicar desfecho ou mudar o horário. Encerrar salva um registro em
+  **Histórico de ciclos** e abre o ciclo seguinte às 17h40.
+- **Ambientes**: mapa, cartões ou lista, com filtros (visitados, pistas
+  pendentes, NPCs, alterações do ciclo, coletáveis). Tempos de investigação
+  (2/5/10/15 min) só passam quando você aceita.
+- **NPCs**: onde cada um está agora, próxima parada, mover ou bloquear
+  (acompanhando, ferido, morto, impedido) e alertas de incompatibilidade.
+- **Grupos separados**: integrantes, local, tempo de ação; *Alternar foco
+  narrativo*; ações simultâneas avançam pelo maior tempo.
+- **Pistas**, **Procedimento e finais**, **Personagens** (fichas privadas),
+  **Segredos** e **Editor narrativo** completam o conjunto.
+
 ## Módulos do painel
 
 | Grupo | Módulos |
 |---|---|
-| Sessão | Visão geral, Cena atual, Linha do tempo, Ciclos |
+| Conduzir | Conduzir sessão, Linha do tempo, Ambientes, NPCs, Grupos separados, Personagens |
+| Investigação | Pistas, Segredos, Procedimento e finais, Histórico de ciclos, Editor narrativo |
+| Roteiro | Visão geral, Cenas do roteiro, Roteiro das cenas, Ciclos (reinício) |
 | Controle | Jogadores, Eventos, Mensagens individuais, Ver como jogador |
-| Consulta | História completa, Guia de condução, NPCs, Locais, Evidências, Testes, Anomalias |
+| Consulta | História completa, Guia de condução, Locais, Evidências (cartões), Testes, Anomalias |
 | Áudio | Rádio, Gravações, Biblioteca de efeitos (soundboard + sequência REINÍCIO) |
 | Mesa | Rolagem de dados, Ameaças e combate, Desfechos, Anotações, Checklist, Configurações |
 
-Barra superior (sempre visível): ciclo, horário narrativo (±5/15/30/60 min),
-cena atual, busca (`/`), dados (`Alt+D`) e eventos.
+Barra superior (sempre visível): ciclo e nome, horário (−5, +5, +10, +15, +30,
++1h, manual), ir ao próximo acontecimento, reiniciar/avançar ciclo, próximo
+acontecimento, anotações rápidas, busca (`/`), dados (`Alt+D`) e eventos.
 
 ## Fluxo sugerido
 
@@ -72,7 +99,10 @@ Os jogadores rolam no próprio celular (gerador criptográfico). Ao usar
 
 ## Edições e backup
 
-Qualquer texto do painel pode ser editado (lápis). As edições ficam no
+Qualquer texto do painel pode ser editado (lápis). O conteúdo narrativo
+(acontecimentos, variações por ciclo, ambientes, objetos, rotinas, pistas)
+se edita em **Editor narrativo**, com restauração do original por item e
+exportação/importação própria em JSON. As edições ficam no
 navegador do mestre. Faça **Configurações → Exportar progresso (JSON)** antes e
 depois da sessão. O PIN do mestre descriptografa o conteúdo no seu navegador;
 sem ele, o conteúdo do mestre não é legível no site publicado.

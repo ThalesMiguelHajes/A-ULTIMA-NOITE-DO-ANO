@@ -49,6 +49,7 @@ export interface PlayerState {
   radio: { freq: number; volume: number; favorites: { freq: number; name: string }[] };
   recorderMarks: Record<string, number[]>;
   santaOpened: boolean;
+  chaletOverride?: string;
   settings: PlayerSettings;
   dice: { history: DiceRecord[]; favorites: DiceFavorite[] };
   /* Estado do ciclo atual */
@@ -215,6 +216,7 @@ export function applySync(s: PlayerState, p: SyncPayload, resolvedEvents: EventP
   if (p.t != null) next = { ...next, time: p.t };
   if (p.g) next = { ...next, tapes: [...new Set([...next.tapes, ...p.g])] };
   if (p.o !== undefined) next = { ...next, outcome: p.o };
+  if (p.ch) next = { ...next, chaletOverride: p.ch };
   return { status: 'applied', state: next, added, removed };
 }
 

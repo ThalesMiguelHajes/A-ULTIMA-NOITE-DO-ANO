@@ -48,11 +48,12 @@ export const circuits = [
 export const PANEL_CAPACITY = 1000;
 
 // Amigo secreto — configuração circular predeterminada (ninguém tira a si mesmo).
-// "target" pode ser um perfil (j1..j5) ou um nome livre (ex.: um NPC).
+// "target" pode ser um perfil (j1..j6) ou um nome livre (ex.: um NPC).
 export const secretSanta: Record<string, { target: string; preferences: string; message: string }> = {
   j1: { target: 'j2', preferences: 'Gosta de café, livros de mistério e meias quentes.', message: 'Feliz Natal! Que o ano novo seja mais tranquilo que esse. 🎄' },
   j2: { target: 'j3', preferences: 'Chocolate amargo, plantas e jogos de tabuleiro.', message: 'Obrigado por segurar as pontas esse ano!' },
   j3: { target: 'j4', preferences: 'Vinho, música antiga e qualquer coisa com araucária.', message: 'Que venham dias mais calmos!' },
   j4: { target: 'j5', preferences: 'Canecas, chás e cadernos de capa dura.', message: 'Você merece um descanso de verdade.' },
-  j5: { target: 'j1', preferences: 'Fones de ouvido, salgadinhos e cobertores.', message: 'Boas festas! Nada de trabalho até janeiro. 😄' },
+  j5: { target: 'j6', preferences: 'Fones de ouvido, salgadinhos e cobertores.', message: 'Boas festas! Nada de trabalho até janeiro. 😄' },
+  j6: { target: 'j1', preferences: 'Livros de bolso, lanternas e doces de leite.', message: 'Que 2026 traga só sustos de mentira.' },
 };
