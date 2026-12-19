@@ -54,6 +54,6 @@ export const secretSanta: Record<string, { target: string; preferences: string; 
   j2: { target: 'j3', preferences: 'Um livro, de qualquer gênero.', message: 'Obrigado por segurar as pontas esse ano!' },
   j3: { target: 'j4', preferences: 'Vinho, música antiga e qualquer coisa com araucária.', message: 'Que venham dias mais calmos!' },
   j4: { target: 'j5', preferences: 'Canecas, chás e cadernos de capa dura.', message: 'Você merece um descanso de verdade.' },
-  j5: { target: 'j6', preferences: 'Fones de ouvido, salgadinhos e cobertores.', message: 'Boas festas! Nada de trabalho até janeiro. 😄' },
-  j6: { target: 'j1', preferences: 'Prensa francesa portátil e café artesanal da serra.', message: 'Que 2026 traga só sustos de mentira.' },
+  j5: { target: 'j1', preferences: 'Prensa francesa portátil e café artesanal da serra.', message: 'Boas festas! Nada de trabalho até janeiro. 😄' },
+  // j6: cadastrado, mas fora do sorteio desta sessão (5 jogadores).
 };

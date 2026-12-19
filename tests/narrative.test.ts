@@ -140,10 +140,11 @@ describe('investigação e finais', () => {
 });
 
 describe('seis jogadores', () => {
-  it('amigo secreto: 6 participantes, sem duplicidade nem autossorteio', () => {
-    expect(Object.keys(secretSanta).sort()).toEqual([...PLAYER_IDS].sort());
+  it('amigo secreto: 5 participantes (j6 fora), sem duplicidade nem autossorteio', () => {
+    expect(Object.keys(secretSanta).sort()).toEqual(PLAYER_IDS.filter((p) => p !== 'j6').sort());
     const targets = Object.values(secretSanta).map((s) => s.target);
-    expect(new Set(targets).size).toBe(6);
+    expect(new Set(targets).size).toBe(5);
+    expect(targets).not.toContain('j6');
     for (const [who, s] of Object.entries(secretSanta)) expect(s.target).not.toBe(who);
   });
   it('sincronização funciona para j6 e leva o chalé', async () => {

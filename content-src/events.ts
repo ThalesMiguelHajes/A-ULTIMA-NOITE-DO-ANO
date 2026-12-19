@@ -10,7 +10,7 @@ const m = (id: string, body: string, from = 'Remetente desconhecido') => ({
   message: { id, from, body, category: 'individual' as const, corrupted: true },
 });
 
-const perPlayerMessages = (prefix: string, texts: Record<PlayerId, string>) =>
+const perPlayerMessages = (prefix: string, texts: Partial<Record<PlayerId, string>>) =>
   Object.fromEntries(Object.entries(texts).map(([p, t]) => [p, [m(`${prefix}-${p}`, t)]])) as EventDef['perProfile'];
 
 export const events: EventDef[] = [
@@ -164,7 +164,6 @@ export const events: EventDef[] = [
       j3: 'Não deixe o Mauro descer sozinho novamente.',
       j4: 'Você já encontrou a entrada. Só não se lembra.',
       j5: 'Da última vez, você prometeu que salvaria a Lívia.',
-      j6: 'Você foi a última pessoa que falou com ela antes do acidente.',
     }),
     notification: { title: 'Nova mensagem', body: 'Você recebeu uma mensagem.' },
     redirect: '/mensagens',
@@ -184,7 +183,6 @@ export const events: EventDef[] = [
       j3: 'O relógio da recepção nunca esteve atrasado.',
       j4: 'Procure aquilo que não volta ao lugar.',
       j5: 'Ela vai começar a lembrar. Esteja perto quando acontecer.',
-      j6: 'Existe uma chave escondida em um lugar que deveria estar vazio.',
     }),
     notification: { title: 'Nova mensagem', body: 'Você recebeu uma mensagem.' },
     redirect: '/mensagens',
@@ -204,7 +202,6 @@ export const events: EventDef[] = [
       j3: 'Não desligue o equipamento antes de encontrar a origem.',
       j4: 'O tempo que vocês perderam ainda está aqui.',
       j5: 'Quanto vale uma vida que nunca termina?',
-      j6: 'Você já conseguiu abrir aquela porta. Tente lembrar como.',
     }),
     notification: { title: 'Nova mensagem', body: 'Você recebeu uma mensagem.' },
     redirect: '/mensagens',

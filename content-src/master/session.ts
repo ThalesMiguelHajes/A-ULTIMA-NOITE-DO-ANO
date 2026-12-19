@@ -172,7 +172,7 @@ export const sounds: SoundDef[] = [
 
 export const checklist: ChecklistItem[] = [
   { id: 'c1', group: 'Técnico', text: 'Publicar a versão mais recente no GitHub Pages e abrir em todos os celulares.' },
-  { id: 'c2', group: 'Técnico', text: 'Testar login dos 6 jogadores e do mestre.' },
+  { id: 'c2', group: 'Técnico', text: 'Testar login dos 5 jogadores e do mestre (J6 fora desta sessão).' },
   { id: 'c3', group: 'Técnico', text: 'Clicar em "Testar som" na Biblioteca de efeitos (desbloqueia o áudio).' },
   { id: 'c4', group: 'Técnico', text: 'Conferir volume da caixa de som / fones.' },
   { id: 'c5', group: 'Técnico', text: 'Celulares dos jogadores carregados e com o portal salvo na tela inicial.' },

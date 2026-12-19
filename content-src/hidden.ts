@@ -123,7 +123,6 @@ export const hidden: HiddenVault = {
         j1: { note: 'Esse presente já foi aberto 1.846 vezes.' },
         j3: { target: 'Lívia Martins', gift: 'Um relógio de pulso parado em 23h59.' },
         j5: { note: 'Você prometeu.' },
-        j6: { note: 'Você abriu este embrulho antes. A fita estava dentro.' },
       },
     },
     '6': {
