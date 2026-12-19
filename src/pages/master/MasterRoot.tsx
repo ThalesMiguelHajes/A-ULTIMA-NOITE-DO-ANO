@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Sigil, type Element } from '../../components/Sigils';
 import {
   BookOpen, Calendar, Clapperboard, Compass, Dices, Eye, FileSearch, FlaskConical, Gauge, Ghost, Hourglass, KeyRound, LayoutDashboard, ListChecks,
-  LogOut, Map as MapIcon, Menu, MessageSquare, Minus, Music, NotebookPen, Radio, Search, Settings, Skull, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag, RotateCcw,
+  LogOut, Map as MapIcon, Menu, MessageSquare, Minus, Music, NotebookPen, Radio, Search, Settings, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag, RotateCcw,
 } from 'lucide-react';
 import type { MasterVault } from '../../types';
 import { openMasterVault } from '../../services/vault';
@@ -35,6 +36,8 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
   | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview';
+
+const GROUP_ELEMENT: Record<string, Element> = { Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
 export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen; group: string }[] = [
   { key: 'visao', label: 'Visão geral', icon: LayoutDashboard, group: 'Sessão' },
@@ -175,17 +178,20 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     <div className="master" style={{ ['--m-scale' as string]: String(ms.fontScale) }}>
       <aside className={`m-side ${navOpen ? 'open' : ''}`} aria-label="Módulos">
         <div className="m-logo">
-          <Skull size={20} />
+          <Sigil element="medo" size={38} strokeWidth={3} className="m-logo-sigil" />
           <div>
             <strong>Arquivo do Mestre</strong>
             <span>Ordem Paranormal · NEX 20%</span>
+            <em className="m-stamp">Confidencial</em>
           </div>
           <button className="icon-btn m-close" onClick={() => setNavOpen(false)} aria-label="Fechar menu"><X size={18} /></button>
         </div>
         <nav>
           {groups.map((g) => (
             <div key={g} className="m-group">
-              <p className="m-group-title">{g}</p>
+              <p className="m-group-title">
+                <Sigil element={GROUP_ELEMENT[g] ?? 'medo'} size={14} strokeWidth={6} /> {g}
+              </p>
               {MODULE_NAV.filter((m) => m.group === g).map((m) => (
                 <button key={m.key} className={`m-nav ${mod === m.key ? 'active' : ''}`} onClick={() => go(m.key)} aria-current={mod === m.key ? 'page' : undefined}>
                   <m.icon size={16} /> {m.label}

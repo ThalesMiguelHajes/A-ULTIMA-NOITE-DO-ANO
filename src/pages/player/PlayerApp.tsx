@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { Bell, Dices, Home, LayoutGrid, Map as MapIcon, MessageSquare, UserRound } from 'lucide-react';
 import { BrandLockup } from '../../components/Brand';
+import { Haunting } from '../../components/Haunting';
 import { Modal } from '../../components/ui';
 import type { CycleVisual, HiddenVault, ModuleId, PublicProfile } from '../../types';
 import type { PlayerState } from '../../features/player/state';
@@ -148,7 +149,7 @@ export function PlayerApp(props: {
           <span className="p-clock-temp">{(state.weather ?? cv.weather).temperature}°C</span>
         </div>
       </header>
-      {level >= 1 && <div className="fx-layer" aria-hidden="true" />}
+      <Haunting level={level} />
       <main className="p-main" key={path}>{page}</main>
       {has('dados') && path !== '/dados' && (
         <button className="fab-dice" onClick={() => setDiceOpen(true)} aria-label="Abrir rolagem de dados">
