@@ -1,5 +1,5 @@
 // Continuar campanha: tudo o que o mestre precisa para retomar o ciclo 02 numa tela só.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Pause, Play, RotateCcw, Send, SkipForward } from 'lucide-react';
 import type { MasterCtx } from '../MasterRoot';
 import type { RetomadaScene } from '../../../types/narrative';
@@ -8,6 +8,7 @@ import { fmtTime, cycleLabel } from '../../../utils/time';
 import { mesaEnabled } from '../../../services/mesa';
 import { openConversation, sendMessage } from '../../../services/chat';
 import { toast } from '../../../components/ui';
+import { CycleEvents } from './cycleEvents';
 import { readFileText } from '../../../utils/download';
 import { migrateMasterState } from '../masterState';
 import { autoSnapshot } from '../../../services/backup';
@@ -23,11 +24,12 @@ interface ContState {
   phoneLog: { id: string; time: string; text: string; captured: boolean; revealed: boolean }[];
   loop: { active: boolean; observed: number; notes: string; attempts: string };
   possession: Record<string, string>;
+  mauroEv: Record<string, import('../../../types/narrative').HappeningStatus>;
 }
 const init = (): ContState => ({
   positions: {}, scenes: {}, notes: {}, keysDelivered: false, branch: '',
   phone: { position: '', mode: 'Vídeo e áudio', state: 'Preparando gravação', startedAt: '', view: '', anomaly: false, released: false },
-  phoneLog: [], loop: { active: false, observed: 0, notes: '', attempts: '' }, possession: {},
+  phoneLog: [], mauroEv: {}, loop: { active: false, observed: 0, notes: '', attempts: '' }, possession: {},
 });
 
 const STATUS: SceneStatus[] = ['pendente', 'em andamento', 'normal', 'interferiram', 'fora de cena', 'adiada', 'cancelada'];
@@ -107,7 +109,6 @@ export function ContinueModule(ctx: MasterCtx) {
   const [reading, setReading] = useState(false);
   const [font, setFont] = useState(1);
   const [logText, setLogText] = useState('');
-  const pos = useMemo(() => r?.positions.map((p) => ({ ...p, ...(st.positions[p.who] ?? {}) })) ?? [], [r, st.positions]);
   if (!r) return <div className="m-page"><p>Conteúdo de retomada indisponível.</p></div>;
 
   async function leroyMsg() {
@@ -152,20 +153,7 @@ export function ContinueModule(ctx: MasterCtx) {
       <p className="muted">Estado salvo: <strong>{cycleLabel(ctx.ms.cycle)}</strong> · <strong>{fmtTime(ctx.ms.time)}</strong>. Nada nesta tela muda o horário ou envia algo sozinho. {reading && 'Modo leitura: só narração e diálogos.'}</p>
 
       {!reading && (
-        <section className="m-card">
-          <h2 className="m-h2">Onde está cada um (edite se mudou)</h2>
-          <table className="m-table">
-            <tbody>
-              {pos.map((p) => (
-                <tr key={p.who}>
-                  <td><strong>{p.who}</strong></td>
-                  <td><input value={p.where} onChange={(e) => setSt((s) => ({ ...s, positions: { ...s.positions, [p.who]: { where: e.target.value, doing: p.doing } } }))} aria-label={`Local de ${p.who}`} /></td>
-                  <td><input value={p.doing} onChange={(e) => setSt((s) => ({ ...s, positions: { ...s.positions, [p.who]: { where: p.where, doing: e.target.value } } }))} aria-label={`Atividade de ${p.who}`} style={{ width: '100%' }} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        <CycleEvents ctx={ctx} st={st} setSt={(f) => setSt((s) => { const r = f(s); return { ...s, mauroEv: r.mauroEv, phoneLog: r.phoneLog }; })} />
       )}
 
       {r.scenes.map((sc) => (
