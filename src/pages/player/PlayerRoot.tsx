@@ -9,6 +9,7 @@ import { createPlayerState, migratePlayerState } from '../../features/player/sta
 import type { HiddenVault, PlayerId, PublicProfile } from '../../types';
 import { PlayerApp } from './PlayerApp';
 import { uid } from '../../utils/random';
+import { ackSync, subscribeMySync, trackPresence } from '../../services/mesa';
 
 export function PlayerRoot({ profile, onLogout, pending, onPendingDone }: { profile: PublicProfile; onLogout: () => void; pending: Pending | null; onPendingDone: () => void }) {
   const pid = profile.id as PlayerId;
@@ -37,6 +38,31 @@ export function PlayerRoot({ profile, onLogout, pending, onPendingDone }: { prof
       }
     })();
   }, [pending, state, setState, onPendingDone]);
+
+  // Mesa ao vivo: aplica a liberação mais recente gravada pelo mestre
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(() => trackPresence(pid), [pid]);
+  useEffect(() => {
+    let running = false;
+    return subscribeMySync(pid, async (row) => {
+      if (running) return;
+      if (row.seq <= stateRef.current.lastSyncSeq) {
+        if (row.received_seq !== row.seq) void ackSync(row.seq);
+        return;
+      }
+      running = true;
+      const r = await processSyncToken(stateRef.current, row.token);
+      running = false;
+      if (!r.ok) return;
+      if (r.changed) {
+        const next = { ...r.state, notices: [...r.state.notices, { id: uid('n'), title: r.title, body: r.body, route: r.redirect }] };
+        stateRef.current = next;
+        setState(next);
+      }
+      void ackSync(row.seq);
+    });
+  }, [pid, setState]);
 
   if (error) return <div className="fatal"><p>Não foi possível carregar o portal. Recarregue a página.</p></div>;
   if (!hidden) return <Spinner label="Preparando seu acesso…" />;

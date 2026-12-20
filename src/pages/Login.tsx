@@ -1,3 +1,4 @@
+import { joinMesa } from '../services/mesa';
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { BrandLockup, ValleyIllustration } from '../components/Brand';
@@ -43,6 +44,7 @@ export function Login({ onLogin, pendingLabel }: { onLogin: (r: LoginResult) => 
         return;
       }
       const masterKey = profile.id === 'mestre' ? await masterKeyFromPin(value) : undefined;
+      void joinMesa(profile.id, value);
       onLogin({ profile, remember, masterKey });
     } catch {
       setError('Não foi possível validar o acesso neste navegador.');

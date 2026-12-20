@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { mesaEnabled, onMesaStatus, publishSync, subscribeAllSync, trackPresence, type MesaStatus, type SyncRow } from '../../../services/mesa';
 import { Check, Copy, Eye, Link2, QrCode, RotateCcw, Send, Share2, Smartphone } from 'lucide-react';
 import type { MasterCtx } from '../MasterRoot';
 import type { EventDef, ModuleId, OutcomeId, PlayerId } from '../../../types';
 import { PLAYER_IDS } from '../../../types';
+import { INACTIVE } from '../../../content/shared/participants';
 import { MODULES, BASE_MODULES } from '../../../content/shared/modules';
 import { profilesBundle } from '../../../services/vault';
 import { encodeShortCode, encodeSyncToken } from '../../../services/sync';
@@ -191,6 +193,7 @@ export function PlayersModule(ctx: MasterCtx) {
         <p><strong>Como funciona:</strong> marque o que cada jogador deve ter e clique em <em>Sincronizar</em> na coluna dele. Mostre o QR Code na tela (o jogador aponta a câmera do celular), envie o link ou dite o código curto em “Inserir código”. O link/código só funciona no perfil daquele jogador.</p>
         <p className="tiny muted">Sem servidor, esta tabela mostra o estado PLANEJADO e ENVIADO — não o que está confirmado no aparelho. Ferramentas desmarcadas são bloqueadas no celular (modo “definir”). Use o modo “somente adicionar” para não remover nada.</p>
       </div>
+      <LivePanel ctx={ctx} players={PLAYER_IDS.filter((p) => !INACTIVE.includes(p))} />
       <div className="matrix-wrap">
         <table className="m-table matrix">
           <thead>
@@ -279,6 +282,70 @@ export function PlayersModule(ctx: MasterCtx) {
   );
 }
 
+async function buildSync(ms: MasterCtx['ms'], pl: PlayerId) {
+  const plan = ms.players[pl];
+  const seq = plan.seq + 1;
+  const token = await encodeSyncToken({
+    v: 1, p: pl, s: seq, m: plan.modules, mode: plan.mode,
+    c: plan.includeCycle ? ms.cycle : undefined,
+    t: plan.includeTime ? ms.time : undefined,
+    e: plan.events.length ? plan.events : undefined,
+    g: plan.tapes.length ? plan.tapes : undefined,
+    o: plan.outcome,
+    ch: ms.chalets[pl] || undefined,
+  });
+  return { seq, token };
+}
+
+const STATUS_LABEL: Record<MesaStatus, string> = { desligado: 'Mesa ao vivo desligada', conectando: 'Conectando…', online: 'Online', offline: 'Offline — reconectando', erro: 'Erro' };
+
+function LivePanel({ ctx, players }: { ctx: MasterCtx; players: PlayerId[] }) {
+  const { ms, setMs } = ctx;
+  const [st, setSt] = useState<{ s: MesaStatus; e: string }>({ s: 'conectando', e: '' });
+  const [rows, setRows] = useState<SyncRow[]>([]);
+  const [online, setOnline] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => onMesaStatus((s, e) => setSt({ s, e })), []);
+  useEffect(() => subscribeAllSync(setRows), []);
+  useEffect(() => trackPresence('mestre', setOnline), []);
+  if (!mesaEnabled) return null;
+  async function sendAll() {
+    setBusy(true);
+    let ok = 0;
+    for (const pl of players) {
+      try {
+        const { seq, token } = await buildSync(ms, pl);
+        await publishSync(pl, token, seq);
+        setMs((s) => ({ ...s, players: { ...s.players, [pl]: { ...s.players[pl], seq, lastSentAt: new Date().toISOString(), events: [] } } }));
+        ok++;
+      } catch (e) {
+        toast(`Falha ao enviar para ${pname(pl)}: ${e instanceof Error ? e.message : 'erro'}`, 'erro');
+      }
+    }
+    ctx.log(`Liberações enviadas ao vivo (${ok}/${players.length})`);
+    if (ok) toast(`Enviado ao vivo para ${ok} jogador(es).`, 'ok');
+    setBusy(false);
+  }
+  return (
+    <div className="m-card info-card">
+      <p><strong>Mesa ao vivo:</strong> <span className={`tag tiny ${st.s === 'online' ? 'ok' : 'warn'}`}>{STATUS_LABEL[st.s]}</span> {st.e && <span className="tiny muted">{st.e}</span>}</p>
+      <div className="row wrap">
+        {players.map((p) => {
+          const r = rows.find((x) => x.player_id === p);
+          const delivered = r && r.received_seq != null && r.received_seq >= r.seq;
+          return (
+            <span key={p} className="tag tiny">
+              {online.includes(p) ? '● ' : '○ '}{pname(p)} — {!r ? 'nada enviado' : delivered ? `recebido (seq ${r.seq})` : `aguardando (seq ${r.seq})`}
+            </span>
+          );
+        })}
+      </div>
+      <button className="m-tbtn gold" disabled={busy || st.s !== 'online'} onClick={sendAll}><Send size={14} /> Enviar planejamento ao vivo para todos</button>
+      <p className="tiny muted">● = celular com o portal aberto agora. “Recebido” só aparece quando o celular confirma que aplicou. O botão “Sincronizar” de cada coluna também envia ao vivo, além de gerar QR e código.</p>
+    </div>
+  );
+}
+
 function SyncModal({ ctx, p, onClose }: { ctx: MasterCtx; p: PlayerId | null; onClose: () => void }) {
   const [data, setData] = useState<{ link: string; short: string; seq: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -287,16 +354,8 @@ function SyncModal({ ctx, p, onClose }: { ctx: MasterCtx; p: PlayerId | null; on
   async function generate(pl: PlayerId) {
     setBusy(true);
     const plan = ms.players[pl];
-    const seq = plan.seq + 1;
-    const token = await encodeSyncToken({
-      v: 1, p: pl, s: seq, m: plan.modules, mode: plan.mode,
-      c: plan.includeCycle ? ms.cycle : undefined,
-      t: plan.includeTime ? ms.time : undefined,
-      e: plan.events.length ? plan.events : undefined,
-      g: plan.tapes.length ? plan.tapes : undefined,
-      o: plan.outcome,
-      ch: ms.chalets[pl] || undefined,
-    });
+    const { seq, token } = await buildSync(ms, pl);
+    if (mesaEnabled) publishSync(pl, token, seq).then(() => toast('Enviado ao vivo também.', 'ok'), () => toast('Não foi possível enviar ao vivo; use o QR ou o código.', 'erro'));
     const short = await encodeShortCode({ p: pl, seq8: seq & 0xff, cycle: plan.includeCycle ? ms.cycle : 0, mode: plan.mode, modules: plan.modules });
     const link = `${appBaseUrl()}#/sync/${token}`;
     setMs((s) => ({ ...s, players: { ...s.players, [pl]: { ...s.players[pl], seq, lastSentAt: new Date().toISOString(), events: [] } } }));

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
-import { Bell, Dices, Home, LayoutGrid, Map as MapIcon, MessageSquare, UserRound } from 'lucide-react';
+import { Bell, Dices, Home, LayoutGrid, Map as MapIcon, MessageSquare, Smartphone, UserRound } from 'lucide-react';
+import { DiceTable } from '../../features/mesa/DiceTable';
+import { mesaEnabled } from '../../services/mesa';
 import { BrandLockup } from '../../components/Brand';
 import { Haunting } from '../../components/Haunting';
 import { Modal } from '../../components/ui';
@@ -36,7 +38,7 @@ export function playerDiceHost(ctx: PlayerCtx): DiceHost {
     profileId: ctx.profile.id,
     name: ctx.profile.characterName,
     cycle: s.cycle,
-    time: ctx.clock,
+    time: '—', // horário narrativo não aparece no histórico do jogador
     history: s.dice.history,
     favorites: s.dice.favorites,
     setDice: (fn) => ctx.setState((st) => ({ ...st, dice: fn(st.dice) })),
@@ -58,6 +60,7 @@ const ROUTES: Record<string, { module?: ModuleId; title: string }> = {
   '/servico': { module: 'servico', title: 'Serviço de quarto' },
   '/codigo': { module: 'codigo', title: 'Inserir código' },
   '/dados': { module: 'dados', title: 'Dados' },
+  '/mesa': { title: 'Mesa de dados' },
   '/config': { title: 'Configurações' },
   '/radio': { module: 'radio', title: 'Rádio' },
   '/gravador': { module: 'gravador', title: 'Gravador' },
@@ -80,6 +83,7 @@ export function PlayerApp(props: {
 }) {
   const { state, setState, hidden, route, navigate, preview } = props;
   const profile = state.chaletOverride ? { ...props.profile, chalet: state.chaletOverride } : props.profile;
+  const [phoneAt, setPhoneAt] = useState<string | null>(null);
   const [diceOpen, setDiceOpen] = useState(false);
   const cv = hidden.cycles[String(state.cycle)] ?? hidden.cycles['1'];
   const level = state.theme ?? cv.level;
@@ -116,6 +120,7 @@ export function PlayerApp(props: {
     case '/servico': page = <ServicoPage {...ctx} />; break;
     case '/codigo': page = <CodigoPage {...ctx} />; break;
     case '/dados': page = <div className="page"><h1 className="page-title">Dados</h1><DiceTool host={playerDiceHost(ctx)} /></div>; break;
+    case '/mesa': page = <div className="page"><h1 className="page-title">Mesa de dados</h1>{preview ? <p className="muted">Indisponível na simulação.</p> : <DiceTable me={profile.id} actors={[{ id: profile.id, name: profile.characterName }]} />}</div>; break;
     case '/config': page = <ConfigPage {...ctx} />; break;
     case '/radio': page = <RadioPage {...ctx} />; break;
     case '/gravador': page = <RecorderPage {...ctx} />; break;
@@ -131,6 +136,7 @@ export function PlayerApp(props: {
     { to: '/', label: 'Início', icon: Home, show: true },
     { to: '/mapa', label: 'Mapa', icon: MapIcon, show: has('mapa') },
     { to: '/mensagens', label: 'Mensagens', icon: MessageSquare, show: has('mensagens'), badge: unread },
+    { to: '/mesa', label: 'Mesa', icon: Dices, show: mesaEnabled },
     { to: '/servicos', label: 'Serviços', icon: LayoutGrid, show: true },
     { to: '/config', label: 'Conta', icon: UserRound, show: true },
   ].filter((n) => n.show);
@@ -145,10 +151,10 @@ export function PlayerApp(props: {
         <button className="p-brand" onClick={() => navigate('/')} aria-label="Início">
           <BrandLockup small light />
         </button>
-        <div className="p-clock" aria-label={`Horário da pousada ${clock}`}>
-          <span className="p-clock-time">{clock}</span>
+        <button className="p-clock" onClick={() => setPhoneAt(clock)} aria-label="Consultar celular">
+          <span className="p-clock-time"><Smartphone size={18} /></span>
           <span className="p-clock-temp">{(state.weather ?? cv.weather).temperature}°C</span>
-        </div>
+        </button>
       </header>
       <Haunting level={level} />
       <main className="p-main" key={path}>{page}</main>
@@ -168,6 +174,14 @@ export function PlayerApp(props: {
           </button>
         ))}
       </nav>
+      <Modal open={phoneAt != null} onClose={() => setPhoneAt(null)} title="Seu celular">
+        <div className="phone-check">
+          <span className="tiny muted">Sexta-feira, 19/12</span>
+          <span className="big">{phoneAt}</span>
+          <span className="tiny muted">Horário no momento em que você olhou.</span>
+          <button className="btn btn-outline btn-block" onClick={() => setPhoneAt(null)}>Guardar o celular</button>
+        </div>
+      </Modal>
       <Modal open={diceOpen} onClose={() => setDiceOpen(false)} title="Rolagem de dados" className="sheet">
         <DiceTool host={playerDiceHost(ctx)} compact />
       </Modal>

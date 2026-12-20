@@ -27,7 +27,7 @@ const T = (ctx: PlayerCtx, text: string) => corrupt(text, ctx.state.theme ?? ctx
 
 /* ---------------- Início ---------------- */
 export function HomePage(ctx: PlayerCtx & { unread: number }) {
-  const { profile, cv, state, has, navigate, clock } = ctx;
+  const { profile, cv, state, has, navigate } = ctx;
   const weather = state.weather ?? cv.weather;
   const level = state.theme ?? cv.level;
   const greet = cv.greetingOverride ?? (state.time < 18 * 60 ? 'Boa tarde' : 'Boa noite');
@@ -49,7 +49,7 @@ export function HomePage(ctx: PlayerCtx & { unread: number }) {
       <section className="stat-row" aria-label="Agora na pousada">
         <div className="stat">
           <span className="stat-label">Horário</span>
-          <span className="stat-value">{clock}</span>
+          <span className="stat-value">—</span>
         </div>
         <div className="stat">
           <span className="stat-label">Temperatura</span>
@@ -257,8 +257,6 @@ export function CardapioPage(ctx: PlayerCtx) {
 
 /* ---------------- Programação ---------------- */
 export function ProgramacaoPage(ctx: PlayerCtx) {
-  const now = ctx.state.time;
-  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const items = ctx.cv.duplicateMessages && ctx.cv.level >= 3 ? [...schedule, schedule[0]] : schedule;
   return (
     <div className="page">
@@ -266,8 +264,7 @@ export function ProgramacaoPage(ctx: PlayerCtx) {
       <p className="muted">{T(ctx, hotel.dateText)}</p>
       <ol className="agenda">
         {items.map((s, i) => {
-          const m = toMin(s.time);
-          const past = m < now && i < schedule.length;
+          const past = false; // não revela o horário narrativo
           return (
             <li key={i} className={past ? 'past' : ''}>
               <span className="agenda-time">{s.time}</span>
@@ -297,7 +294,7 @@ export function ClimaPage(ctx: PlayerCtx) {
           <p className="muted">{w.detail}</p>
         </div>
       </section>
-      <p className="muted">Urubici · atualizado às {ctx.clock}</p>
+      <p className="muted">Urubici</p>
       <div className="forecast">
         {ctx.cv.forecast.map((f, i) => (
           <div key={i} className="forecast-day">
@@ -458,7 +455,7 @@ export function ConfigPage(ctx: PlayerCtx) {
   const offline = typeof localStorage !== 'undefined' && localStorage.getItem('vdc:v1:offline') !== 'off';
   async function shareStatus() {
     const panel = state.cycleState.electrical;
-    const text = `Portal — ${profile.displayName}\nCiclo de acesso: ${cycleLabel(state.cycle)}\nHorário exibido: ${ctx.clock}\nAcessos: ${state.modules.filter((m) => !MODULES.find((x) => x.id === m)?.base).join(', ') || 'padrão'}\nFitas: ${state.tapes.join(', ') || '—'}\nPainel elétrico: ${effectiveLoad(panel)} W${panel.tripped ? ' (desarmado)' : ''}`;
+    const text = `Portal — ${profile.displayName}\nCiclo de acesso: ${cycleLabel(state.cycle)}\nAcessos: ${state.modules.filter((m) => !MODULES.find((x) => x.id === m)?.base).join(', ') || 'padrão'}\nFitas: ${state.tapes.join(', ') || '—'}\nPainel elétrico: ${effectiveLoad(panel)} W${panel.tripped ? ' (desarmado)' : ''}`;
     const r = await shareText('Status do portal', text);
     if (r === 'copied') toast('Resumo copiado.', 'ok');
   }

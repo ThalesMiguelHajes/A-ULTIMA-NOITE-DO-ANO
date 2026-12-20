@@ -1,0 +1,117 @@
+// Mesa de dados: histórico público das rolagens oficiais (geradas no servidor).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Dices } from 'lucide-react';
+import { listRolls, onMesaStatus, rollOfficial, subscribeRolls, type MesaStatus, type RollRow } from '../../services/mesa';
+import type { ProfileId } from '../../types';
+
+export interface Actor { id: string; name: string; npc?: boolean }
+
+const STATUS: Record<MesaStatus, string> = { desligado: 'Mesa desligada', conectando: 'Conectando…', online: 'Online', offline: 'Offline — reconectando', erro: 'Sem conexão com a mesa' };
+
+function RollCard({ r, showDt }: { r: RollRow; showDt: boolean }) {
+  const d20 = r.dice.find((g) => g.sides === 20);
+  const nat = d20?.kept.length === 1 ? d20.kept[0] : null;
+  const dtVisible = r.dt != null && (r.dt_public || showDt);
+  const ok = r.dt != null ? r.total >= r.dt : null;
+  return (
+    <article className={`roll-card ${r.is_npc ? 'npc' : ''}`}>
+      <header>
+        <strong>{r.actor_name.toUpperCase()}</strong>{r.is_npc && <span className="tag tiny">NPC</span>}
+        <span className="tiny muted">{new Date(r.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+      </header>
+      {r.label && <p className="roll-label">{r.label}</p>}
+      <p className="tiny muted"><code>{r.expression}</code></p>
+      <p className="roll-dice">
+        {r.dice.map((g, gi) => {
+          const kept = [...g.kept];
+          return g.rolls.map((v, i) => {
+            const k = kept.indexOf(v);
+            const isKept = k >= 0;
+            if (isKept) kept.splice(k, 1);
+            return <span key={`${gi}-${i}`} className={`die ${isKept ? 'kept' : 'dropped'}`} title={`d${g.sides}`}>{String(v).padStart(2, '0')}</span>;
+          });
+        })}
+        {r.modifier !== 0 && <span className="die mod">{r.modifier > 0 ? '+' : ''}{r.modifier}</span>}
+      </p>
+      <p className="roll-total">= <strong>{r.total}</strong>
+        {nat === 20 && <span className="tag tiny ok">20 natural</span>}
+        {nat === 1 && <span className="tag tiny warn">1 natural</span>}
+        {dtVisible && <span className={`tag tiny ${ok ? 'ok' : 'warn'}`}>DT {r.dt} — {ok ? 'SUCESSO' : 'FALHA'}{!r.dt_public ? ' (DT oculta)' : ''}</span>}
+      </p>
+      <p className="tiny muted">#{r.id.slice(0, 8)} · verificado pelo servidor</p>
+    </article>
+  );
+}
+
+export function DiceTable({ me, actors, master = false }: { me: ProfileId; actors: Actor[]; master?: boolean }) {
+  const [rows, setRows] = useState<RollRow[]>([]);
+  const [st, setSt] = useState<{ s: MesaStatus; e: string }>({ s: 'conectando', e: '' });
+  const [actor, setActor] = useState(actors[0]?.id ?? '');
+  const [customName, setCustomName] = useState('');
+  const [expr, setExpr] = useState('1d20');
+  const [label, setLabel] = useState('');
+  const [dt, setDt] = useState('');
+  const [dtPublic, setDtPublic] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [filter, setFilter] = useState<'todos' | 'meu' | 'npc'>('todos');
+  const idem = useRef<string | null>(null);
+
+  useEffect(() => onMesaStatus((s, e) => setSt({ s, e })), []);
+  useEffect(() => subscribeRolls(me, setRows), [me]);
+
+  const a = actors.find((x) => x.id === actor);
+  async function roll() {
+    if (!a) return;
+    setBusy(true);
+    setErr('');
+    idem.current ??= crypto.randomUUID(); // reenvio após falha não duplica
+    try {
+      const name = a.id === 'npc-livre' ? customName.trim() || 'Ameaça desconhecida' : a.name;
+      const r = await rollOfficial({ expr, label, actorId: a.npc ? `npc:${name}` : a.id, actorName: name, isNpc: !!a.npc, dt: dt ? Number(dt) : null, dtPublic }, idem.current);
+      idem.current = null;
+      setRows((x) => [r, ...x.filter((y) => y.id !== r.id)]);
+      void listRolls().then(setRows, () => {});
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Falha na rolagem');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const shown = useMemo(() => rows.filter((r) => filter === 'todos' || (filter === 'npc' ? r.is_npc : r.actor_id === me)), [rows, filter, me]);
+  const online = st.s === 'online';
+  return (
+    <div className="dice-table">
+      <p className="tiny"><span className={`tag tiny ${online ? 'ok' : 'warn'}`}>{STATUS[st.s]}</span> {st.e && <span className="muted">{st.e}</span>}</p>
+      <div className="roll-form">
+        {actors.length > 1 && (
+          <select value={actor} onChange={(e) => setActor(e.target.value)} aria-label="Quem rola">
+            {actors.map((x) => <option key={x.id} value={x.id}>{x.name}{x.npc ? ' (NPC)' : ''}</option>)}
+          </select>
+        )}
+        {actor === 'npc-livre' && <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Nome público (ex.: Ameaça desconhecida)" />}
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Perícia ou ação (ex.: Investigação — Intelecto)" maxLength={120} />
+        <input value={expr} onChange={(e) => { setExpr(e.target.value); idem.current = null; }} placeholder="3d20kh1+5" aria-label="Expressão" inputMode="text" />
+        <div className="row wrap">
+          {['1d20', '2d20kh1', '3d20kh1', '2d20kl1', '1d100', '2d8'].map((q) => <button key={q} type="button" className="chip" onClick={() => setExpr(q)}>{q}</button>)}
+        </div>
+        {master && (
+          <div className="row wrap">
+            <input value={dt} onChange={(e) => setDt(e.target.value.replace(/\D/g, ''))} placeholder="DT (opcional)" inputMode="numeric" style={{ maxWidth: 140 }} />
+            <label className="tiny"><input type="checkbox" checked={dtPublic} onChange={(e) => setDtPublic(e.target.checked)} /> DT pública</label>
+          </div>
+        )}
+        <button className="btn btn-primary btn-block" disabled={busy || !online} onClick={roll}><Dices size={18} /> {busy ? 'Rolando…' : 'Rolar na mesa'}</button>
+        {err && <p className="tiny danger-text" role="alert">{err}</p>}
+        <p className="tiny muted">Os números são gerados no servidor e aparecem para toda a mesa. Exemplos: 3d20kh1+5 (3 dados, fica o maior, +5), 2d20kl1 (atributo 0: fica o menor), 2d6+1d8+4.</p>
+      </div>
+      <div className="row wrap" role="group" aria-label="Filtro">
+        {(['todos', 'meu', 'npc'] as const).map((f) => <button key={f} className={`chip ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f === 'todos' ? 'Todos' : f === 'meu' ? (master ? 'Do mestre' : 'Meu personagem') : 'NPCs'}</button>)}
+      </div>
+      <div className="roll-list">
+        {shown.length === 0 && <p className="muted tiny">Nenhuma rolagem ainda.</p>}
+        {shown.map((r) => <RollCard key={r.id} r={r} showDt={master} />)}
+      </div>
+    </div>
+  );
+}

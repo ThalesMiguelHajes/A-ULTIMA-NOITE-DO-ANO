@@ -168,3 +168,21 @@
   .conduct-grid, .env-layout.with-detail { grid-template-columns: 1fr; }
   .conduct-side, .env-aside { position: static; max-height: none; }
 }
+
+/* Mesa de dados (2.0) */
+.dice-table { display: grid; gap: 12px; }
+.roll-form { display: grid; gap: 8px; }
+.roll-form input, .roll-form select { width: 100%; padding: 10px; font: inherit; }
+.roll-list { display: grid; gap: 10px; }
+.roll-card { border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); border-radius: 8px; padding: 10px 12px; }
+.roll-card.npc { border-style: dashed; }
+.roll-card header { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.roll-label { margin: 4px 0 0; font-weight: 600; }
+.roll-dice { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.die { display: inline-grid; place-items: center; min-width: 2.2em; height: 2.2em; border: 1px solid currentColor; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.die.dropped { opacity: .4; text-decoration: line-through; }
+.die.kept { font-weight: 700; }
+.die.mod { border-style: dotted; }
+.roll-total { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 1.15em; }
+.phone-check { display: grid; place-items: center; gap: 6px; padding: 28px 16px; border-radius: 22px; border: 2px solid currentColor; text-align: center; }
+.phone-check .big { font-size: 3rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; }

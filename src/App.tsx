@@ -1,3 +1,4 @@
+import { leaveMesa } from './services/mesa';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Login, type LoginResult } from './pages/Login';
 import { PlayerRoot } from './pages/player/PlayerRoot';
@@ -72,6 +73,7 @@ export default function App() {
   }
 
   function logout() {
+    void leaveMesa();
     session.clear();
     setProfile(null);
     setMasterKey(undefined);

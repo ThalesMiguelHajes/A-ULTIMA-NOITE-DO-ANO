@@ -41,7 +41,7 @@ export function MessagesPage(ctx: PlayerCtx) {
           <header>
             <p className="card-kicker">{msg.from}</p>
             {msg.subject && <h1 className="page-title">{msg.subject}</h1>}
-            <p className="muted">{fmtTime(msg.time ?? state.time)} · 19/12</p>
+            <p className="muted">{msg.time != null ? `${fmtTime(msg.time)} · ` : ''}19/12</p>
           </header>
           <p className="message-body">{msg.corrupted ? corrupt(msg.body, Math.max(2, level)) : msg.body}</p>
           {msg.attachments?.map((a, i) => (
@@ -77,7 +77,7 @@ export function MessagesPage(ctx: PlayerCtx) {
                 <span className="inbox-dot" aria-label={unread ? 'Não lida' : undefined} />
                 <span className="list-main">
                   <span className="list-title">
-                    {m.from} <span className="muted tiny">{fmtTime(m.time ?? state.time)}</span>
+                    {m.from} <span className="muted tiny">{m.time != null ? fmtTime(m.time) : ''}</span>
                   </span>
                   <span className="list-sub">{m.subject ?? (m.corrupted ? corrupt(m.body, Math.max(2, level)) : m.body).slice(0, 70)}</span>
                 </span>

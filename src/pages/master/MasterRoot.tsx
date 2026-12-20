@@ -1,8 +1,11 @@
+import { BackupModule } from './modules/backup';
+import { MesaModule } from './modules/mesa';
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Sigil, type Element } from '../../components/Sigils';
 import {
   BookOpen, Calendar, Clapperboard, Compass, Dices, Eye, FileSearch, FlaskConical, Gauge, Ghost, Hourglass, KeyRound, LayoutDashboard, ListChecks,
   LogOut, Map as MapIcon, Menu, MessageSquare, Music, Play, DoorOpen, Split, IdCard, Lock, Target, History, PenLine, ListOrdered, NotebookPen, Radio, Search, Settings, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag,
+  Download,
 } from 'lucide-react';
 import type { MasterVault } from '../../types';
 import { openMasterVault } from '../../services/vault';
@@ -44,7 +47,7 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
-  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview';
+  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup';
 
 const GROUP_ELEMENT: Record<string, Element> = { Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
@@ -82,6 +85,8 @@ export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen;
   { key: 'desfechos', label: 'Desfechos', icon: Flag, group: 'Mesa' },
   { key: 'anotacoes', label: 'Anotações', icon: NotebookPen, group: 'Mesa' },
   { key: 'checklist', label: 'Checklist', icon: ListChecks, group: 'Mesa' },
+  { key: 'mesa', label: 'Mesa de dados', icon: Dices, group: 'Mesa' },
+  { key: 'backup', label: 'Backup e restauração', icon: Download, group: 'Mesa' },
   { key: 'config', label: 'Configurações', icon: Settings, group: 'Mesa' },
 ];
 
@@ -213,6 +218,8 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     case 'anotacoes': page = <NotesModule {...ctx} />; break;
     case 'checklist': page = <ChecklistModule {...ctx} />; break;
     case 'config': page = <SettingsModule {...ctx} onLogout={onLogout} />; break;
+    case 'backup': page = <BackupModule {...ctx} />; break;
+    case 'mesa': page = <MesaModule {...ctx} />; break;
     case 'preview': page = <PreviewModule {...ctx} />; break;
   }
 

@@ -10,12 +10,13 @@ export const characterSeeds: Record<string, Record<string, string>> = {
     notes: 'Origem: Investigador.',
   },
   j2: {
-    character: 'Leroy Pinheiro Zuch', age: '23', klass: 'Combatente', trail: 'Comandante de Campo', nex: '20%', patente: 'Operador',
-    object: 'Guitarra Stratocaster da falecida mãe.',
+    player: 'NPC — controlado pelo mestre', character: 'Leroy Zuch', age: '23', klass: 'Combatente', trail: 'Comandante de Campo', nex: '20%', patente: 'Operador',
+    pv: '32', pvMax: '32', san: '21', sanMax: '21', pe: '24', peMax: '24', defense: '13',
+    object: 'Guitarra Stratocaster presenteada pela falecida mãe.',
     happyMemory: 'A missão em que conheceu melhor Agnes.',
-    forget: 'Presenciou a morte da mãe por um zumbi de sangue.',
+    forget: 'Presenciou a morte da mãe por um Zumbi de Sangue.',
     gift: 'Qualquer artigo relacionado a metal ou nu-metal.',
-    notes: 'Medo: presenciar outra morte.',
+    notes: 'NPC desde o ciclo 02. Origem: Cultista Arrependido. AGI 3, FOR 1, INT 2, PRE 4, VIG 0. Esquiva 18. Deslocamento 9 m. Limite de PE por turno: 4. Arma: Fuzil de Caça, dano 2d8, crítico 19/x3. Medo: presenciar outra morte. Relação próxima com Agnes. Se a ficha salva tiver PV/SAN/PE diferentes (sessão anterior), valem os salvos.',
   },
   j3: {
     character: 'Caio Henrique Dos Santos', klass: 'Combatente', nex: '20%', patente: 'Operador',
