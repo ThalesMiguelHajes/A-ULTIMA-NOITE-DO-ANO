@@ -231,3 +231,5 @@
   .cont .m-table tr { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   .cont .m-table input, .cont .m-table select { width: 100%; box-sizing: border-box; }
 }
+.roll-preview { margin: 4px 0; font-size: .95rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.roll-form label.tiny { display: inline-flex; flex-direction: column; gap: 2px; }
