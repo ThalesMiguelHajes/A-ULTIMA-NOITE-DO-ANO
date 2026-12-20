@@ -233,3 +233,15 @@
 }
 .roll-preview { margin: 4px 0; font-size: .95rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 .roll-form label.tiny { display: inline-flex; flex-direction: column; gap: 2px; }
+/* Marcadores no mapa */
+.map-token .token-txt { font: 700 16px/1 sans-serif; fill: #fff; pointer-events: none; }
+.map-token .token-name { font: 700 15px/1 sans-serif; fill: #111; paint-order: stroke; stroke: #f4ecd8; stroke-width: 3px; pointer-events: none; }
+.map-token.dragging circle { stroke: #fff; stroke-width: 3; }
+.map-token.dim { opacity: .45; }
+.map-token.me circle { stroke: #fff; stroke-width: 3; }
+.livemap { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; align-items: start; }
+.livemap-list ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.livemap-list li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; }
+.livemap-dot { width: 28px; height: 28px; border-radius: 50%; color: #fff; font: 700 10px/28px sans-serif; text-align: center; }
+@media (max-width: 900px) { .livemap { grid-template-columns: 1fr; } }
+.map-here { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid #b5121b; background: rgba(181,18,27,.08); }

@@ -24,7 +24,7 @@ import { RecorderPage } from '../../features/recorder/RecorderPage';
 import { CamerasPage } from '../../features/cameras/CamerasPage';
 import { ElectricalPage } from '../../features/electrical/ElectricalPage';
 import { SecretSantaPage } from './SecretSanta';
-import { MapView } from '../../features/map/MapView';
+import { PlayerMap } from '../../features/map/PlayerMap';
 import { mapLocations } from '../../content/shared/map';
 
 export interface PlayerCtx {
@@ -143,7 +143,7 @@ export function PlayerApp(props: {
       <div className="page">
         <h1 className="page-title">Mapa da pousada</h1>
         <p className="muted">Toque em um local para ver detalhes. Use os dedos ou os botões para ampliar.</p>
-        <MapView locations={[...mapLocations, ...(has('subsolo') ? hidden.hiddenLocations : [])]} extraPaths={cv.mapExtraPaths ? hidden.extraPaths : []} level={level} />
+        <PlayerMap me={profile.id} name={profile.characterName} live={!preview && mesaEnabled} locations={[...mapLocations, ...(has('subsolo') ? hidden.hiddenLocations : [])]} extraPaths={cv.mapExtraPaths ? hidden.extraPaths : []} level={level} />
       </div>
     ); break;
     case '/cardapio': page = <CardapioPage {...ctx} />; break;

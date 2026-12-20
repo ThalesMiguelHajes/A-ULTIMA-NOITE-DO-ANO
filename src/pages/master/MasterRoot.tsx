@@ -3,6 +3,7 @@ import { MesaModule } from './modules/mesa';
 import { CommsModule } from './modules/comms';
 import { StatusModule } from './modules/status';
 import { ContinueModule } from './modules/continue';
+import { LiveMapModule } from './modules/livemap';
 import { saveMasterSnapshot } from '../../services/cloudsave';
 import { followLive, getRole, publishLive, setRole, type DeviceRole, type LiveInfo } from '../../services/masterlive';
 import { mesaEnabled, resumeMesa } from '../../services/mesa';
@@ -55,7 +56,7 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
-  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status' | 'continuar';
+  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status' | 'continuar' | 'mapavivo';
 
 const GROUP_ELEMENT: Record<string, Element> = { Mapa: 'conhecimento', Personagens: 'sangue', Comunicação: 'energia', 'Mais ferramentas': 'conhecimento', Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
@@ -67,6 +68,7 @@ export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen;
   { key: 'grupos', label: 'Grupos separados', icon: Split, group: 'Sessão' },
   { key: 'historico', label: 'Histórico de ciclos', icon: History, group: 'Sessão' },
   { key: 'ciclos', label: 'Ciclos (reinício)', icon: Hourglass, group: 'Sessão' },
+  { key: 'mapavivo', label: 'Mapa ao vivo', icon: MapIcon, group: 'Mapa' },
   { key: 'locais', label: 'Mapa e locais', icon: MapIcon, group: 'Mapa' },
   { key: 'ambientes', label: 'Ambientes', icon: DoorOpen, group: 'Mapa' },
   { key: 'personagens', label: 'Fichas', icon: IdCard, group: 'Personagens' },
@@ -263,6 +265,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     case 'config': page = <SettingsModule {...ctx} onLogout={onLogout} />; break;
     case 'backup': page = <BackupModule {...ctx} />; break;
     case 'continuar': page = <ContinueModule {...ctx} />; break;
+    case 'mapavivo': page = <LiveMapModule {...ctx} />; break;
     case 'status': page = <StatusModule {...ctx} />; break;
     case 'comms': page = <CommsModule {...ctx} />; break;
     case 'mesa': page = <MesaModule {...ctx} />; break;

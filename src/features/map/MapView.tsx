@@ -2,8 +2,18 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import type { MapLocation } from '../../types';
 
+export interface MapToken { id: string; label: string; short: string; color: string; x: number; y: number; npc?: boolean; dim?: boolean }
+
+/** Em qual local (retângulo) um ponto cai. */
+export function placeAt(locations: MapLocation[], x: number, y: number): MapLocation | null {
+  return locations.find((l) => x >= l.x - 8 && x <= l.x + l.w + 8 && y >= l.y - 8 && y <= l.y + l.h + 8) ?? null;
+}
+
 /** Planta vetorial com zoom e arraste (toque, mouse e botões). */
-export function MapView({ locations, extraPaths = [], level = 0, onSelect, selected, renderDetail, master }: {
+export function MapView({ locations, extraPaths = [], level = 0, onSelect, selected, renderDetail, master, tokens = [], onTokenDrop, hideLegend }: {
+  tokens?: MapToken[];
+  onTokenDrop?: (id: string, x: number, y: number) => void;
+  hideLegend?: boolean;
   locations: MapLocation[];
   extraPaths?: { d: string }[];
   level?: number;
@@ -18,6 +28,15 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const last = useRef<{ dist?: number; cx: number; cy: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null);
+  const toSvg = (cx: number, cy: number) => {
+    const el = svg.current;
+    const m = el?.getScreenCTM();
+    if (!el || !m) return null;
+    const pt = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+    return { x: Math.max(8, Math.min(992, pt.x)), y: Math.max(8, Math.min(692, pt.y)) };
+  };
 
   const clampS = (s: number) => Math.min(4, Math.max(1, s));
   const zoom = (f: number) => setView((v) => ({ ...v, s: clampS(v.s * f) }));
@@ -74,7 +93,7 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
         onPointerCancel={onUp}
         onWheel={(e) => zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15)}
       >
-        <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} role="img" aria-label="Planta da pousada">
+        <svg ref={svg} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="img" aria-label="Planta da pousada">
           <defs>
             <pattern id="grass" width="20" height="20" patternUnits="userSpaceOnUse">
               <rect width="20" height="20" fill="#dfe5d3" />
@@ -115,6 +134,25 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
               </g>
             );
           })}
+          {tokens.map((t) => {
+            const d = drag?.id === t.id ? drag : null;
+            const x = d ? d.x : t.x;
+            const y = d ? d.y : t.y;
+            const draggable = !!onTokenDrop;
+            return (
+              <g key={t.id} className={`map-token ${t.npc ? 'npc' : ''} ${t.dim ? 'dim' : ''} ${d ? 'dragging' : ''}`} transform={`translate(${x} ${y})`}
+                style={{ cursor: draggable ? 'grab' : 'default', touchAction: 'none' }}
+                onPointerDown={draggable ? (e) => { e.stopPropagation(); (e.currentTarget as Element).setPointerCapture(e.pointerId); setDrag({ id: t.id, x: t.x, y: t.y }); } : undefined}
+                onPointerMove={draggable ? (e) => { if (drag?.id !== t.id) return; e.stopPropagation(); const p = toSvg(e.clientX, e.clientY); if (p) setDrag({ id: t.id, ...p }); } : undefined}
+                onPointerUp={draggable ? (e) => { if (drag?.id !== t.id) return; e.stopPropagation(); const fin = drag; setDrag(null); if (fin.x !== t.x || fin.y !== t.y) onTokenDrop!(t.id, fin.x, fin.y); } : undefined}
+                onPointerCancel={() => setDrag(null)}>
+                <title>{t.label}</title>
+                <circle r={t.npc ? 17 : 22} fill={t.color} stroke="#111" strokeWidth="2" />
+                <text y="6" textAnchor="middle" className="token-txt">{t.short}</text>
+                <text y={t.npc ? 32 : 38} textAnchor="middle" className="token-name">{t.label.split(' ')[0]}</text>
+              </g>
+            );
+          })}
           <g transform="translate(950 60)" className="compass">
             <circle r="22" />
             <path d="M0 -18 L6 0 L0 18 L-6 0Z" />
@@ -136,7 +174,7 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
         </div>
       )}
       {!selLoc && <p className="muted tiny">Toque em um local para ver a descrição.</p>}
-      <ul className="map-legend">
+      {!hideLegend && <ul className="map-legend">
         {locations.map((l) => (
           <li key={l.id}>
             <button className={`link-btn ${l.id === current ? 'active' : ''}`} onClick={() => pick(l.id)}>
@@ -144,7 +182,7 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   );
 }
