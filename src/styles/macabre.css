@@ -1089,3 +1089,11 @@ code,
 .anom-n {
   font-family: var(--mono);
 }
+
+/* Celulares/tablets: texturas SVG (feTurbulence), fundo fixo e filtros custam muito para redesenhar.
+   Mantém cores e tipografia; remove só o que pesa. */
+@media (pointer: coarse), (max-width: 700px) {
+  :root { --grain: none; --fibers: none; --ring: none; --splat: none; --smear: none; }
+  * { background-attachment: scroll !important; mix-blend-mode: normal !important; backdrop-filter: none !important; }
+  .burn-edge, .lvl-4 .page-title, .m-logo-sigil { filter: none !important; }
+}
