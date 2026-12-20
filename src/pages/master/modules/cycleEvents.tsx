@@ -58,7 +58,9 @@ export function CycleEvents({ ctx, st, setSt }: { ctx: MasterCtx; st: CycleEvent
     : st.branch === 'B' ? 'Ramificação B: um agente acompanha Mauro — pode impedir a destruição.'
     : mauroTok && mauroPlace !== 'Casa de máquinas' ? `Mauro foi posicionado manualmente em ${mauroPlace} — confira antes de aplicar a sequência.`
     : mauroManual && mauroManual !== 'casa-maquinas' ? `Mauro está com posição manual (${nar.envName(mauroManual)}).` : '';
-  const recording = /grav/i.test(st.phone.state) && !!st.phone.position;
+  const [filter, setFilter] = useState('all');
+  const eventKey = (id: string) => ctx.ms.cycle === 2 ? id : ctx.ms.cycle + ':' + id;
+  const recording = st.phone.state === 'Gravando' && !!st.phone.position.trim();
 
   const rows: Row[] = useMemo(() => {
     const base: Row[] = nar.list.map((h) => ({
@@ -66,7 +68,7 @@ export function CycleEvents({ ctx, st, setSt }: { ctx: MasterCtx; st: CycleEvent
       status: nar.status(h), location: h.location, npcs: h.npcs, narration: h.narration, lines: h.lines, consequences: h.consequences, secret: h.secret,
       clues: h.objects ?? [], ifNobody: OFFSCREEN[h.id], changes: h.changes,
     }));
-    const extra: Row[] = ctx.ms.cycle >= 2 ? MAURO.map((m) => ({ id: m.id, time: m.time, title: m.title, kind: 'impedivel', offscreen: true, status: st.mauroEv[m.id] ?? 'pendente', location: 'casa-maquinas', npcs: ['mauro'], narration: m.text, clues: [], ifNobody: m.text, mauro: true })) : [];
+    const extra: Row[] = ctx.ms.cycle >= 2 ? MAURO.map((m) => ({ id: m.id, time: m.time, title: m.title, kind: 'impedivel', offscreen: true, status: st.mauroEv[ctx.ms.cycle === 2 ? m.id : ctx.ms.cycle + ':' + m.id] ?? 'pendente', location: 'casa-maquinas', npcs: ['mauro'], narration: m.text, clues: [], ifNobody: m.text, mauro: true })) : [];
     return [...base, ...extra].sort((a, b) => a.time - b.time);
   }, [nar, st.mauroEv, ctx.ms.cycle]);
 
@@ -75,7 +77,7 @@ export function CycleEvents({ ctx, st, setSt }: { ctx: MasterCtx; st: CycleEvent
   const overdue = rows.filter((r) => r.time < now && !resolved(r.status));
 
   const setStatus = (r: Row, s: HappeningStatus) => {
-    if (r.mauro) { setSt((x) => ({ ...x, mauroEv: { ...x.mauroEv, [r.id]: s } })); ctx.log(`${r.title} (${fmtTime(r.time)}): ${STATUS_LABEL[s]}`); return; }
+    if (r.mauro) { setSt((x) => ({ ...x, mauroEv: { ...x.mauroEv, [eventKey(r.id)]: s } })); ctx.log(`${r.title} (${fmtTime(r.time)}): ${STATUS_LABEL[s]}`); return; }
     const h = nar.list.find((x) => x.id === r.id);
     if (h) nar.setStatus(h, s);
   };
@@ -89,8 +91,15 @@ export function CycleEvents({ ctx, st, setSt }: { ctx: MasterCtx; st: CycleEvent
         {overdue.length > 0 && <p className="cyc-overdue">⚠ {overdue.length} acontecimento(s) vencido(s) sem resolução.</p>}
         <p className="tiny cyc-legend"><span className="cyc-dot obrigatorio" /> obrigatório <span className="cyc-dot impedivel" /> pode ser impedido/alterado <span className="cyc-dot oportunidade" /> oportunidade <Eye size={12} /> acontece nos bastidores</p>
       </header>
+      <div className="row wrap">
+        {[['all','Todos'],['soon','Próxima hora'],['off','Bastidores'],['late','Atrasados']].map(([id,label]) =>
+          <button key={id} className={filter === id ? 'm-tbtn gold' : 'm-tbtn'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}
+      </div>
       <ol className="cyc-list">
-        {rows.map((r) => {
+        {rows.filter(r => filter === 'all' || (!resolved(r.status) && (
+          filter === 'soon' ? r.time >= now && r.time <= now + 60 :
+          filter === 'off' ? r.offscreen : r.time < now
+        ))).map((r) => {
           const isNext = r === next;
           const late = r.time < now && !resolved(r.status);
           const done = r.status === 'concluido';

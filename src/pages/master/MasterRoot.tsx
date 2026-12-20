@@ -160,6 +160,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
   const [focus, setFocus] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [reading, setReading] = useState<{ title: string; text: string } | null>(null);
+  const [draft, setDraft] = useState('');
   const [diceOpen, setDiceOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [pendingT, setPendingT] = useState<PendingTime | null>(null);
@@ -349,7 +350,27 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
           <button className="m-tbtn" onClick={() => go('jogadores')}><Users size={16} /> Jogadores</button>
         </header>
         <p className="m-disclaimer">Mudanças de horário e ciclo não aparecem nos celulares dos jogadores até você clicar em “Enviar ao vivo” nas Liberações.</p>
-        <main className="m-content">{page}</main>
+        <main className="m-content">
+          {role === 'principal' && <section aria-label="Mesa rápida" style={{ marginBottom: 10 }}>
+            <form className="row wrap" onSubmit={(e) => {
+              e.preventDefault();
+              if (!draft.trim()) return;
+              const note = { id: uid('nt'), title: `Ciclo ${ms.cycle} · ${fmtTime(ms.time)} · ${draft.trim().slice(0, 36)}`, body: draft.trim(), updatedAt: new Date().toISOString() };
+              setMs(s => ({ ...s, notes: [note, ...s.notes] }));
+              setDraft('');
+            }}>
+              <input style={{ flex: '1 1 200px', minWidth: 0 }} placeholder="O que aconteceu? Enter para anotar" aria-label="Nota do mestre" value={draft} onChange={e => setDraft(e.target.value)} />
+              <button className="m-tbtn gold" disabled={!draft.trim()}>Anotar · {fmtTime(ms.time)}</button>
+              {([['mapavivo','Mapa'],['continuar','Cronologia'],['pistas','Pistas'],['comms','Chat'],['efeitos','Sons'],['anotacoes','Notas']] as const).map(([key,label]) =>
+                <button type="button" className={mod === key ? 'm-tbtn gold' : 'm-tbtn'} key={key} onClick={() => go(key)}>{label}</button>)}
+            </form>
+            {ms.notes.length > 0 && <details style={{overflowWrap:'anywhere'}}>
+              <summary aria-live="polite">Última nota · {ms.notes[0].title}</summary>
+              {ms.notes.slice(0, 3).map(n => <p key={n.id}><strong>{n.title}</strong><br />{n.body}</p>)}
+            </details>}
+          </section>}
+          {page}
+        </main>
       </div>
 
       <Modal open={diceOpen} onClose={() => setDiceOpen(false)} title="Dados do mestre" wide>
