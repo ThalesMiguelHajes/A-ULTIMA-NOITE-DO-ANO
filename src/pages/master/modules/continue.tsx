@@ -8,6 +8,9 @@ import { fmtTime, cycleLabel } from '../../../utils/time';
 import { mesaEnabled } from '../../../services/mesa';
 import { openConversation, sendMessage } from '../../../services/chat';
 import { toast } from '../../../components/ui';
+import { readFileText } from '../../../utils/download';
+import { migrateMasterState } from '../masterState';
+import { autoSnapshot } from '../../../services/backup';
 
 type SceneStatus = 'pendente' | 'em andamento' | 'normal' | 'interferiram' | 'fora de cena' | 'adiada' | 'cancelada';
 interface ContState {
@@ -125,6 +128,23 @@ export function ContinueModule(ctx: MasterCtx) {
         <h1 className="m-h1">Continuar campanha</h1>
         <div className="row wrap">
           <button className={`m-tbtn ${reading ? 'gold' : ''}`} onClick={() => setReading((x) => !x)}><BookOpen size={14} /> Modo leitura {reading ? '(ligado)' : ''}</button>
+          <label className="m-tbtn" title="Carrega um arquivo sessao-mestre-AAAA-MM-DD.json">
+            Importar progresso (JSON)
+            <input type="file" accept="application/json" hidden onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              try {
+                const data = JSON.parse(await readFileText(f));
+                if (data.app !== 'vale-do-cedro' || !data.state) throw new Error('formato');
+                const next = migrateMasterState(data.state);
+                if (!confirm(`Carregar este progresso (Ciclo ${String(next.cycle).padStart(2, '0')} · ${fmtTime(next.time)})? O estado atual do painel será substituído. Uma cópia do estado atual fica guardada no histórico de backups.`)) return;
+                autoSnapshot('antes de importar progresso');
+                ctx.setMs(next);
+                toast('Progresso importado.', 'ok');
+              } catch { toast('Arquivo inválido: use o “Exportar progresso (JSON)” do painel.', 'erro'); }
+            }} />
+          </label>
           <button className="m-tbtn" onClick={() => setFont((f) => Math.max(0.85, f - 0.1))} aria-label="Diminuir fonte">A−</button>
           <button className="m-tbtn" onClick={() => setFont((f) => Math.min(1.6, f + 0.1))} aria-label="Aumentar fonte">A+</button>
         </div>

@@ -1,19 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { mesaEnabled, onMesaStatus, publishSync, subscribeAllSync, trackPresence, type MesaStatus, type SyncRow } from '../../../services/mesa';
-import { Check, Copy, Eye, Link2, QrCode, RotateCcw, Send, Share2, Smartphone } from 'lucide-react';
+import { Check, Eye, RotateCcw, Send, Smartphone } from 'lucide-react';
 import type { MasterCtx } from '../MasterRoot';
 import type { EventDef, ModuleId, OutcomeId, PlayerId } from '../../../types';
 import { PLAYER_IDS } from '../../../types';
 import { INACTIVE } from '../../../content/shared/participants';
 import { MODULES, BASE_MODULES } from '../../../content/shared/modules';
 import { profilesBundle } from '../../../services/vault';
-import { encodeShortCode, encodeSyncToken } from '../../../services/sync';
+import { encodeSyncToken } from '../../../services/sync';
 import { applyEvent, applySync, createPlayerState, changeCycle, type PlayerState } from '../../../features/player/state';
 import { PlayerApp } from '../../player/PlayerApp';
 import { Modal, toast } from '../../../components/ui';
-import { Qr } from '../../../components/Qr';
-import { copy, EventCode, eventLink } from '../kit';
-import { appBaseUrl, shareText } from '../../../utils/download';
+import { EventCode, eventLink } from '../kit';
 import { cycleLabel, fmtRealTime, fmtTime } from '../../../utils/time';
 import { defaultPlayerPlan, type PlayerPlan } from '../masterState';
 
@@ -179,7 +177,20 @@ export function MessagesModule(ctx: MasterCtx) {
 /* ---------------- Jogadores: liberação individual ---------------- */
 export function PlayersModule(ctx: MasterCtx) {
   const { ms, setMs, vault } = ctx;
-  const [sync, setSync] = useState<PlayerId | null>(null);
+  const [sending, setSending] = useState<PlayerId | null>(null);
+  async function sendOne(p: PlayerId) {
+    if (!mesaEnabled) return toast('Mesa ao vivo desligada.', 'erro');
+    setSending(p);
+    try {
+      const { seq, token } = await buildSync(ms, p);
+      await publishSync(p, token, seq);
+      setMs((s) => ({ ...s, players: { ...s.players, [p]: { ...s.players[p], seq, lastSentAt: new Date().toISOString(), events: [] } } }));
+      ctx.log(`Liberação enviada ao vivo para ${pname(p)} (seq ${seq})`);
+      toast(`Enviado ao vivo para ${pname(p)}.`, 'ok');
+    } catch (e) {
+      toast(`Não foi possível enviar para ${pname(p)}: ${e instanceof Error ? e.message : 'erro'}`, 'erro');
+    } finally { setSending(null); }
+  }
   const plan = (p: PlayerId) => ms.players[p];
   const setPlan = (p: PlayerId, fn: (x: PlayerPlan) => PlayerPlan) => setMs((s) => ({ ...s, players: { ...s.players, [p]: fn(s.players[p]) } }));
   const toggle = (p: PlayerId, m: ModuleId) => setPlan(p, (x) => ({ ...x, modules: x.modules.includes(m) ? x.modules.filter((y) => y !== m) : [...x.modules, m] }));
@@ -190,7 +201,7 @@ export function PlayersModule(ctx: MasterCtx) {
     <div className="m-page">
       <h1 className="m-h1">Jogadores — liberação individual</h1>
       <div className="m-card info-card">
-        <p><strong>Como funciona:</strong> marque o que cada jogador deve ter e clique em <em>Sincronizar</em> na coluna dele. Mostre o QR Code na tela (o jogador aponta a câmera do celular), envie o link ou dite o código curto em “Inserir código”. O link/código só funciona no perfil daquele jogador.</p>
+        <p><strong>Como funciona:</strong> marque o que cada jogador deve ter e clique em <em>Enviar ao vivo</em> na coluna dele (ou “Enviar planejamento ao vivo para todos”). Chega na hora no celular de quem está com o portal aberto; os outros recebem ao abrir.</p>
         <p className="tiny muted">Sem servidor, esta tabela mostra o estado PLANEJADO e ENVIADO — não o que está confirmado no aparelho. Ferramentas desmarcadas são bloqueadas no celular (modo “definir”). Use o modo “somente adicionar” para não remover nada.</p>
       </div>
       <LivePanel ctx={ctx} players={PLAYER_IDS.filter((p) => !INACTIVE.includes(p))} />
@@ -209,7 +220,7 @@ export function PlayersModule(ctx: MasterCtx) {
                       {['Chalé 01', 'Chalé 02', 'Chalé 03', 'Chalé 04', 'Chalé 05', 'Chalé 06'].map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                     <span className="tiny muted">{plan(p).lastSentAt ? `seq ${plan(p).seq} · ${fmtRealTime(plan(p).lastSentAt!)}` : 'não enviado'}</span>
-                    <button className="m-tbtn gold" onClick={() => setSync(p)}><Send size={14} /> Sincronizar</button>
+                    <button className="m-tbtn gold" disabled={sending === p} onClick={() => void sendOne(p)}><Send size={14} /> {sending === p ? 'Enviando…' : 'Enviar ao vivo'}</button>
                   </div>
                 </th>
               ))}
@@ -277,7 +288,6 @@ export function PlayersModule(ctx: MasterCtx) {
         <button className="m-tbtn" onClick={() => setMs((s) => ({ ...s, players: Object.fromEntries(PLAYER_IDS.map((p) => [p, { ...s.players[p], modules: [...BASE_MODULES] }])) as typeof s.players }))}>Voltar todos ao padrão da pousada</button>
         <button className="m-tbtn" onClick={() => setMs((s) => ({ ...s, players: Object.fromEntries(PLAYER_IDS.map((p) => [p, { ...defaultPlayerPlan(), seq: s.players[p].seq + 10 }])) as typeof s.players }))}><RotateCcw size={14} /> Redefinir planejamento</button>
       </div>
-      <SyncModal ctx={ctx} p={sync} onClose={() => setSync(null)} />
     </div>
   );
 }
@@ -341,61 +351,11 @@ function LivePanel({ ctx, players }: { ctx: MasterCtx; players: PlayerId[] }) {
         })}
       </div>
       <button className="m-tbtn gold" disabled={busy || st.s !== 'online'} onClick={sendAll}><Send size={14} /> Enviar planejamento ao vivo para todos</button>
-      <p className="tiny muted">● = celular com o portal aberto agora. “Recebido” só aparece quando o celular confirma que aplicou. O botão “Sincronizar” de cada coluna também envia ao vivo, além de gerar QR e código.</p>
+      <p className="tiny muted">● = celular com o portal aberto agora. “Recebido” só aparece quando o celular confirma que aplicou.</p>
     </div>
   );
 }
 
-function SyncModal({ ctx, p, onClose }: { ctx: MasterCtx; p: PlayerId | null; onClose: () => void }) {
-  const [data, setData] = useState<{ link: string; short: string; seq: number } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const { ms, setMs } = ctx;
-
-  async function generate(pl: PlayerId) {
-    setBusy(true);
-    const plan = ms.players[pl];
-    const { seq, token } = await buildSync(ms, pl);
-    if (mesaEnabled) publishSync(pl, token, seq).then(() => toast('Enviado ao vivo também.', 'ok'), () => toast('Não foi possível enviar ao vivo; use o QR ou o código.', 'erro'));
-    const short = await encodeShortCode({ p: pl, seq8: seq & 0xff, cycle: plan.includeCycle ? ms.cycle : 0, mode: plan.mode, modules: plan.modules });
-    const link = `${appBaseUrl()}#/sync/${token}`;
-    setMs((s) => ({ ...s, players: { ...s.players, [pl]: { ...s.players[pl], seq, lastSentAt: new Date().toISOString(), events: [] } } }));
-    ctx.log(`Sincronização gerada para ${pname(pl)} (seq ${seq})`);
-    setData({ link, short, seq });
-    setBusy(false);
-  }
-
-  const open = !!p;
-  const plan = p ? ms.players[p] : null;
-  return (
-    <Modal open={open} onClose={() => { setData(null); onClose(); }} title={p ? `Sincronizar — ${pname(p)}` : ''} wide>
-      {p && plan && !data && (
-        <div>
-          <p>Ferramentas: <strong>{plan.modules.map((m) => MODULES.find((x) => x.id === m)?.label).join(', ')}</strong></p>
-          <p className="tiny muted">Modo: {plan.mode === 'set' ? 'definir (bloqueia o que não estiver marcado)' : 'somente adicionar'} · {plan.includeCycle ? cycleLabel(ms.cycle) : 'mantém ciclo'} · {plan.includeTime ? fmtTime(ms.time) : 'mantém horário'} · fitas: {plan.tapes.join(', ') || '—'} · eventos: {plan.events.join(', ') || '—'} · desfecho: {plan.outcome ?? '—'}</p>
-          <button className="m-tbtn gold big-btn" disabled={busy} onClick={() => generate(p)}><QrCode size={16} /> Gerar QR, link e código</button>
-        </div>
-      )}
-      {p && data && (
-        <div className="sync-out">
-          <div className="sync-qr"><Qr text={data.link} size={320} /></div>
-          <div className="sync-info">
-            <p className="m-label">Código curto (Inserir código)</p>
-            <p className="short-code">{data.short}</p>
-            <p className="tiny muted">O código curto leva ferramentas e ciclo. O QR/link também leva horário, fitas, eventos e desfecho.</p>
-            <div className="row wrap">
-              <button className="m-tbtn" onClick={() => copy(data.short, 'Código copiado')}><Copy size={14} /> Copiar código</button>
-              <button className="m-tbtn" onClick={() => copy(data.link, 'Link copiado')}><Link2 size={14} /> Copiar link</button>
-              <button className="m-tbtn" onClick={() => shareText(`Acesso — ${pname(p)}`, 'Abra este link no seu celular:', data.link)}><Share2 size={14} /> Compartilhar</button>
-            </div>
-            <p className="tiny muted">Sequência {data.seq}. Links antigos deste jogador deixam de ter efeito após este ser aplicado.</p>
-          </div>
-        </div>
-      )}
-    </Modal>
-  );
-}
-
-/* ---------------- Visualizar como jogador ---------------- */
 export function PreviewModule(ctx: MasterCtx) {
   const { ms, vault } = ctx;
   const [p, setP] = useState<PlayerId>('j1');
