@@ -1213,3 +1213,12 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
   .m-top { gap: 6px; }
   .m-disclaimer { display: none; }
 }
+
+/* Quadro de energia */
+.power-strip { position: fixed; right: 10px; bottom: 10px; z-index: 50; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100vw - 20px); padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3a3a; background: rgba(15, 15, 15, 0.92); color: #ddd; font-size: 12px; cursor: pointer; }
+.power-strip .is-trip { color: #ff5a4f; font-weight: 700; }
+.power-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.power-card.is-trip { border-color: #c0392b; }
+.power-list { list-style: none; padding: 0; margin: 6px 0; }
+.power-list li { opacity: 0.55; }
+.power-list li.on { opacity: 1; color: #f2c94c; }

@@ -46,7 +46,7 @@ export function PlayerRoot({ profile, onLogout, pending, onPendingDone }: { prof
   useEffect(() => trackPresence(pid), [pid]);
   // Cópia do progresso na nuvem (para trocar de aparelho)
   useEffect(() => {
-    const t = setTimeout(() => void resumeMesa(pid).then((ok) => ok && savePlayer(pid, state)), 20_000);
+    const t = setTimeout(() => void resumeMesa(pid).then((ok) => ok && savePlayer(pid, state)), 3_000);
     return () => clearTimeout(t);
   }, [pid, state]);
   useEffect(() => {
