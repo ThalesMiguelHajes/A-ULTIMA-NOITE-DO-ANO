@@ -24,3 +24,11 @@ export async function moveToken(id: string, x: number, y: number, visible = true
   const { error } = await sb.from('map_tokens').upsert({ id, x: Math.round(x), y: Math.round(y), visible, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
+
+/** Apaga a posição manual (o NPC volta a seguir a rotina). */
+export async function clearToken(id: string): Promise<void> {
+  if (!(await resumeMesa('mestre'))) throw new Error('Sem conexão com a mesa.');
+  const sb = await mesaClient();
+  const { error } = await sb.from('map_tokens').delete().eq('id', id);
+  if (error) throw error;
+}
