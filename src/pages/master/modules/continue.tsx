@@ -173,7 +173,7 @@ export function ContinueModule(ctx: MasterCtx) {
               <label className="field"><span>Posição</span><input value={st.phone.position} onChange={(e) => setPhone({ position: e.target.value })} placeholder="a confirmar (prateleira, atrás do gerador…)" /></label>
               <label className="field"><span>Campo de visão</span><input value={st.phone.view} onChange={(e) => setPhone({ view: e.target.value })} placeholder="o que aparece no vídeo" /></label>
               <label className="field"><span>Tipo</span><select value={st.phone.mode} onChange={(e) => setPhone({ mode: e.target.value })}><option>Vídeo e áudio</option><option>Só áudio</option></select></label>
-              <label className="field"><span>Estado</span><select value={st.phone.state} onChange={(e) => setPhone({ state: e.target.value })}>{['Preparando gravação', 'Gravando', 'Desligado', 'Recuperado', 'Danificado', 'Desaparecido'].map((x) => <option key={x}>{x}</option>)}</select></label>
+              <label className="field"><span>Estado</span><select value={st.phone.state} onChange={(e) => setPhone({ state: e.target.value })}>{['Sem celular no local', 'Preparando gravação', 'Gravando', 'Desligado', 'Recuperado', 'Danificado', 'Desaparecido'].map((x) => <option key={x}>{x}</option>)}</select></label>
               <label className="field"><span>Começou a gravar às</span><input value={st.phone.startedAt} onChange={(e) => setPhone({ startedAt: e.target.value })} placeholder={fmtTime(ctx.ms.time)} /></label>
             </div>
             <p className="tiny muted">Registre só o que realmente aconteceu diante do aparelho. “Captado” = o celular conseguiu registrar (posição e campo de visão). “Revelar” = você decidiu mostrar ao Salles.</p>
