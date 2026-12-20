@@ -1201,3 +1201,15 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
 .m-aux-banner { background: #3a2a10; color: #f3d9a4; padding: 6px 12px; font-size: .85rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .m-role-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin: 8px 0; padding: 14px; text-align: left; }
 .m-role-btn span { font-size: .85rem; opacity: .8; font-weight: normal; }
+/* Aparelho auxiliar: sem controles de horário (só o principal muda) */
+.master.is-aux .m-time .m-tbtn,
+.master.is-aux .m-disclaimer { display: none; }
+.master.is-aux .m-time-input { pointer-events: none; }
+.m-aux-banner { padding: 4px 10px; gap: 6px 10px; }
+.m-aux-banner .m-tbtn { padding: 2px 8px; font-size: .75rem; }
+@media (max-width: 700px) {
+  .m-aux-long { display: none; }
+  .m-time { flex-wrap: wrap; max-width: 100%; }
+  .m-top { gap: 6px; }
+  .m-disclaimer { display: none; }
+}

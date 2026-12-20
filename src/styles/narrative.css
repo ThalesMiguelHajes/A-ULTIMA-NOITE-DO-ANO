@@ -225,3 +225,9 @@
 .cont-branch { display: block; margin: 4px 0; }
 .loop-clock { font-size: 3rem; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .phone-log li { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 700px) {
+  .cont .m-table, .cont .m-table tbody, .cont .m-table tr, .cont .m-table td { display: block; width: 100%; }
+  .cont .m-table thead { display: none; }
+  .cont .m-table tr { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .cont .m-table input, .cont .m-table select { width: 100%; box-sizing: border-box; }
+}

@@ -283,7 +283,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     );
   }
   return (
-    <div className="master" style={{ ['--m-scale' as string]: String(ms.fontScale) }}>
+    <div className={`master ${role === 'auxiliar' ? 'is-aux' : ''}`} style={{ ['--m-scale' as string]: String(ms.fontScale) }}>
       <aside className={`m-side ${navOpen ? 'open' : ''}`} aria-label="Módulos">
         <div className="m-logo">
           <Sigil element="medo" size={38} strokeWidth={3} className="m-logo-sigil" />
@@ -314,8 +314,9 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
       <div className="m-mainwrap">
         {role === 'auxiliar' && (
           <div className="m-aux-banner" role="status">
-            <strong>Aparelho auxiliar</strong> — espelhando o principal{live.at ? ` · atualizado ${new Date(live.at).toLocaleTimeString('pt-BR')}` : ''}{live.error ? ` · ${live.error}` : ''}.
-            {' '}Horário, liberações e cenas mudam só no principal (aqui são sobrescritos). Chat, dados e sons funcionam normalmente.
+            <strong>Auxiliar</strong>
+            <span>{live.error ? live.error : live.at ? `espelhando · ${new Date(live.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'aguardando o principal…'}</span>
+            <span className="m-aux-long">Horário, liberações e cenas mudam só no principal. Chat, dados e sons funcionam normalmente aqui.</span>
             <button className="m-tbtn" onClick={() => { if (confirm('Tornar ESTE aparelho o principal? O outro principal deve passar a auxiliar, senão um sobrescreve o outro.')) chooseRole('principal'); }}>Tornar principal</button>
           </div>
         )}
@@ -341,7 +342,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
           <button className="m-tbtn gold" onClick={() => go('eventos')}><KeyRound size={16} /> Eventos</button>
           <button className="m-tbtn" onClick={() => go('jogadores')}><Users size={16} /> Jogadores</button>
         </header>
-        <p className="m-disclaimer">Mudanças de horário e ciclo aqui afetam apenas este painel. Para atualizar os celulares, envie códigos ou links de sincronização.</p>
+        <p className="m-disclaimer">Mudanças de horário e ciclo não aparecem nos celulares dos jogadores até você clicar em “Enviar ao vivo” nas Liberações.</p>
         <main className="m-content">{page}</main>
       </div>
 
