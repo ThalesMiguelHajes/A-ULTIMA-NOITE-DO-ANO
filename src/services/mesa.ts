@@ -209,3 +209,6 @@ export function subscribeRolls(pid: ProfileId, cb: (rows: RollRow[]) => void): (
   if (!mesaEnabled) return () => {};
   return watch('dice_rolls', undefined, () => void resumeMesa(pid).then((ok) => ok && listRolls().then(cb, () => {})));
 }
+
+export const mesaClient = client;
+export const watchTable = watch;

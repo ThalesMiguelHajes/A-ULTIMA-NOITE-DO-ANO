@@ -9,7 +9,8 @@ import { createPlayerState, migratePlayerState } from '../../features/player/sta
 import type { HiddenVault, PlayerId, PublicProfile } from '../../types';
 import { PlayerApp } from './PlayerApp';
 import { uid } from '../../utils/random';
-import { ackSync, subscribeMySync, trackPresence } from '../../services/mesa';
+import { ackSync, resumeMesa, subscribeMySync, trackPresence } from '../../services/mesa';
+import { savePlayer } from '../../services/cloudsave';
 
 export function PlayerRoot({ profile, onLogout, pending, onPendingDone }: { profile: PublicProfile; onLogout: () => void; pending: Pending | null; onPendingDone: () => void }) {
   const pid = profile.id as PlayerId;
@@ -43,6 +44,11 @@ export function PlayerRoot({ profile, onLogout, pending, onPendingDone }: { prof
   const stateRef = useRef(state);
   stateRef.current = state;
   useEffect(() => trackPresence(pid), [pid]);
+  // Cópia do progresso na nuvem (para trocar de aparelho)
+  useEffect(() => {
+    const t = setTimeout(() => void resumeMesa(pid).then((ok) => ok && savePlayer(pid, state)), 20_000);
+    return () => clearTimeout(t);
+  }, [pid, state]);
   useEffect(() => {
     let running = false;
     return subscribeMySync(pid, async (row) => {

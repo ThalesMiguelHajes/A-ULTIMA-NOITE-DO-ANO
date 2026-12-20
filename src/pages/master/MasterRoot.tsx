@@ -1,14 +1,20 @@
 import { BackupModule } from './modules/backup';
 import { MesaModule } from './modules/mesa';
-import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { CommsModule } from './modules/comms';
+import { StatusModule } from './modules/status';
+import { saveMasterSnapshot } from '../../services/cloudsave';
+import { mesaEnabled, resumeMesa } from '../../services/mesa';
+import { useChat } from '../../features/chat/useChat';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Sigil, type Element } from '../../components/Sigils';
 import {
   BookOpen, Calendar, Clapperboard, Compass, Dices, Eye, FileSearch, FlaskConical, Gauge, Ghost, Hourglass, KeyRound, LayoutDashboard, ListChecks,
   LogOut, Map as MapIcon, Menu, MessageSquare, Music, Play, DoorOpen, Split, IdCard, Lock, Target, History, PenLine, ListOrdered, NotebookPen, Radio, Search, Settings, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag,
   Download,
+  Activity,
 } from 'lucide-react';
 import type { MasterVault } from '../../types';
-import { openMasterVault } from '../../services/vault';
+import { openMasterVault, profilesBundle } from '../../services/vault';
 import { usePersistent } from '../../hooks/usePersistent';
 import { createMasterState, migrateMasterState, type MasterState } from './masterState';
 import { Modal, Spinner, toast } from '../../components/ui';
@@ -47,7 +53,7 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
-  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup';
+  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status';
 
 const GROUP_ELEMENT: Record<string, Element> = { Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
@@ -85,6 +91,8 @@ export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen;
   { key: 'desfechos', label: 'Desfechos', icon: Flag, group: 'Mesa' },
   { key: 'anotacoes', label: 'Anotações', icon: NotebookPen, group: 'Mesa' },
   { key: 'checklist', label: 'Checklist', icon: ListChecks, group: 'Mesa' },
+  { key: 'comms', label: 'Central de comunicações', icon: MessageSquare, group: 'Controle' },
+  { key: 'status', label: 'Status da mesa', icon: Activity, group: 'Controle' },
   { key: 'mesa', label: 'Mesa de dados', icon: Dices, group: 'Mesa' },
   { key: 'backup', label: 'Backup e restauração', icon: Download, group: 'Mesa' },
   { key: 'config', label: 'Configurações', icon: Settings, group: 'Mesa' },
@@ -109,6 +117,26 @@ export default function MasterRoot({ masterKey, onLogout }: { masterKey: string;
 
 function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => void }) {
   const [ms, setMs] = usePersistent<MasterState>('mestre', 'state', createMasterState, migrateMasterState);
+  // Salvamento automático na nuvem (depois de 15 s sem mudanças; e a cada 2 min no máximo)
+  useEffect(() => {
+    const t = setTimeout(() => void resumeMesa('mestre').then((ok) => ok && saveMasterSnapshot()), 15_000);
+    return () => clearTimeout(t);
+  }, [ms]);
+  // Aviso quando um jogador escreve (em qualquer tela do painel)
+  const chatAll = useChat('mestre', mesaEnabled);
+  const seenMsgs = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!chatAll) return;
+    if (seenMsgs.current) {
+      for (const m of chatAll.messages) {
+        if (seenMsgs.current.has(m.id) || m.created_by === 'mestre') continue;
+        const c = chatAll.conversations.find((x) => x.id === m.conversation_id);
+        const who = profilesBundle.profiles.find((x) => x.id === m.sender_id)?.characterName.split(' ')[0] ?? m.sender_name;
+        toast(c?.kind === 'npc' ? `${who} respondeu a ${c.npc_name}.` : `Nova mensagem de ${who}.`, 'info');
+      }
+    }
+    seenMsgs.current = new Set(chatAll.messages.map((m) => m.id));
+  }, [chatAll]);
   const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'conduzir');
   const [focus, setFocus] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
@@ -219,6 +247,8 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     case 'checklist': page = <ChecklistModule {...ctx} />; break;
     case 'config': page = <SettingsModule {...ctx} onLogout={onLogout} />; break;
     case 'backup': page = <BackupModule {...ctx} />; break;
+    case 'status': page = <StatusModule {...ctx} />; break;
+    case 'comms': page = <CommsModule {...ctx} />; break;
     case 'mesa': page = <MesaModule {...ctx} />; break;
     case 'preview': page = <PreviewModule {...ctx} />; break;
   }

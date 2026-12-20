@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getSnapshot, listSnapshots as listCloud, onCloudSave, saveMasterSnapshot, type Snapshot } from '../../../services/cloudsave';
+import { mesaEnabled } from '../../../services/mesa';
 import { Download, History, Upload } from 'lucide-react';
 import type { MasterCtx } from '../MasterRoot';
 import { autoSnapshot, diffBackup, listSnapshots, makeBackup, parseBackup, restoreBackup, summarize, type BackupFile } from '../../../services/backup';
@@ -24,6 +26,10 @@ export function BackupModule(ctx: MasterCtx) {
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [snaps, setSnaps] = useState(listSnapshots);
   const current = makeBackup('mestre');
+  const [cloud, setCloud] = useState<{ at: string | null; error: string }>({ at: null, error: '' });
+  const [cloudList, setCloudList] = useState<Snapshot[] | null>(null);
+  useEffect(() => onCloudSave(setCloud), []);
+  const refreshCloud = () => listCloud().then(setCloudList, (e) => toast(e instanceof Error ? e.message : 'Falha ao listar', 'erro'));
   function exportNow() {
     const b = makeBackup('mestre');
     downloadText(`backup-ultima-noite-${b.createdAt.slice(0, 16).replace(/[:T]/g, '-')}.json`, JSON.stringify(b, null, 2));
@@ -48,6 +54,24 @@ export function BackupModule(ctx: MasterCtx) {
         <button className="m-tbtn gold" onClick={exportNow}><Download size={14} /> Exportar backup completo (JSON)</button>
         <button className="m-tbtn" onClick={() => { autoSnapshot('cópia manual'); setSnaps(listSnapshots()); toast('Cópia guardada neste navegador.', 'ok'); }}><History size={14} /> Guardar cópia aqui</button>
       </section>
+      {mesaEnabled && (
+        <section className="m-card">
+          <h2 className="m-h2">Salvamento na nuvem (Supabase)</h2>
+          <p className="tiny">{cloud.at ? `Último salvamento confirmado: ${new Date(cloud.at).toLocaleString('pt-BR')}` : 'Nenhum salvamento confirmado nesta sessão ainda.'} {cloud.error && <span className="danger-text">Erro: {cloud.error}</span>}</p>
+          <p className="tiny muted">Salva sozinho 15 s depois de cada mudança e guarda as 40 versões mais recentes. Para abrir a campanha em outro computador: entre com o PIN do mestre, venha aqui e restaure a versão desejada.</p>
+          <div className="row wrap">
+            <button className="m-tbtn gold" onClick={() => saveMasterSnapshot(true).then(refreshCloud)}>Salvar agora</button>
+            <button className="m-tbtn" onClick={refreshCloud}>Ver versões salvas</button>
+          </div>
+          {cloudList?.map((s) => (
+            <div key={s.id} className="row wrap">
+              <span className="tiny">{new Date(s.created_at).toLocaleString('pt-BR')} — {s.summary}</span>
+              <button className="m-tbtn" onClick={() => getSnapshot(s.id).then((b) => { const p = b && parseBackup(JSON.stringify(b)); if (p) setPending(p); else toast('Versão ilegível.', 'erro'); }, () => toast('Falha ao baixar.', 'erro'))}>Pré-visualizar e restaurar…</button>
+            </div>
+          ))}
+          {cloudList?.length === 0 && <p className="tiny muted">Nenhuma versão na nuvem ainda.</p>}
+        </section>
+      )}
       <section className="m-card">
         <h2 className="m-h2">Importar / restaurar</h2>
         <label className="m-tbtn"><Upload size={14} /> Escolher arquivo de backup

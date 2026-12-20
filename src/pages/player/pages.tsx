@@ -1,3 +1,6 @@
+import { mesaEnabled } from '../../services/mesa';
+import { loadPlayer } from '../../services/cloudsave';
+import { migratePlayerState } from '../../features/player/state';
 import { useState } from 'react';
 import {
   BedDouble, CalendarClock, CassetteTape as Cassette, Cctv, ChevronRight, CloudRain, ConciergeBell, Dices, Download, FlaskConical, FolderOpen, Gift, KeyRound, Layers,
@@ -503,6 +506,21 @@ export function ConfigPage(ctx: PlayerCtx) {
         </label>
       </section>
       <div className="stack">
+        {mesaEnabled && !ctx.preview && (
+          <button className="btn btn-outline btn-block" onClick={async () => {
+            try {
+              const r = await loadPlayer(profile.id);
+              if (!r) return toast('Nenhuma cópia salva no servidor ainda.', 'info');
+              if (!confirm(`Substituir o progresso deste aparelho pela cópia do servidor de ${new Date(r.updated_at).toLocaleString('pt-BR')}?`)) return;
+              setState(migratePlayerState(r.data, profile.id as Parameters<typeof migratePlayerState>[1]));
+              toast('Progresso recuperado.', 'ok');
+            } catch {
+              toast('Sem conexão com o servidor. Saia e entre de novo com seu código.', 'erro');
+            }
+          }}>
+            Recuperar meu progresso de outro aparelho
+          </button>
+        )}
         <button className="btn btn-outline btn-block" onClick={shareStatus}>
           Compartilhar status do portal
         </button>

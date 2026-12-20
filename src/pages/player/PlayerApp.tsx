@@ -1,7 +1,15 @@
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Bell, Dices, Home, LayoutGrid, Map as MapIcon, MessageSquare, Smartphone, UserRound } from 'lucide-react';
 import { DiceTable } from '../../features/mesa/DiceTable';
 import { mesaEnabled } from '../../services/mesa';
+import { useChat } from '../../features/chat/useChat';
+import { ChatHome } from '../../features/chat/ChatHome';
+import { convTitle, unreadCount, type Message } from '../../services/chat';
+import { profilesBundle } from '../../services/vault';
+import { INACTIVE } from '../../content/shared/participants';
+import { PLAYER_IDS } from '../../types';
+
+const nameOf = (id: string) => profilesBundle.profiles.find((x) => x.id === id)?.characterName ?? id;
 import { BrandLockup } from '../../components/Brand';
 import { Haunting } from '../../components/Haunting';
 import { Modal } from '../../components/ui';
@@ -61,6 +69,7 @@ const ROUTES: Record<string, { module?: ModuleId; title: string }> = {
   '/codigo': { module: 'codigo', title: 'Inserir código' },
   '/dados': { module: 'dados', title: 'Dados' },
   '/mesa': { title: 'Mesa de dados' },
+  '/chat': { title: 'Conversas' },
   '/config': { title: 'Configurações' },
   '/radio': { module: 'radio', title: 'Rádio' },
   '/gravador': { module: 'gravador', title: 'Gravador' },
@@ -99,6 +108,30 @@ export function PlayerApp(props: {
     if (!allowed && path !== '/') navigate('/');
   }, [allowed, path, navigate]);
 
+  const chat = useChat(profile.id, mesaEnabled && !preview);
+  const chatUnread = useMemo(() => (chat ? chat.conversations.reduce((n, c) => n + unreadCount(chat, c.id, profile.id), 0) : 0), [chat, profile.id]);
+  const convId = new URLSearchParams(route.split('?')[1] ?? '').get('c');
+  // Aviso discreto no topo quando chega mensagem nova (não interrompe rádio etc.)
+  const [toastMsg, setToastMsg] = useState<Message | null>(null);
+  const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!chat) return;
+    const ids = new Set(chat.messages.map((m) => m.id));
+    if (seen.current) {
+      const fresh = chat.messages.filter((m) => !seen.current!.has(m.id) && m.created_by !== profile.id && !(path === '/chat' && convId === m.conversation_id));
+      if (fresh.length) {
+        setToastMsg(fresh[fresh.length - 1]);
+        if (state.settings.vibration) navigator.vibrate?.(60);
+      }
+    }
+    seen.current = ids;
+  }, [chat]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!toastMsg) return;
+    const t = setTimeout(() => setToastMsg(null), 7000);
+    return () => clearTimeout(t);
+  }, [toastMsg]);
+
   const unread = useMemo(() => inboxFor(state, cv).filter((m) => !state.readMessages.includes(m.id)).length, [state, cv]);
   const notice = state.notices[0];
 
@@ -121,6 +154,14 @@ export function PlayerApp(props: {
     case '/codigo': page = <CodigoPage {...ctx} />; break;
     case '/dados': page = <div className="page"><h1 className="page-title">Dados</h1><DiceTool host={playerDiceHost(ctx)} /></div>; break;
     case '/mesa': page = <div className="page"><h1 className="page-title">Mesa de dados</h1>{preview ? <p className="muted">Indisponível na simulação.</p> : <DiceTable me={profile.id} actors={[{ id: profile.id, name: profile.characterName }]} />}</div>; break;
+    case '/chat': page = (
+      <div className="page">
+        <h1 className="page-title">Conversas</h1>
+        <ChatHome data={chat} me={profile.id} myName={profile.characterName} nameOf={nameOf} players={PLAYER_IDS.filter((x) => !INACTIVE.includes(x))}
+          convId={convId} openConv={(id) => navigate(id ? `/chat?c=${id}` : '/chat')}
+          extra={has('mensagens') ? <button className="btn btn-outline btn-block" onClick={() => navigate('/mensagens')}>Caixa de mensagens da pousada{unread ? ` (${unread})` : ''}</button> : null} />
+      </div>
+    ); break;
     case '/config': page = <ConfigPage {...ctx} />; break;
     case '/radio': page = <RadioPage {...ctx} />; break;
     case '/gravador': page = <RecorderPage {...ctx} />; break;
@@ -135,7 +176,7 @@ export function PlayerApp(props: {
   const nav = [
     { to: '/', label: 'Início', icon: Home, show: true },
     { to: '/mapa', label: 'Mapa', icon: MapIcon, show: has('mapa') },
-    { to: '/mensagens', label: 'Mensagens', icon: MessageSquare, show: has('mensagens'), badge: unread },
+    { to: mesaEnabled ? '/chat' : '/mensagens', label: 'Mensagens', icon: MessageSquare, show: mesaEnabled || has('mensagens'), badge: unread + chatUnread },
     { to: '/mesa', label: 'Mesa', icon: Dices, show: mesaEnabled },
     { to: '/servicos', label: 'Serviços', icon: LayoutGrid, show: true },
     { to: '/config', label: 'Conta', icon: UserRound, show: true },
@@ -174,6 +215,15 @@ export function PlayerApp(props: {
           </button>
         ))}
       </nav>
+      {toastMsg && chat && (() => {
+        const c = chat.conversations.find((x) => x.id === toastMsg.conversation_id);
+        return (
+          <button className="chat-toast" onClick={() => { setToastMsg(null); navigate(`/chat?c=${toastMsg.conversation_id}`); }}>
+            <strong>{toastMsg.effect === 'desconhecido' ? 'Número desconhecido' : toastMsg.sender_kind === 'jogador' ? nameOf(toastMsg.sender_id) : toastMsg.sender_name}{c && c.kind !== 'npc' && c.kind !== 'privada' ? ` · ${convTitle(c, profile.id, nameOf)}` : ''}</strong>
+            <span className="tiny">{toastMsg.body.slice(0, 90)}</span>
+          </button>
+        );
+      })()}
       <Modal open={phoneAt != null} onClose={() => setPhoneAt(null)} title="Seu celular">
         <div className="phone-check">
           <span className="tiny muted">Sexta-feira, 19/12</span>
