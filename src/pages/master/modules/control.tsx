@@ -292,13 +292,13 @@ export function PlayersModule(ctx: MasterCtx) {
   );
 }
 
-async function buildSync(ms: MasterCtx['ms'], pl: PlayerId) {
+async function buildSync(ms: MasterCtx['ms'], pl: PlayerId, forceTime = false) {
   const plan = ms.players[pl];
   const seq = plan.seq + 1;
   const token = await encodeSyncToken({
     v: 1, p: pl, s: seq, m: plan.modules, mode: plan.mode,
     c: plan.includeCycle ? ms.cycle : undefined,
-    t: plan.includeTime ? ms.time : undefined,
+    t: plan.includeTime || forceTime ? ms.time : undefined,
     e: plan.events.length ? plan.events : undefined,
     g: plan.tapes.length ? plan.tapes : undefined,
     o: plan.outcome,
@@ -395,4 +395,22 @@ export function PreviewModule(ctx: MasterCtx) {
       <p className="tiny muted">Link de evento de exemplo: {eventLink('847291')}</p>
     </div>
   );
+}
+
+/** Envia o horário atual (com a liberação de cada um) a todos os jogadores ativos. */
+export async function sendClockAll(ctx: MasterCtx): Promise<number> {
+  const players = PLAYER_IDS.filter((p) => !INACTIVE.includes(p));
+  let ok = 0;
+  for (const pl of players) {
+    try {
+      const { seq, token } = await buildSync(ctx.ms, pl, true);
+      await publishSync(pl, token, seq);
+      ctx.setMs((s) => ({ ...s, players: { ...s.players, [pl]: { ...s.players[pl], seq, lastSentAt: new Date().toISOString(), events: [] } } }));
+      ok++;
+    } catch (e) {
+      toast(`Falha ao enviar horário para ${pname(pl)}: ${e instanceof Error ? e.message : 'erro'}`, 'erro');
+    }
+  }
+  ctx.log(`Horário ${fmtTime(ctx.ms.time)} enviado aos jogadores (${ok}/${players.length})`);
+  return ok;
 }

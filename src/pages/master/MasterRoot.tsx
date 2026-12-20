@@ -5,6 +5,7 @@ import { StatusModule } from './modules/status';
 import { ContinueModule } from './modules/continue';
 import { LiveMapModule } from './modules/livemap';
 import { PowerModule, PowerStrip } from './modules/power';
+import { sendClockAll } from './modules/control';
 import { saveMasterSnapshot } from '../../services/cloudsave';
 import { followLive, getRole, publishLive, setRole, type DeviceRole, type LiveInfo } from '../../services/masterlive';
 import { mesaEnabled, resumeMesa } from '../../services/mesa';
@@ -161,6 +162,8 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
   const [navOpen, setNavOpen] = useState(false);
   const [reading, setReading] = useState<{ title: string; text: string } | null>(null);
   const [draft, setDraft] = useState('');
+  const [sentTime, setSentTime] = useState(ms.time);
+  const [sendingClock, setSendingClock] = useState(false);
   const [diceOpen, setDiceOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [pendingT, setPendingT] = useState<PendingTime | null>(null);
@@ -330,6 +333,12 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
         <header className="m-top">
           <button className="icon-btn m-burger" onClick={() => setNavOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
           <NarrativeBar ctx={ctx} nar={nar} onCycle={setCycleKind} />
+          {role === 'principal' && ms.time !== sentTime && (
+            <button className="m-tbtn gold clock-send" disabled={sendingClock} onClick={() => {
+              setSendingClock(true);
+              void sendClockAll(ctx).then((n) => { if (n > 0) { setSentTime(ms.time); toast(`Relógio dos jogadores em ${fmtTime(ms.time)}.`, 'ok'); } }).finally(() => setSendingClock(false));
+            }}>{sendingClock ? 'Enviando…' : `OK · enviar ${fmtTime(ms.time)} aos jogadores`}</button>
+          )}
           <div className="m-search">
             <Search size={16} />
             <input id="m-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar na história… (/)" aria-label="Busca global" />
@@ -351,7 +360,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
         </header>
         <p className="m-disclaimer">Mudanças de horário e ciclo não aparecem nos celulares dos jogadores até você clicar em “Enviar ao vivo” nas Liberações.</p>
         <main className="m-content">
-          {role === 'principal' && <section aria-label="Mesa rápida" style={{ marginBottom: 10 }}>
+          {role === 'principal' && <section aria-label="Mesa rápida" className="quick-bar">
             <form className="row wrap" onSubmit={(e) => {
               e.preventDefault();
               if (!draft.trim()) return;
@@ -359,12 +368,12 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
               setMs(s => ({ ...s, notes: [note, ...s.notes] }));
               setDraft('');
             }}>
-              <input style={{ flex: '1 1 200px', minWidth: 0 }} placeholder="O que aconteceu? Enter para anotar" aria-label="Nota do mestre" value={draft} onChange={e => setDraft(e.target.value)} />
+              <input className="quick-input" placeholder="O que aconteceu? Enter para anotar" aria-label="Nota do mestre" value={draft} onChange={e => setDraft(e.target.value)} />
               <button className="m-tbtn gold" disabled={!draft.trim()}>Anotar · {fmtTime(ms.time)}</button>
               {([['mapavivo','Mapa'],['continuar','Cronologia'],['pistas','Pistas'],['comms','Chat'],['efeitos','Sons'],['anotacoes','Notas']] as const).map(([key,label]) =>
-                <button type="button" className={mod === key ? 'm-tbtn gold' : 'm-tbtn'} key={key} onClick={() => go(key)}>{label}</button>)}
+                <button type="button" className={`quick-nav ${mod === key ? 'm-tbtn gold' : 'm-tbtn'}`} key={key} onClick={() => go(key)}>{label}</button>)}
             </form>
-            {ms.notes.length > 0 && <details style={{overflowWrap:'anywhere'}}>
+            {ms.notes.length > 0 && <details className="quick-last">
               <summary aria-live="polite">Última nota · {ms.notes[0].title}</summary>
               {ms.notes.slice(0, 3).map(n => <p key={n.id}><strong>{n.title}</strong><br />{n.body}</p>)}
             </details>}

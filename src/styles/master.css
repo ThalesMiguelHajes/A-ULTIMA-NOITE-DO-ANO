@@ -1222,3 +1222,15 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
 .power-list { list-style: none; padding: 0; margin: 6px 0; }
 .power-list li { opacity: 0.55; }
 .power-list li.on { opacity: 1; color: #f2c94c; }
+
+/* Mesa rápida */
+.quick-bar { margin-bottom: 10px; }
+.quick-bar form { gap: 6px; }
+.quick-input { flex: 1 1 200px; min-width: 0; }
+.quick-last { overflow-wrap: anywhere; font-size: 0.9em; }
+.clock-send { margin-left: 6px; }
+@media (max-width: 760px) {
+  .quick-nav { display: none; }
+  .quick-last { display: none; }
+  .power-strip { font-size: 11px; padding: 4px 8px; gap: 6px; }
+}
