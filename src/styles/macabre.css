@@ -900,6 +900,10 @@ code,
 .m-time-input {
   font-family: var(--mono) !important;
   color: var(--m-text);
+  box-sizing: content-box;
+  width: 5.2ch;
+  padding: 2px 8px;
+  flex: none;
 }
 .m-disclaimer {
   font-family: var(--mono);
