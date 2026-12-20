@@ -32,7 +32,7 @@ const PEOPLE: { id: string; label: string; short: string; color: string; npc?: b
   { id: 'j3', label: 'Caio Henrique', short: 'CH', color: '#2e8b57', start: at('L09', -18, 0) },
   { id: 'j4', label: 'Agnes Andrade', short: 'AA', color: '#8e44ad', start: at('L09', 18, 0) },
   { id: 'j5', label: 'Kim Min-ho', short: 'KM', color: '#c0392b', start: at('L19', 0, 0) },
-  { id: 'npc:Leroy Zuch', label: 'Leroy (NPC)', short: 'LZ', color: '#d35400', npc: true, start: at('L03', -30, 0) },
+  { id: 'j2', label: 'Leroy Zuch', short: 'LZ', color: '#b8860b', start: at('L03', -30, 0) },
   { id: 'npc:Lívia Martins', label: 'Lívia', short: 'LM', color: '#d35400', npc: true, start: at('L03', 0, 0) },
   { id: 'npc:Osvaldo Ribeiro', label: 'Osvaldo', short: 'OR', color: '#d35400', npc: true, start: at('L03', 30, 0) },
   { id: 'npc:Helena Duarte', label: 'Helena', short: 'HD', color: '#d35400', npc: true, start: at('L02', 0, 0) },

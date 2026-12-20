@@ -5,7 +5,7 @@ import { profilesBundle } from '../../../services/vault';
 import { INACTIVE } from '../../../content/shared/participants';
 import { parseSheet, type SheetDice } from '../../../content/shared/pericias';
 
-const NPCS = ['Leroy Zuch', 'Helena Duarte', 'Gustavo Nogueira', 'Lívia Martins', 'Osvaldo Ribeiro', 'Mauro Becker', 'Beatriz Ribeiro'];
+const NPCS = ['Helena Duarte', 'Gustavo Nogueira', 'Lívia Martins', 'Osvaldo Ribeiro', 'Mauro Becker', 'Beatriz Ribeiro'];
 
 export function MesaModule(ctx: MasterCtx) {
   const seeds = ctx.vault.narrative.characters ?? {};
