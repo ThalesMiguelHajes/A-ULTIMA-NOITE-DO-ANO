@@ -53,7 +53,7 @@ export function followLive(onInfo: (i: LiveInfo) => void): () => void {
     const sb = await mesaClient();
     const { data, error } = await sb.from('master_live').select('keys, device, updated_at').eq('id', 1).maybeSingle();
     if (error) return onInfo({ at: null, device: null, error: /master_live/.test(error.message) ? 'falta rodar a migração master_live no Supabase' : error.message });
-    if (!data) return onInfo({ at: null, device: null, error: 'O aparelho principal ainda não publicou nada.' });
+    if (!data) return onInfo({ at: null, device: null, error: 'o aparelho principal ainda não publicou nada' });
     if (data.updated_at === lastAt) return;
     lastAt = data.updated_at as string;
     const keys = data.keys as Record<string, string>;
