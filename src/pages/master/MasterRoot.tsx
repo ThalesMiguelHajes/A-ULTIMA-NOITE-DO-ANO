@@ -4,6 +4,7 @@ import { CommsModule } from './modules/comms';
 import { StatusModule } from './modules/status';
 import { ContinueModule } from './modules/continue';
 import { saveMasterSnapshot } from '../../services/cloudsave';
+import { followLive, getRole, publishLive, setRole, type DeviceRole, type LiveInfo } from '../../services/masterlive';
 import { mesaEnabled, resumeMesa } from '../../services/mesa';
 import { useChat } from '../../features/chat/useChat';
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
@@ -120,10 +121,22 @@ export default function MasterRoot({ masterKey, onLogout }: { masterKey: string;
 function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => void }) {
   const [ms, setMs] = usePersistent<MasterState>('mestre', 'state', createMasterState, migrateMasterState);
   // Salvamento automático na nuvem (depois de 15 s sem mudanças; e a cada 2 min no máximo)
+  const [role, setRoleState] = useState<DeviceRole | null>(() => (mesaEnabled ? getRole() : 'principal'));
+  const [live, setLive] = useState<LiveInfo>({ at: null, device: null, error: '' });
+  const chooseRole = (r: DeviceRole) => { setRole(r); setRoleState(r); };
   useEffect(() => {
+    if (role !== 'principal') return;
     const t = setTimeout(() => void resumeMesa('mestre').then((ok) => ok && saveMasterSnapshot()), 15_000);
     return () => clearTimeout(t);
-  }, [ms]);
+  }, [ms, role]);
+  // Principal: publica o painel ao vivo para os aparelhos auxiliares (a cada 2 s, só se mudou)
+  useEffect(() => {
+    if (role !== 'principal' || !mesaEnabled) return;
+    const t = setInterval(() => void publishLive().catch(() => {}), 2000);
+    return () => clearInterval(t);
+  }, [role]);
+  // Auxiliar: acompanha o principal
+  useEffect(() => (role === 'auxiliar' ? followLive(setLive) : undefined), [role]);
   // Aviso quando um jogador escreve (em qualquer tela do painel)
   const chatAll = useChat('mestre', mesaEnabled);
   const seenMsgs = useRef<Set<string> | null>(null);
@@ -257,6 +270,18 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
   }
 
   const groups = [...new Set(MODULE_NAV.map((m) => m.group))];
+  if (!role) {
+    return (
+      <div className="master m-role-pick">
+        <div className="m-card" style={{ maxWidth: 560, margin: '10vh auto' }}>
+          <h1 className="m-h1">Este aparelho é…</h1>
+          <button className="m-tbtn gold m-role-btn" onClick={() => chooseRole('principal')}><strong>Principal</strong><span>O computador onde você controla horário, cenas e liberações. Use só UM principal.</span></button>
+          <button className="m-tbtn m-role-btn" onClick={() => chooseRole('auxiliar')}><strong>Auxiliar</strong><span>Segundo computador ou celular: acompanha o principal ao vivo, para chat, dados, sons e consulta. Não salva por cima.</span></button>
+          <p className="tiny muted">Dá para trocar depois em Status da mesa.</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="master" style={{ ['--m-scale' as string]: String(ms.fontScale) }}>
       <aside className={`m-side ${navOpen ? 'open' : ''}`} aria-label="Módulos">
@@ -287,6 +312,13 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
       </aside>
 
       <div className="m-mainwrap">
+        {role === 'auxiliar' && (
+          <div className="m-aux-banner" role="status">
+            <strong>Aparelho auxiliar</strong> — espelhando o principal{live.at ? ` · atualizado ${new Date(live.at).toLocaleTimeString('pt-BR')}` : ''}{live.error ? ` · ${live.error}` : ''}.
+            {' '}Horário, liberações e cenas mudam só no principal (aqui são sobrescritos). Chat, dados e sons funcionam normalmente.
+            <button className="m-tbtn" onClick={() => { if (confirm('Tornar ESTE aparelho o principal? O outro principal deve passar a auxiliar, senão um sobrescreve o outro.')) chooseRole('principal'); }}>Tornar principal</button>
+          </div>
+        )}
         <header className="m-top">
           <button className="icon-btn m-burger" onClick={() => setNavOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
           <NarrativeBar ctx={ctx} nar={nar} onCycle={setCycleKind} />

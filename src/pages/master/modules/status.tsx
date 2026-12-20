@@ -1,3 +1,4 @@
+import { getRole } from '../../../services/masterlive';
 // Status da mesa: diagnósticos reais (cada item faz uma chamada de verdade ao Supabase).
 import { useEffect, useState } from 'react';
 import type { MasterCtx } from '../MasterRoot';
@@ -49,6 +50,9 @@ export function StatusModule(ctx: MasterCtx) {
   return (
     <div className="m-page">
       <h1 className="m-h1">Status da mesa</h1>
+      <p>Este aparelho: <strong>{getRole() ?? 'não definido'}</strong>{' '}
+        <button className="m-tbtn" onClick={() => { localStorage.removeItem('vdc-device-role'); location.reload(); }}>Trocar (Principal / Auxiliar)</button>
+      </p>
       <table className="m-table">
         <thead><tr><th>Personagem</th><th>Agora</th><th>Liberação</th><th>Última mensagem dele</th><th>Cópia do progresso</th></tr></thead>
         <tbody>
