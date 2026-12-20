@@ -50,10 +50,10 @@ export const PANEL_CAPACITY = 1000;
 // Amigo secreto — configuração circular predeterminada (ninguém tira a si mesmo).
 // "target" pode ser um perfil (j1..j6) ou um nome livre (ex.: um NPC).
 export const secretSanta: Record<string, { target: string; preferences: string; message: string }> = {
-  j1: { target: 'j2', preferences: 'Qualquer artigo relacionado a metal ou nu-metal.', message: 'Feliz Natal! Que o ano novo seja mais tranquilo que esse. 🎄' },
-  j2: { target: 'j3', preferences: 'Um livro, de qualquer gênero.', message: 'Obrigado por segurar as pontas esse ano!' },
-  j3: { target: 'j4', preferences: 'Vinho, música antiga e qualquer coisa com araucária.', message: 'Que venham dias mais calmos!' },
+  // Sorteio OFICIAL da sessão real (não refazer). NPCs: Helena → Gustavo, Gustavo → Caio Henrique.
+  j2: { target: 'j4', preferences: 'Canecas, chás e cadernos de capa dura.', message: 'Obrigado por segurar as pontas esse ano!' },
   j4: { target: 'j5', preferences: 'Uma câmera analógica pequena, para tirar uma foto da equipe.', message: 'Você merece um descanso de verdade.' },
   j5: { target: 'j1', preferences: 'Prensa francesa portátil e café artesanal da serra.', message: 'Boas festas! Nada de trabalho até janeiro. 😄' },
-  // j6: cadastrado, mas fora do sorteio desta sessão (5 jogadores).
+  j1: { target: 'j2', preferences: 'Qualquer artigo relacionado a metal ou nu-metal.', message: 'Feliz Natal! Que o ano novo seja mais tranquilo que esse. 🎄' },
+  j3: { target: 'Helena Duarte', preferences: 'Sem preferência registrada.', message: 'Que venham dias mais calmos!' },
 };

@@ -1,6 +1,33 @@
 import type { StorySection } from '../../src/types';
 
 export const story: StorySection[] = [
+  { id: 'mauro-verdade', title: 'Desaparecimento de Mauro — verdade oficial', body: `Existem três equipamentos diferentes:
+1. Gerador auxiliar — alimentação elétrica convencional da pousada.
+2. Estabilizador de tensão — na casa de máquinas; regula a alimentação da instalação subterrânea e restringe a influência da manifestação.
+3. Regulador de Continuidade Temporal — máquina principal, na câmara central do Projeto Pêndulo.
+
+Mauro começou a captar transmissões de versões anteriores de si mesmo. Acredita que algo usa a energia da propriedade e suspeita de uma instalação subterrânea, mas não entende o fenômeno.
+
+No ciclo 01, enquanto os agentes ajudavam Osvaldo a remover a árvore, Mauro tentou desligar o estabilizador. Como ele continuou funcionando, destruiu-o fisicamente. Isso removeu parte da contenção: uma distorção temporal o atingiu e o levou à sala de observação do Projeto Pêndulo, onde ele está preso numa repetição de 43 segundos ligada ao experimento de 1991.
+
+O desaparecimento NÃO é inevitável. Se os jogadores mudarem as condições (acompanhar Mauro, impedi-lo, proteger o equipamento), ele não acontece. Ao reiniciar o ciclo principal, Mauro volta à posição inicial, salvo decisão narrativa permanente.
+
+Sequência sugerida (editável): 22h04 verifica o gerador · 22h12 recebe transmissão · 22h17 árvore cai · 22h19 examina o estabilizador · 22h36 recebe aviso de perigo · 22h43 pode destruir o estabilizador · 22h44 pode ser deslocado.` },
+  { id: 'ciclo01-oficial', title: 'Ciclo 01 — como aconteceu na sessão real', body: `17h40 chegada de carro na chuva. Lívia derruba a caixa de taças; Osvaldo ajuda e convida todos a entrar. Check-in; Helena aparece durante o check-in (não chegou com os agentes). Os agentes exploram os chalés e encontram as anotações com frequências de rádio (conhecem as frequências; não ouviram todas).
+
+Sinuca contra Helena e Gustavo. Gustavo conta SÓ para Caio Henrique que pretende sair da Ordem.
+
+Os agentes ajudam Mauro a consertar um rádio. Mauro tem um segundo aparelho defeituoso e o entrega a Salles.
+
+Amigo secreto (sorteio oficial): Leroy → Agnes · Agnes → Kim · Kim → Salles · Salles → Leroy · Helena → Gustavo · Gustavo → Caio Henrique · Caio Henrique → Helena. Os presentes foram comprados antes da viagem.
+
+Depois, conversa; as luzes oscilam. Mauro vai verificar o gerador; quer ir sozinho, mas alguns agentes vão junto. Uma árvore cai na estrada; Osvaldo tenta tirá-la com a caminhonete; os agentes deixam Mauro para ajudar. A árvore é removida e a estrada fica livre. Ao voltar à casa de máquinas: Mauro sumiu e o estabilizador está destruído, aparentemente de propósito.
+
+23h59: todos ouvem um grito e têm a impressão de ver alguma coisa, sem identificar. Todos os agentes morrem de ataque cardíaco. O intervalo reinicia; voltam às 17h40 com as memórias.
+
+Horários intermediários exatos: reconcilie com suas anotações (não foram inventados aqui).
+
+Progressão sugerida da manifestação (O Último Instante): C01 grito, vulto, morte cardíaca · C02 sombras independentes, reflexos, batimentos anormais · C03 fragmentos em registros · C04 manifestação física mais identificável · C05 manifestação completa e confronto.` },
   { id: 'verdade', title: 'Verdade oculta', body: `Décadas atrás, uma instalação de pesquisa clandestina foi construída nas montanhas da Serra Catarinense.
 
 O projeto, conhecido como Projeto Pêndulo, investigava a capacidade de interferência do elemento de Morte sobre a percepção e passagem do tempo.

@@ -26,7 +26,7 @@ export const characterSeeds: Record<string, Record<string, string>> = {
     forget: 'Não deseja esquecer nenhuma experiência.',
     couldntLose: 'A mãe.',
     gift: 'Um livro, de qualquer gênero.',
-    notes: 'Origem: Militar. AGI 3, FOR 3, INT 2, PRE 0, VIG 2. Personalidade extremamente carinhosa.',
+    notes: 'Origem: Militar. AGI 3, FOR 3, INT 2, PRE 0, VIG 2. Personalidade extremamente carinhosa. MEMÓRIA PARTICULAR (ciclo 01): Gustavo contou só a ele que pretende sair da Ordem; os outros não sabem.',
   },
   j5: {
     character: 'Kim Min-ho', age: '27', klass: 'Especialista', trail: 'Atirador de Elite', nex: '20%', patente: 'Operador',

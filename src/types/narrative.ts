@@ -176,4 +176,32 @@ export interface NarrativeVault {
   timeCosts: { label: string; minutes: number }[];
   /** Valores iniciais das fichas (privados, só no cofre do mestre). */
   characters?: Record<string, Record<string, string>>;
+  /** Retomada do ciclo 02 (sessão real), loop de Mauro e ramificações. */
+  retomada?: Retomada;
+}
+
+export interface RetomadaScene {
+  id: string;
+  title: string;
+  who: string;
+  place: string;
+  narration?: string;
+  dialogues?: { who: string; line: string }[];
+  actions?: string[];
+  tests?: string[];
+  secrets?: string[];
+  previous?: string[];
+  now?: string[];
+  options?: string[];
+  optional?: string[];
+}
+export interface Retomada {
+  positions: { who: string; where: string; doing: string }[];
+  scenes: RetomadaScene[];
+  mauroRoutine: { time: string; place: string; note?: string }[];
+  branches: { id: string; title: string; text: string }[];
+  loop: { s: number; text: string }[];
+  loopActions: string[];
+  possession: { who: string; item: string; knowledge: string; possession: string; status: string }[];
+  phoneLog: string[];
 }

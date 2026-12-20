@@ -214,3 +214,14 @@
 .comms-grid { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 12px; align-items: start; }
 .comms-grid .m-tbtn.block { display: block; width: 100%; text-align: left; margin: 2px 0; }
 @media (max-width: 800px) { .comms-grid { grid-template-columns: 1fr; } }
+
+/* Continuar campanha (3.0) */
+.cont-scene-title { background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.cont-tag { margin: 12px 0 4px; font-size: .72em; letter-spacing: .12em; font-weight: 700; opacity: .7; }
+.cont-tag.secret { color: #c44; opacity: 1; }
+.cont-narr { white-space: pre-wrap; font-size: 1.08em; line-height: 1.6; border-left: 3px solid currentColor; padding-left: 12px; margin: 0; font-family: inherit; }
+.cont-line { margin: 4px 0; }
+.cont-notes { width: 100%; margin-top: 8px; font: inherit; }
+.cont-branch { display: block; margin: 4px 0; }
+.loop-clock { font-size: 3rem; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.phone-log li { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

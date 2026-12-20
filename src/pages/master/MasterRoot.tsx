@@ -2,6 +2,7 @@ import { BackupModule } from './modules/backup';
 import { MesaModule } from './modules/mesa';
 import { CommsModule } from './modules/comms';
 import { StatusModule } from './modules/status';
+import { ContinueModule } from './modules/continue';
 import { saveMasterSnapshot } from '../../services/cloudsave';
 import { mesaEnabled, resumeMesa } from '../../services/mesa';
 import { useChat } from '../../features/chat/useChat';
@@ -53,49 +54,50 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
-  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status';
+  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status' | 'continuar';
 
-const GROUP_ELEMENT: Record<string, Element> = { Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
+const GROUP_ELEMENT: Record<string, Element> = { Mapa: 'conhecimento', Personagens: 'sangue', Comunicação: 'energia', 'Mais ferramentas': 'conhecimento', Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
 export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen; group: string }[] = [
-  { key: 'conduzir', label: 'Conduzir sessão', icon: Play, group: 'Conduzir' },
-  { key: 'linha', label: 'Linha do tempo', icon: Calendar, group: 'Conduzir' },
-  { key: 'ambientes', label: 'Ambientes', icon: DoorOpen, group: 'Conduzir' },
-  { key: 'npcs', label: 'NPCs', icon: Ghost, group: 'Conduzir' },
-  { key: 'grupos', label: 'Grupos separados', icon: Split, group: 'Conduzir' },
-  { key: 'personagens', label: 'Personagens', icon: IdCard, group: 'Conduzir' },
-  { key: 'pistas', label: 'Pistas', icon: Search, group: 'Investigação' },
-  { key: 'segredos', label: 'Segredos', icon: Lock, group: 'Investigação' },
-  { key: 'procedimento', label: 'Procedimento e finais', icon: Target, group: 'Investigação' },
-  { key: 'historico', label: 'Histórico de ciclos', icon: History, group: 'Investigação' },
-  { key: 'editor', label: 'Editor narrativo', icon: PenLine, group: 'Investigação' },
-  { key: 'visao', label: 'Visão geral', icon: LayoutDashboard, group: 'Roteiro' },
-  { key: 'cena', label: 'Cenas do roteiro', icon: Clapperboard, group: 'Roteiro' },
-  { key: 'roteiro', label: 'Roteiro das cenas', icon: ListOrdered, group: 'Roteiro' },
-  { key: 'ciclos', label: 'Ciclos (reinício)', icon: Hourglass, group: 'Roteiro' },
-  { key: 'jogadores', label: 'Jogadores', icon: Users, group: 'Controle' },
-  { key: 'eventos', label: 'Eventos', icon: KeyRound, group: 'Controle' },
-  { key: 'mensagens', label: 'Mensagens individuais', icon: MessageSquare, group: 'Controle' },
-  { key: 'preview', label: 'Ver como jogador', icon: Eye, group: 'Controle' },
-  { key: 'historia', label: 'História completa', icon: BookOpen, group: 'Consulta' },
-  { key: 'guia', label: 'Guia de condução', icon: Compass, group: 'Consulta' },
-  { key: 'locais', label: 'Locais', icon: MapIcon, group: 'Consulta' },
-  { key: 'evidencias', label: 'Evidências (cartões)', icon: FileSearch, group: 'Consulta' },
-  { key: 'testes', label: 'Testes', icon: Gauge, group: 'Consulta' },
-  { key: 'anomalias', label: 'Anomalias', icon: FlaskConical, group: 'Consulta' },
-  { key: 'radio', label: 'Rádio', icon: Radio, group: 'Áudio' },
-  { key: 'gravacoes', label: 'Gravações', icon: Cassette, group: 'Áudio' },
-  { key: 'efeitos', label: 'Biblioteca de efeitos', icon: Music, group: 'Áudio' },
+  { key: 'continuar', label: 'Continuar campanha', icon: Flag, group: 'Sessão' },
+  { key: 'conduzir', label: 'Conduzir sessão', icon: Play, group: 'Sessão' },
+  { key: 'linha', label: 'Linha do tempo', icon: Calendar, group: 'Sessão' },
+  { key: 'pistas', label: 'Pistas', icon: Search, group: 'Sessão' },
+  { key: 'grupos', label: 'Grupos separados', icon: Split, group: 'Sessão' },
+  { key: 'historico', label: 'Histórico de ciclos', icon: History, group: 'Sessão' },
+  { key: 'ciclos', label: 'Ciclos (reinício)', icon: Hourglass, group: 'Sessão' },
+  { key: 'locais', label: 'Mapa e locais', icon: MapIcon, group: 'Mapa' },
+  { key: 'ambientes', label: 'Ambientes', icon: DoorOpen, group: 'Mapa' },
+  { key: 'personagens', label: 'Fichas', icon: IdCard, group: 'Personagens' },
+  { key: 'npcs', label: 'NPCs e rotinas', icon: Ghost, group: 'Personagens' },
+  { key: 'comms', label: 'Central de comunicações', icon: MessageSquare, group: 'Comunicação' },
+  { key: 'jogadores', label: 'Liberações (jogadores)', icon: Users, group: 'Comunicação' },
+  { key: 'mensagens', label: 'Mensagens individuais', icon: MessageSquare, group: 'Comunicação' },
+  { key: 'eventos', label: 'Eventos', icon: KeyRound, group: 'Comunicação' },
+  { key: 'status', label: 'Status da mesa', icon: Activity, group: 'Comunicação' },
+  { key: 'preview', label: 'Ver como jogador', icon: Eye, group: 'Comunicação' },
+  { key: 'mesa', label: 'Mesa de dados', icon: Dices, group: 'Mesa' },
   { key: 'dados', label: 'Rolagem de dados', icon: Dices, group: 'Mesa' },
   { key: 'combate', label: 'Ameaças e combate', icon: Swords, group: 'Mesa' },
+  { key: 'testes', label: 'Testes', icon: Gauge, group: 'Mesa' },
   { key: 'desfechos', label: 'Desfechos', icon: Flag, group: 'Mesa' },
   { key: 'anotacoes', label: 'Anotações', icon: NotebookPen, group: 'Mesa' },
-  { key: 'checklist', label: 'Checklist', icon: ListChecks, group: 'Mesa' },
-  { key: 'comms', label: 'Central de comunicações', icon: MessageSquare, group: 'Controle' },
-  { key: 'status', label: 'Status da mesa', icon: Activity, group: 'Controle' },
-  { key: 'mesa', label: 'Mesa de dados', icon: Dices, group: 'Mesa' },
-  { key: 'backup', label: 'Backup e restauração', icon: Download, group: 'Mesa' },
-  { key: 'config', label: 'Configurações', icon: Settings, group: 'Mesa' },
+  { key: 'efeitos', label: 'Biblioteca de efeitos', icon: Music, group: 'Áudio' },
+  { key: 'radio', label: 'Rádio', icon: Radio, group: 'Áudio' },
+  { key: 'gravacoes', label: 'Gravações', icon: Cassette, group: 'Áudio' },
+  { key: 'historia', label: 'História completa', icon: BookOpen, group: 'Mais ferramentas' },
+  { key: 'editor', label: 'Editor narrativo', icon: PenLine, group: 'Mais ferramentas' },
+  { key: 'segredos', label: 'Segredos', icon: Lock, group: 'Mais ferramentas' },
+  { key: 'procedimento', label: 'Procedimento e finais', icon: Target, group: 'Mais ferramentas' },
+  { key: 'guia', label: 'Guia de condução', icon: Compass, group: 'Mais ferramentas' },
+  { key: 'visao', label: 'Visão geral', icon: LayoutDashboard, group: 'Mais ferramentas' },
+  { key: 'cena', label: 'Cenas do roteiro', icon: Clapperboard, group: 'Mais ferramentas' },
+  { key: 'roteiro', label: 'Roteiro das cenas', icon: ListOrdered, group: 'Mais ferramentas' },
+  { key: 'evidencias', label: 'Evidências (cartões)', icon: FileSearch, group: 'Mais ferramentas' },
+  { key: 'anomalias', label: 'Anomalias', icon: FlaskConical, group: 'Mais ferramentas' },
+  { key: 'checklist', label: 'Checklist', icon: ListChecks, group: 'Mais ferramentas' },
+  { key: 'backup', label: 'Backup e restauração', icon: Download, group: 'Mais ferramentas' },
+  { key: 'config', label: 'Configurações', icon: Settings, group: 'Mais ferramentas' },
 ];
 
 export default function MasterRoot({ masterKey, onLogout }: { masterKey: string; onLogout: () => void }) {
@@ -137,7 +139,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     }
     seenMsgs.current = new Set(chatAll.messages.map((m) => m.id));
   }, [chatAll]);
-  const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'conduzir');
+  const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'continuar');
   const [focus, setFocus] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [reading, setReading] = useState<{ title: string; text: string } | null>(null);
@@ -247,6 +249,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     case 'checklist': page = <ChecklistModule {...ctx} />; break;
     case 'config': page = <SettingsModule {...ctx} onLogout={onLogout} />; break;
     case 'backup': page = <BackupModule {...ctx} />; break;
+    case 'continuar': page = <ContinueModule {...ctx} />; break;
     case 'status': page = <StatusModule {...ctx} />; break;
     case 'comms': page = <CommsModule {...ctx} />; break;
     case 'mesa': page = <MesaModule {...ctx} />; break;
@@ -268,16 +271,16 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
         </div>
         <nav>
           {groups.map((g) => (
-            <div key={g} className="m-group">
-              <p className="m-group-title">
+            <details key={g} className="m-group" open={g !== 'Mais ferramentas' || MODULE_NAV.some((m) => m.group === g && m.key === mod)}>
+              <summary className="m-group-title">
                 <Sigil element={GROUP_ELEMENT[g] ?? 'medo'} size={14} strokeWidth={6} /> {g}
-              </p>
+              </summary>
               {MODULE_NAV.filter((m) => m.group === g).map((m) => (
                 <button key={m.key} className={`m-nav ${mod === m.key ? 'active' : ''}`} onClick={() => go(m.key)} aria-current={mod === m.key ? 'page' : undefined}>
                   <m.icon size={16} /> {m.label}
                 </button>
               ))}
-            </div>
+            </details>
           ))}
         </nav>
         <button className="m-nav m-logout" onClick={onLogout}><LogOut size={16} /> Sair</button>

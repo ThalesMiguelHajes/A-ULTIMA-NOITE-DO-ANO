@@ -145,6 +145,12 @@ describe('seis jogadores', () => {
     const targets = Object.values(secretSanta).map((s) => s.target);
     expect(new Set(targets).size).toBe(5);
     expect(targets).not.toContain('j6');
+    // sorteio oficial da sessão real
+    expect(secretSanta.j2.target).toBe('j4');
+    expect(secretSanta.j4.target).toBe('j5');
+    expect(secretSanta.j5.target).toBe('j1');
+    expect(secretSanta.j1.target).toBe('j2');
+    expect(secretSanta.j3.target).toBe('Helena Duarte');
     for (const [who, s] of Object.entries(secretSanta)) expect(s.target).not.toBe(who);
   });
   it('sincronização funciona para j6 e leva o chalé', async () => {

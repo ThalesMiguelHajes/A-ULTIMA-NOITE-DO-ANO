@@ -4,6 +4,7 @@ import { narrativeCycles, collapseIdeas } from './cycles';
 import { environmentsA } from './environments-a';
 import { environmentsB } from './environments-b';
 import { characterSeeds } from './characters';
+import { retomada } from './retomada';
 import { routines, clues, mysteries, procedure, finals, timeCosts } from './investigation';
 
 export const narrative: NarrativeVault = {
@@ -18,4 +19,5 @@ export const narrative: NarrativeVault = {
   collapseIdeas,
   timeCosts,
   characters: characterSeeds,
+  retomada,
 };

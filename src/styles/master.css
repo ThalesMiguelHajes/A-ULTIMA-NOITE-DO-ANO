@@ -1195,3 +1195,6 @@
     grid-template-columns: 1fr;
   }
 }
+summary.m-group-title { cursor: pointer; list-style: none; }
+summary.m-group-title::-webkit-details-marker { display: none; }
+details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; opacity: .6; }
