@@ -1,6 +1,7 @@
 import { BackupModule } from './modules/backup';
 import { MesaModule } from './modules/mesa';
 import { CommsModule } from './modules/comms';
+import { CrumbsModule } from './modules/crumbs';
 import { StatusModule } from './modules/status';
 import { ContinueModule } from './modules/continue';
 import { LiveMapModule } from './modules/livemap';
@@ -18,6 +19,7 @@ import {
   LogOut, Map as MapIcon, Menu, MessageSquare, Music, Play, DoorOpen, Split, IdCard, Lock, Target, History, PenLine, ListOrdered, NotebookPen, Radio, Search, Settings, Swords, Users, CassetteTape as Cassette, Maximize2, X, Flag,
   Download,
   Activity,
+  CalendarClock,
 } from 'lucide-react';
 import type { MasterVault } from '../../types';
 import { openMasterVault, profilesBundle } from '../../services/vault';
@@ -59,7 +61,7 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
-  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status' | 'continuar' | 'mapavivo' | 'energia' | 'aovivo';
+  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'migalhas' | 'status' | 'continuar' | 'mapavivo' | 'energia' | 'aovivo';
 
 const GROUP_ELEMENT: Record<string, Element> = { Mapa: 'conhecimento', Personagens: 'sangue', Comunicação: 'energia', 'Mais ferramentas': 'conhecimento', Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
@@ -79,6 +81,7 @@ export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen;
   { key: 'personagens', label: 'Fichas', icon: IdCard, group: 'Personagens' },
   { key: 'npcs', label: 'NPCs e rotinas', icon: Ghost, group: 'Personagens' },
   { key: 'comms', label: 'Central de comunicações', icon: MessageSquare, group: 'Comunicação' },
+  { key: 'migalhas', label: 'Migalhas agendadas', icon: CalendarClock, group: 'Comunicação' },
   { key: 'jogadores', label: 'Liberações (jogadores)', icon: Users, group: 'Comunicação' },
   { key: 'mensagens', label: 'Mensagens individuais', icon: MessageSquare, group: 'Comunicação' },
   { key: 'eventos', label: 'Eventos', icon: KeyRound, group: 'Comunicação' },
@@ -278,6 +281,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     case 'aovivo': page = <AoVivoModule {...ctx} />; break;
     case 'status': page = <StatusModule {...ctx} />; break;
     case 'comms': page = <CommsModule {...ctx} />; break;
+    case 'migalhas': page = <CrumbsModule {...ctx} />; break;
     case 'mesa': page = <MesaModule {...ctx} />; break;
     case 'preview': page = <PreviewModule {...ctx} />; break;
   }
