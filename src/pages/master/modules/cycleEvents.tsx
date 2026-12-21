@@ -92,11 +92,17 @@ export function CycleEvents({ ctx, st, setSt }: { ctx: MasterCtx; st: CycleEvent
         <p className="tiny cyc-legend"><span className="cyc-dot obrigatorio" /> obrigatório <span className="cyc-dot impedivel" /> pode ser impedido/alterado <span className="cyc-dot oportunidade" /> oportunidade <Eye size={12} /> acontece nos bastidores</p>
       </header>
       <div className="row wrap">
-        {[['all','Todos'],['soon','Próxima hora'],['off','Bastidores'],['late','Atrasados']].map(([id,label]) =>
+        {[['now','Agora'],['15','Próx. 15 min'],['soon','Próxima hora'],['req','Obrigatórios'],['off','Bastidores'],['late','Atrasados'],['all','Todos']].map(([id,label]) =>
           <button key={id} className={filter === id ? 'm-tbtn gold' : 'm-tbtn'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}
       </div>
+      {filter === 'late' && overdue.length > 1 && (
+        <button className="m-tbtn" onClick={() => { if (confirm(`Marcar ${overdue.length} acontecimentos vencidos como "ignorado"? (nada destrutivo acontece)`)) overdue.forEach((r) => setStatus(r, 'ignorado')); }}>Resolver todos os vencidos como ignorados</button>
+      )}
       <ol className="cyc-list">
         {rows.filter(r => filter === 'all' || (!resolved(r.status) && (
+          filter === 'now' ? Math.abs(r.time - now) <= 10 :
+          filter === '15' ? r.time >= now && r.time <= now + 15 :
+          filter === 'req' ? r.kind === 'obrigatorio' :
           filter === 'soon' ? r.time >= now && r.time <= now + 60 :
           filter === 'off' ? r.offscreen : r.time < now
         ))).map((r) => {

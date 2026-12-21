@@ -15,7 +15,6 @@ export function MesaModule(ctx: MasterCtx) {
     return parseSheet(sd.notes, sd.skills, st?.notes, st?.skills);
   };
   const sheets: Record<string, SheetDice> = Object.fromEntries(PLAYER_IDS.map((p) => [p, sheetOf(p)]));
-  sheets['npc:Leroy Zuch'] = sheetOf('j2');
   sheets['npc:Helena Duarte'] = { attrs: { PRE: 4 }, bonus: {} };
   const actors: Actor[] = [
     ...NPCS.map((n) => ({ id: `npc:${n}`, name: n, npc: true })),

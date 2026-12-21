@@ -11,7 +11,7 @@ import { EFFECTS, convTitle, openConversation, saveSettings, sendMessage, unread
 import { mesaEnabled } from '../../../services/mesa';
 import { toast } from '../../../components/ui';
 
-export const NPC_SENDERS = ['Lívia Martins', 'Helena Duarte', 'Gustavo Nogueira', 'Mauro Becker', 'Osvaldo Ribeiro', 'Beatriz Ribeiro', 'Leroy Zuch', 'Recepção da pousada', 'Sistema da pousada', 'Número desconhecido'];
+export const NPC_SENDERS = ['Lívia Martins', 'Helena Duarte', 'Gustavo Nogueira', 'Mauro Becker', 'Osvaldo Ribeiro', 'Beatriz Ribeiro', 'Recepção da pousada', 'Sistema da pousada', 'Número desconhecido'];
 const ACTIVE = PLAYER_IDS.filter((p) => !INACTIVE.includes(p));
 const nameOf = (id: string) => profilesBundle.profiles.find((x) => x.id === id)?.characterName ?? id;
 const short = (id: string) => nameOf(id).split(' ')[0];

@@ -178,6 +178,19 @@ export interface NarrativeVault {
   characters?: Record<string, Record<string, string>>;
   /** Retomada do ciclo 02 (sessão real), loop de Mauro e ramificações. */
   retomada?: Retomada;
+  /** Continuidade oficial (histórico narrado, ciclo 03, NPCs, objetos). */
+  campaign?: Campaign;
+}
+
+export interface CampaignNpc { id: string; name: string; level: number; knows: string; remembers: string; hides: string; wants: string; fears: string; bonds: string; last: string; lines: string[]; onPast: string; onAnticipation: string }
+export interface Campaign {
+  history: { cycle: number; name: string; sections: { title: string; items: string[] }[] }[];
+  agents: { id: string; name: string; memory: string[] }[];
+  npcs: CampaignNpc[];
+  bonds: { title: string; text: string }[];
+  objects: { id: string; name: string; history: string[]; c3: string; initial: string; audio?: string }[];
+  chrono3: { time: string; text: string }[];
+  suggestions: string[];
 }
 
 export interface RetomadaScene {

@@ -5,6 +5,7 @@ import { StatusModule } from './modules/status';
 import { ContinueModule } from './modules/continue';
 import { LiveMapModule } from './modules/livemap';
 import { PowerModule, PowerStrip } from './modules/power';
+import { AoVivoModule } from './modules/aovivo';
 import { sendClockAll } from './modules/control';
 import { saveMasterSnapshot } from '../../services/cloudsave';
 import { followLive, getRole, publishLive, setRole, type DeviceRole, type LiveInfo } from '../../services/masterlive';
@@ -58,11 +59,12 @@ export interface MasterCtx {
 export type ModuleKey =
   | 'conduzir' | 'ambientes' | 'grupos' | 'pistas' | 'segredos' | 'procedimento' | 'personagens' | 'historico' | 'editor' | 'roteiro'
   | 'visao' | 'historia' | 'guia' | 'cena' | 'linha' | 'ciclos' | 'npcs' | 'locais' | 'evidencias' | 'testes' | 'anomalias' | 'radio' | 'gravacoes'
-  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status' | 'continuar' | 'mapavivo' | 'energia';
+  | 'efeitos' | 'eventos' | 'mensagens' | 'jogadores' | 'dados' | 'combate' | 'desfechos' | 'anotacoes' | 'checklist' | 'config' | 'preview' | 'mesa' | 'backup' | 'comms' | 'status' | 'continuar' | 'mapavivo' | 'energia' | 'aovivo';
 
 const GROUP_ELEMENT: Record<string, Element> = { Mapa: 'conhecimento', Personagens: 'sangue', Comunicação: 'energia', 'Mais ferramentas': 'conhecimento', Conduzir: 'morte', Investigação: 'conhecimento', Roteiro: 'energia', Sessão: 'morte', Controle: 'energia', Consulta: 'conhecimento', Áudio: 'medo', Mesa: 'sangue' };
 
 export const MODULE_NAV: { key: ModuleKey; label: string; icon: typeof BookOpen; group: string }[] = [
+  { key: 'aovivo', label: 'Conduzir ao vivo', icon: Play, group: 'Sessão' },
   { key: 'continuar', label: 'Continuar campanha', icon: Flag, group: 'Sessão' },
   { key: 'conduzir', label: 'Conduzir sessão', icon: Play, group: 'Sessão' },
   { key: 'linha', label: 'Linha do tempo', icon: Calendar, group: 'Sessão' },
@@ -157,7 +159,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     }
     seenMsgs.current = new Set(chatAll.messages.map((m) => m.id));
   }, [chatAll]);
-  const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'continuar');
+  const [mod, setMod] = useState<ModuleKey>(() => (sessionStorage.getItem('vdc:mod') as ModuleKey) || 'aovivo');
   const [focus, setFocus] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [reading, setReading] = useState<{ title: string; text: string } | null>(null);
@@ -273,6 +275,7 @@ function MasterApp({ vault, onLogout }: { vault: MasterVault; onLogout: () => vo
     case 'continuar': page = <ContinueModule {...ctx} />; break;
     case 'mapavivo': page = <LiveMapModule {...ctx} />; break;
     case 'energia': page = <PowerModule {...ctx} />; break;
+    case 'aovivo': page = <AoVivoModule {...ctx} />; break;
     case 'status': page = <StatusModule {...ctx} />; break;
     case 'comms': page = <CommsModule {...ctx} />; break;
     case 'mesa': page = <MesaModule {...ctx} />; break;

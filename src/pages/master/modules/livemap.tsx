@@ -8,6 +8,7 @@ import { clearToken, moveToken, subscribeTokens, type TokenRow } from '../../../
 import { useNar } from '../narrative/useNar';
 import { parseTime } from '../../../utils/time';
 import { toast } from '../../../components/ui';
+import { storage } from '../../../services/storage';
 
 const loc = (id: string) => mapLocations.find((l) => l.id === id)!;
 const at = (id: string, dx = 0, dy = 0) => { const l = loc(id); return { x: l.x + l.w / 2 + dx, y: l.y + l.h / 2 + dy }; };
@@ -41,7 +42,10 @@ const PEOPLE: { id: string; label: string; short: string; color: string; npc?: b
   { id: 'npc:Beatriz Ribeiro', label: 'Beatriz', short: 'BR', color: '#d35400', npc: true, start: at('L04', 0, 0) },
 ];
 
-export function LiveMapModule(ctx: MasterCtx) {
+export function LiveMapModule(props: MasterCtx & { embedded?: boolean; follow?: Record<string, string> }) {
+  const { embedded, ...ctx } = props;
+  // NPCs que acompanham um agente (definido em Conduzir ao vivo).
+  const follow: Record<string, string> = props.follow ?? (storage.get<{ follow?: Record<string, string> }>('mestre', 'ao-vivo', {})?.follow ?? {});
   const nar = useNar(ctx);
   const [rows, setRows] = useState<TokenRow[]>([]);
   const [err, setErr] = useState('');
@@ -81,6 +85,14 @@ export function LiveMapModule(ctx: MasterCtx) {
       const place = placeAt(mapLocations, x, y);
       const who = PEOPLE.find((p) => p.id === id)?.label ?? id;
       ctx.log(`${who} → ${place?.name ?? 'área externa'}`);
+      // Quem acompanha este agente vai junto.
+      const followers = Object.entries(follow).filter(([, p]) => p === id).map(([n]) => n);
+      for (const [i, n] of followers.entries()) {
+        const fx = x + 22 * (i + 1), fy = y + 16;
+        setRows((rs) => [...rs.filter((r) => r.id !== n), { id: n, x: fx, y: fy, visible: true, updated_at: new Date().toISOString() }]);
+        await moveToken(n, fx, fy, true);
+        ctx.log(`${PEOPLE.find((p) => p.id === n)?.label ?? n} acompanha ${who}`);
+      }
     } catch (e) { toast(e instanceof Error ? e.message : 'Falha ao mover', 'erro'); }
   }
   async function confirmAll() {
@@ -95,9 +107,9 @@ export function LiveMapModule(ctx: MasterCtx) {
   }
 
   return (
-    <div className="m-page">
-      <h1 className="m-h1">Mapa ao vivo</h1>
-      <p className="muted">Arraste os marcadores. Cada jogador vê <strong>só o próprio</strong> marcador no mapa dele, na hora. NPCs nunca aparecem para os jogadores. NPCs andam sozinhos conforme a rotina e o horário; ao arrastar um, ele fica parado até você clicar em ↺.</p>
+    <div className={embedded ? 'livemap-embedded' : 'm-page'}>
+      {!embedded && <h1 className="m-h1">Mapa ao vivo</h1>}
+      <p className={embedded ? 'tiny muted' : 'muted'}>Arraste os marcadores. Cada jogador vê <strong>só o próprio</strong> marcador no mapa dele, na hora. NPCs nunca aparecem para os jogadores. NPCs andam sozinhos conforme a rotina e o horário; ao arrastar um, ele fica parado até você clicar em ↺.</p>
       {err && <p className="warn-text">{err}</p>}
       <div className="livemap">
         <div className="livemap-map">
@@ -116,7 +128,7 @@ export function LiveMapModule(ctx: MasterCtx) {
               return (
                 <li key={t.id} className={t.dim ? 'muted' : ''}>
                   <span className="livemap-dot" style={{ background: t.color }}>{t.short}</span>
-                  <span><strong>{t.label}</strong><br /><span className="tiny">{t.mode === 'rotina' && t.env ? t.env : place?.name ?? 'área externa'} · {t.mode === 'manual' ? 'posicionado' : t.mode === 'rotina' ? (t.why ?? 'rotina') : 'sugestão'}</span></span>
+                  <span><strong>{t.label}</strong><br /><span className="tiny">{t.mode === 'rotina' && t.env ? t.env : place?.name ?? 'área externa'} · {t.mode === 'manual' ? 'posicionado (manual)' : t.mode === 'rotina' ? (t.why ?? 'rotina') : 'sugestão'}{follow[t.id] ? ` · acompanha ${PEOPLE.find((p) => p.id === follow[t.id])?.label ?? follow[t.id]}` : ''}</span></span>
                   {t.npc && t.mode === 'manual' && NPC_KEY[t.id] && (
                     <button className="icon-btn" title="Voltar a seguir a rotina" onClick={() => void clearToken(t.id).then(() => setRows((rs) => rs.filter((x) => x.id !== t.id)), (e) => toast(e instanceof Error ? e.message : 'Falha', 'erro'))}><RotateCcw size={16} /></button>
                   )}

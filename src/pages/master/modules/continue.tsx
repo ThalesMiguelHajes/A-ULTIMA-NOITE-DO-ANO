@@ -14,7 +14,7 @@ import { migrateMasterState } from '../masterState';
 import { autoSnapshot } from '../../../services/backup';
 
 type SceneStatus = 'pendente' | 'em andamento' | 'normal' | 'interferiram' | 'fora de cena' | 'adiada' | 'cancelada';
-interface ContState {
+export interface ContState {
   positions: Record<string, { where: string; doing: string }>;
   scenes: Record<string, SceneStatus>;
   notes: Record<string, string>;
@@ -26,9 +26,9 @@ interface ContState {
   possession: Record<string, string>;
   mauroEv: Record<string, import('../../../types/narrative').HappeningStatus>;
 }
-const init = (): ContState => ({
+export const initCont = (): ContState => ({
   positions: {}, scenes: {}, notes: {}, keysDelivered: false, branch: '',
-  phone: { position: '', mode: 'Vídeo e áudio', state: 'Preparando gravação', startedAt: '', view: '', anomaly: false, released: false },
+  phone: { position: '', mode: 'Vídeo e áudio', state: 'Sem celular no local', startedAt: '', view: '', anomaly: false, released: false },
   phoneLog: [], mauroEv: {}, loop: { active: false, observed: 0, notes: '', attempts: '' }, possession: {},
 });
 
@@ -69,7 +69,7 @@ function Scene({ sc, reading, st, setSt, extra }: { sc: RetomadaScene; reading: 
   );
 }
 
-function LoopTool({ st, setSt, steps, actions }: { st: ContState; setSt: (f: (s: ContState) => ContState) => void; steps: { s: number; text: string }[]; actions: string[] }) {
+export function LoopTool({ st, setSt, steps, actions }: { st: ContState; setSt: (f: (s: ContState) => ContState) => void; steps: { s: number; text: string }[]; actions: string[] }) {
   const [sec, setSec] = useState(0);
   const [running, setRunning] = useState(false);
   useEffect(() => {
@@ -105,7 +105,7 @@ function LoopTool({ st, setSt, steps, actions }: { st: ContState; setSt: (f: (s:
 
 export function ContinueModule(ctx: MasterCtx) {
   const r = ctx.vault.narrative.retomada;
-  const [st, setSt] = usePersistent<ContState>('mestre', 'retomada', init, (raw) => ({ ...init(), ...(raw as Partial<ContState>) }));
+  const [st, setSt] = usePersistent<ContState>('mestre', 'retomada', initCont, (raw) => ({ ...initCont(), ...(raw as Partial<ContState>) }));
   const [reading, setReading] = useState(false);
   const [font, setFont] = useState(1);
   const [logText, setLogText] = useState('');

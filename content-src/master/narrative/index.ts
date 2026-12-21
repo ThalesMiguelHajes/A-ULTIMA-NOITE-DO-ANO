@@ -5,6 +5,7 @@ import { environmentsA } from './environments-a';
 import { environmentsB } from './environments-b';
 import { characterSeeds } from './characters';
 import { retomada } from './retomada';
+import { campaign } from './campaign';
 import { routines, clues, mysteries, procedure, finals, timeCosts } from './investigation';
 
 export const narrative: NarrativeVault = {
@@ -20,4 +21,5 @@ export const narrative: NarrativeVault = {
   timeCosts,
   characters: characterSeeds,
   retomada,
+  campaign,
 };
