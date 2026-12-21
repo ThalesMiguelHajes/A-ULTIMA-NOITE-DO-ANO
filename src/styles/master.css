@@ -1274,3 +1274,24 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
   .av-grid { grid-template-columns: 1fr; }
   .av-pb { max-height: none; }
 }
+
+/* Celular: nada do painel do mestre passa da largura da tela */
+@media (max-width: 700px) {
+  .m-page { max-width: 100%; min-width: 0; }
+  .m-content * { min-width: 0; }
+  .m-content button, .m-content .m-tbtn, .m-content .chip { min-width: auto; }
+  .m-content table { display: block; max-width: 100%; overflow-x: auto; }
+  .m-content pre, .m-content code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .m-content p, .m-content li, .m-content td, .m-content th, .m-content span, .m-content label { overflow-wrap: anywhere; }
+  .m-content [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .m-content [style*="nowrap"] { white-space: normal !important; }
+  .m-content input:not([type="checkbox"]):not([type="radio"]), .m-content select, .m-content textarea { max-width: 100%; }
+  .m-content img, .m-content svg, .m-content canvas, .m-content video { max-width: 100%; height: auto; }
+  .tl-item, .sync-out, .notes-layout, .scene-layout { grid-template-columns: 1fr; }
+  .ev-board, .form-grid, .dice-form { grid-template-columns: 1fr; }
+  .radio-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .deck-buttons, .cam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dice-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .av-agents, .power-grid { grid-template-columns: 1fr; }
+  .m-content .row, .m-content [class*="-row"], .m-content [class*="-bar"], .m-content [class*="-actions"] { flex-wrap: wrap; }
+}
