@@ -3,6 +3,7 @@ import { DiceTable, type Actor } from '../../../features/mesa/DiceTable';
 import { PLAYER_IDS } from '../../../types';
 import { profilesBundle } from '../../../services/vault';
 import { INACTIVE } from '../../../content/shared/participants';
+import { RollRequestPanel } from './rollRequests';
 import { parseSheet, type SheetDice } from '../../../content/shared/pericias';
 
 const NPCS = ['Helena Duarte', 'Gustavo Nogueira', 'Lívia Martins', 'Osvaldo Ribeiro', 'Mauro Becker', 'Beatriz Ribeiro'];
@@ -25,6 +26,7 @@ export function MesaModule(ctx: MasterCtx) {
     <div className="m-page">
       <h1 className="m-h1">Mesa de dados</h1>
       <p className="muted">Rolagens oficiais, públicas para todos os participantes conectados. O mestre pode rolar por NPCs ou por um jogador. O horário narrativo nunca aparece aqui.</p>
+      <RollRequestPanel players={actors.filter((a) => !a.npc)} log={ctx.log} />
       <DiceTable me="mestre" actors={actors} master sheets={sheets} />
     </div>
   );

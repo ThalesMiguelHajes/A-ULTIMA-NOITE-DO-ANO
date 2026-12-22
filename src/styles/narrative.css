@@ -262,3 +262,12 @@
 .cyc-time { font-variant-numeric: tabular-nums; font-weight: 700; }
 .cyc-overdue { color: #e67e22; font-weight: 600; }
 .cyc-body { padding: 6px 0 4px 28px; }
+
+/* Pedidos de teste do mestre */
+.roll-requests { display: grid; gap: 6px; margin-bottom: 10px; }
+.roll-request { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid #c9a14a; border-radius: 8px; background: rgba(201, 161, 74, 0.12); }
+.roll-request.on { background: rgba(201, 161, 74, 0.28); }
+.rq-panel { display: grid; gap: 8px; margin-bottom: 14px; }
+.rq-item { border-top: 1px solid #2c2c2c; padding: 6px 0; }
+.rq-who { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; margin: 4px 0; }
+.rq-who .ok { color: #7bc47f; } .rq-who .warn { color: #e07b6f; } .rq-who .wait { opacity: .6; }

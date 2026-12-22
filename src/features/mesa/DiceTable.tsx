@@ -5,6 +5,7 @@ import { listRolls, onMesaStatus, rollOfficial, subscribeRolls, type MesaStatus,
 import type { ProfileId } from '../../types';
 import { ATTRS, GRAUS, PERICIAS, explain, testExpr, type Attr, type SheetDice } from '../../content/shared/pericias';
 import { usePersistent } from '../../hooks/usePersistent';
+import { pendingFor, reqTitle, requestRollIdem, subscribeRequests, type RollReq } from '../../services/rollRequests';
 
 type Saved = Record<string, { attrs?: Partial<Record<Attr, number>>; bonus?: Record<string, number> }>;
 
@@ -63,6 +64,19 @@ export function DiceTable({ me, actors, master = false, sheets = {} }: { me: Pro
   const [kind, setKind] = useState('Percepção'); // perícia, "attr:AGI" ou "livre"
   const [extra, setExtra] = useState('');
   const [saved, setSaved] = usePersistent<Saved>(me, 'pericias', () => ({}));
+  const [reqs, setReqs] = useState<RollReq[]>([]);
+  const [reqId, setReqId] = useState<string | null>(null);
+  useEffect(() => (master ? undefined : subscribeRequests(me, (r) => setReqs(r))), [me, master]);
+  const pending = master ? [] : pendingFor(me, reqs, rows);
+  function prepare(q: RollReq) {
+    setKind(q.kind);
+    if (q.kind === 'livre') setExpr(q.expr);
+    setLabel(q.detail);
+    setDt(q.dt_public && q.dt != null ? String(q.dt) : '');
+    setDtPublic(q.dt_public);
+    setReqId(q.id);
+    idem.current = requestRollIdem(q.id, me);
+  }
 
   useEffect(() => onMesaStatus((s, e) => setSt({ s, e })), []);
   useEffect(() => subscribeRolls(me, setRows), [me]);
@@ -84,11 +98,12 @@ export function DiceTable({ me, actors, master = false, sheets = {} }: { me: Pro
     if (!a || !finalExpr) return;
     setBusy(true);
     setErr('');
-    idem.current ??= crypto.randomUUID(); // reenvio após falha não duplica
+    idem.current ??= reqId ? requestRollIdem(reqId, me) : crypto.randomUUID(); // reenvio após falha não duplica
     try {
       const name = a.id === 'npc-livre' ? customName.trim() || 'Ameaça desconhecida' : a.name;
       const r = await rollOfficial({ expr: finalExpr, label: finalLabel, actorId: a.npc ? `npc:${name}` : a.id, actorName: name, isNpc: !!a.npc, dt: dt ? Number(dt) : null, dtPublic }, idem.current);
       idem.current = null;
+      if (reqId) { setReqId(null); setLabel(''); setDt(''); setDtPublic(true); }
       setRows((x) => [r, ...x.filter((y) => y.id !== r.id)]);
       void listRolls().then(setRows, () => {});
     } catch (e) {
@@ -102,6 +117,16 @@ export function DiceTable({ me, actors, master = false, sheets = {} }: { me: Pro
   return (
     <div className="dice-table">
       <p className="tiny"><span className={`tag tiny ${online ? 'ok' : 'warn'}`}>{STATUS[st.s]}</span> {st.e && <span className="muted">{st.e}</span>}</p>
+      {pending.length > 0 && (
+        <div className="roll-requests" role="status">
+          {pending.map((q) => (
+            <div key={q.id} className={`roll-request ${reqId === q.id ? 'on' : ''}`}>
+              <span><strong>O mestre pediu um teste:</strong> {reqTitle(q)}</span>
+              <button className="btn btn-primary" onClick={() => prepare(q)}>{reqId === q.id ? 'Pronto — role abaixo' : 'Preparar este teste'}</button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="roll-form">
         {actors.length > 1 && (
           <select value={actor} onChange={(e) => setActor(e.target.value)} aria-label="Quem rola">
@@ -109,7 +134,7 @@ export function DiceTable({ me, actors, master = false, sheets = {} }: { me: Pro
           </select>
         )}
         {actor === 'npc-livre' && <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Nome público (ex.: Ameaça desconhecida)" />}
-        <select value={kind} onChange={(e) => { setKind(e.target.value); idem.current = null; }} aria-label="O que rolar">
+        <select value={kind} onChange={(e) => { setKind(e.target.value); setReqId(null); idem.current = null; }} aria-label="O que rolar">
           <optgroup label="Perícias">{PERICIAS.map((x) => <option key={x.name} value={x.name}>{x.name} ({x.attr})</option>)}</optgroup>
           <optgroup label="Atributo puro">{ATTRS.map((x) => <option key={x.id} value={`attr:${x.id}`}>{x.name}</option>)}</optgroup>
           <option value="livre">Outra rolagem (dano, fórmula livre)…</option>
