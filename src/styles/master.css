@@ -1325,3 +1325,13 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
   .av-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 0.8fr); }
   .av-grid .av-panel .av-pb { max-height: calc(100vh - 230px); }
 }
+
+/* Painel (monitor largo): linha 1 = Mapa | Agora, mesma altura, enchendo a tela; linha 2 = Agentes lado a lado */
+@media (min-width: 1500px) {
+  .av-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; }
+  .av-grid > .av-panel:nth-child(3) { grid-column: 1 / -1; }
+  .av-grid > .av-panel:nth-child(-n+2) .av-pb { height: calc(100vh - 290px); max-height: none; }
+  .av-grid > .av-panel:nth-child(3) .av-pb { max-height: none; }
+  .livemap-embedded .map-box { height: calc(100vh - 470px); min-height: 320px; max-height: none; }
+  .av-agents { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
