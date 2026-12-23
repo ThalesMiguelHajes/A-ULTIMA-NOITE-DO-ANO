@@ -69,17 +69,17 @@
 
 | Pista | Estado | Observação |
 |---|---|---|
-| E01 Relógio atrasado | ○ | barata; reforça M1 |
+| E01 Relógio atrasado | ✅ | já viram (ciclo 03) |
 | E02 Reserva duplicada | ○ | portal — liga a Beatriz |
-| E03 Fotografia | ◐ | a foto aconteceu nos ciclos 01/02; no ciclo 03 aparece a **figura de proporções impossíveis** |
-| E04 Caderno de Mauro | ○ | ciclo 03: Mauro entrega às 19h15 |
-| E05 101.37 | ◐ | frequência conhecida desde o ciclo 01; o conteúdo científico não foi ouvido em mesa (confirme nas suas anotações) |
+| E03 Fotografia | ◐ | Helena só falou do déjà-vu; **ninguém viu a silhueta a mais** (ciclo 02). A foto do ciclo 03 (18h50, grupo envelhecido) ainda não aconteceu |
+| E04 Caderno de Mauro | ✅ | os agentes já pegaram o caderno de frequências |
+| E05 101.37 | ◐ | frequência encontrada, mas **nunca escutada no rádio** |
 | E06 104.73 | ○ | voz dos próprios agentes (narrar, sem áudio) |
 | E07 107.93 | ○ | socorro de Lívia — vínculo para o Final B |
 | E08 Gravador Chalé 06 | ◐ | achado e destruído no ciclo 02; **restaurado** no ciclo 03 (193704) |
-| E09 Câmeras | ○ | **não foram investigadas** no ciclo 02 (228461 no ciclo 03) |
+| E09 Câmeras | ◐ | já foram às câmeras uma vez, **sem descobrir nada** (228461 no ciclo 03) |
 | E10 1.847 registros | ○ | revelação central do ciclo 03 |
-| E11 Documento dos agentes | ○ | atalho de mesa |
+| E11 Documento dos agentes | ○ | ainda não apareceu. Se usar: passar a impressão de que estão no loop **há muito mais tempo** do que imaginam |
 | E12 Planta | ◐ | os agentes **já conhecem** os acessos na prática |
 | E13 Gravações anuais | ◐ | só a amizade; conteúdo integral não descoberto |
 | E14 Caderno de Beatriz | ○ | ciclo 04 |
