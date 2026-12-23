@@ -1295,3 +1295,13 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
   .av-agents, .power-grid { grid-template-columns: 1fr; }
   .m-content .row, .m-content [class*="-row"], .m-content [class*="-bar"], .m-content [class*="-actions"] { flex-wrap: wrap; }
 }
+
+/* Monitor grande (1920×1080, 27"): usa a largura toda e a altura da tela */
+@media (min-width: 1500px) {
+  .m-page { max-width: none; }
+  .av-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 0.85fr); }
+  .av-grid > .av-panel:nth-child(3) { grid-column: auto; }
+  .av-pb { max-height: calc(100vh - 250px); }
+  .av-agents { grid-template-columns: 1fr; }
+  .livemap-embedded .livemap { grid-template-columns: minmax(0, 1fr) 190px; }
+}
