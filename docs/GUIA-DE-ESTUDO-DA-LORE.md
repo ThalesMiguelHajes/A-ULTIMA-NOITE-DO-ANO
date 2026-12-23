@@ -55,7 +55,7 @@
 | **Kaio Salles (j1)** | Estabilizador e o **circuito anormal do subsolo**; repetição de 43 s; **sala de observação**; **câmara central**; passagem da casa de máquinas. Sabe que **Mauro desaparece** às 22h43–44. Teve o rádio portátil de Mauro nos ciclos 01 e 02 (agora não tem). Desceu com Osvaldo no ciclo 02. Seu celular **não** gravou nada. |
 | **Leroy Zuch (j2)** | A escotilha da **construção interditada** leva ao túnel. **Lembra de ter sido morto por Caio.** |
 | **Caio Henrique (j3)** | O alçapão do **Chalé 06** leva ao túnel; a névoa recua com luz. Lembra de **ter matado Leroy** e do próprio colapso. É o único que sabe que **Gustavo quer sair da Ordem**. Helena o acalmou no ciclo 02. |
-| **Agnes Andrade (j4)** | **Gravador sob o assoalho do Chalé 06** (E08, que ela destruiu sem querer); o alçapão resiste a tiros; a **fumaça preta** entrou nela e ela a expeliu. Viu o **lodo** no túnel. **Gustavo morreu diante dela**: "Vai ficar tudo bem." Viu as **fitas anuais** molhadas no lago (E13 parcial: Lívia e Beatriz eram muito próximas). |
+| **Agnes Andrade (j4)** | **Gravador sob o assoalho do Chalé 06** (E08, que ela destruiu sem querer); o alçapão resiste a tiros; a **fumaça preta** penetrou a garganta dela e lhe devolveu uma língua: **sequela no ciclo 03** (decisão do mestre), ela terá de reaprender a falar aos poucos. Viu o **lodo** no túnel. **Gustavo morreu diante dela**: "Vai ficar tudo bem." Viu as **fitas anuais** molhadas no lago (E13 parcial: Lívia e Beatriz eram muito próximas). |
 | **Kim Min-ho (j5)** | **Conversa com Lívia na recepção e no lago:** saudade do que não aconteceu, amizade com Beatriz, fitas no lago, "daquela vez daria certo". Lívia **sabia que tinha morrido** e pediu: **"encontre Beatriz"**. Às 17h43 do ciclo 03, ela o reconheceu. |
 | **Todos** | Que estão num loop que reinicia às 17h40; as **três entradas do subsolo** (Chalé 06, construção interditada, casa de máquinas) formam um só sistema; as frequências anotadas no ciclo 01; o amigo secreto e a sequência do fim (23h06 impactos, 23h31 relógios em 17h40, 23h50 "Quanto tempo ainda falta?", 23h59). |
 
@@ -156,7 +156,7 @@ Situação: os cinco estão **vivos, no carro/entrada**; Lívia segurou as taça
 |---|---|---|
 | **Kim** | Ficar com Lívia; perguntar por Beatriz | Diálogo de Lívia (memória 4); **check-in 17h50 com Beatriz** chamando alguém pelo nome; mensagem do portal **às 23h47** (casa com a migalha M1) |
 | **Kaio** | Ir direto à casa de máquinas / Mauro / rádio | Mauro **na casa de máquinas às 17h40**; rádio portátil no local original; 19h15 Mauro admite a voz e entrega E04; estabilizador intacto |
-| **Agnes** | Chalé 06 → gravador | **E08 em 18h10** (193704). 💡 Fortitude DT 15 e resíduo negro, se ainda quiser a sequela da fumaça |
+| **Agnes** | Chalé 06 → gravador | **E08 em 18h10** (193704). Sequela decidida: fala limitada, reaprende aos poucos. 💡 Testes de fala mais difíceis no início, a critério do mestre |
 | **Caio e Leroy** | Evitar ou confrontar um ao outro; talvez voltar ao túnel | Não forçar reconciliação nem hostilidade. Alçapão e escotilha **intactos**. A névoa recua com luz |
 | **Todos** | Contar a Helena / reunir o grupo | Helena (memória 2) testa com "me diga o que acontece agora" |
 
@@ -191,7 +191,7 @@ Situação: os cinco estão **vivos, no carro/entrada**; Lívia segurou as taça
 | 5 | Kaio e Osvaldo **foram à câmara central** no ciclo 02 × E20/E21 são pistas do ciclo 05 | O ciclo terminou com eles **indo** para a câmara; não foi narrado o que viram. Descreva sem nomear nada (ver seção 5). |
 | 6 | Objetivo do ciclo 03: "**abrir** a investigação da instalação subterrânea" × os agentes já conhecem as 3 entradas | O ciclo 03 já está à frente do roteiro: foque em **por que** (câmeras, 1.847, Lívia), não em **onde**. |
 | 7 | "Gustavo: cicatriz do ciclo anterior, se aplicável" × ele morreu pelo **lodo**, não por um corte | 💡 Use uma **mancha escura** no peito em vez de cicatriz, ou omita. |
-| 8 | Agnes: memória diz "**sem contaminação física**" × sugestão de Fortitude DT 15 e resíduo negro | É **sugestão**, não fato: decida antes da sessão. Os "filamentos nos pés" **nunca foram narrados**. |
+| 8 | Agnes: memória dizia "**sem contaminação física**" × sugestão de Fortitude DT 15 e resíduo negro | **Resolvido pelo mestre:** a fumaça penetrou a garganta dela e lhe devolveu uma língua; no ciclo 03 ela reaprende a falar aos poucos. Sem teste de Fortitude. Os "filamentos nos pés" **nunca foram narrados**. |
 | 9 | `story.ts`: Mauro destrói o estabilizador "**enquanto os agentes ajudavam com a árvore**" × no ciclo 02, ele o destruiu às 22h43 com Kaio a caminho | Ambos valem: o horário muda com o que os agentes fazem. |
 | 10 | Kaio "recebeu" o rádio de Mauro nos ciclos 01/02 × agora ele está no local original | Já tratado em `campaign.ts`: Kaio sabe dele, mas não o tem. |
 | 11 | E08 (gravador do Chalé 06) × E13 (fitas anuais) × **E20** (fita das 17h40) | Três objetos diferentes. A E20 **nunca** foi destruída. |

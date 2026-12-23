@@ -100,7 +100,7 @@ export const campaign: Campaign = {
   agents: [
     { id: 'j2', name: 'Leroy', memory: ['Lembra de ter sido morto por Caio Henrique.', 'Está de novo ao lado de quem o matou.'] },
     { id: 'j3', name: 'Caio Henrique', memory: ['Lembra de ter matado Leroy e do próprio colapso.', 'Jogável: sem enlouquecimento permanente automático.'] },
-    { id: 'j4', name: 'Agnes', memory: ['Lembra de Gustavo morrendo e da frase "Vai ficar tudo bem".', 'Sabe do alçapão do Chalé 06 e do gravador sob o assoalho.', 'Sem contaminação física.'] },
+    { id: 'j4', name: 'Agnes', memory: ['Lembra de Gustavo morrendo e da frase "Vai ficar tudo bem".', 'Sabe do alçapão do Chalé 06 e do gravador sob o assoalho.', 'Sequela física (decisão do mestre): a fumaça penetrou a garganta e lhe devolveu uma língua; aos poucos ela terá de reaprender a falar.'] },
     { id: 'j1', name: 'Kaio Salles', memory: ['Conhece o estabilizador, o circuito anormal do subsolo, a repetição de 43 s, a sala de observação, a câmara central e a passagem da casa de máquinas.', 'Sabe que Mauro desaparece.'] },
     { id: 'j5', name: 'Kim', memory: ['Vínculo e conversa com Lívia; pedido de encontrar Beatriz.', 'Sabe da amizade Lívia–Beatriz e que Beatriz é importante.'] },
   ],
@@ -157,6 +157,6 @@ export const campaign: Campaign = {
     { time: '23h59', text: 'Manifestação final, se o fenômeno continuar. Código de encerramento: 492016 (não liberar automaticamente).' },
   ],
   suggestions: [
-    'Agnes e a fumaça (ciclo 02): Fortitude DT 15 se ainda não resolvido; resíduo negro nas mãos e narinas; uma respiração fora do ritmo dela. (sugestão)',
+    'Agnes e a fumaça (decidido pelo mestre: a fumaça lhe devolveu uma língua): fala limitada no início (palavras soltas, frases curtas, voz que não parece dela); testes que dependem da fala (Diplomacia, Enganação, Intimidação) mais difíceis no começo, aliviando conforme ela reaprende, a critério do mestre. (sugestão)',
   ],
 };
