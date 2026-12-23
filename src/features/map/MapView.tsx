@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import type { MapLocation } from '../../types';
 
@@ -81,6 +81,16 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
   const vx = Math.min(W - vw, Math.max(0, (W - vw) / 2 - view.x));
   const vy = Math.min(H - vh, Math.max(0, (H - vh) / 2 - view.y));
   const selLoc = locations.find((l) => l.id === current);
+  // Roda do mouse só dá zoom no mapa: listener nativo não passivo para a página não rolar junto.
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => { e.preventDefault(); zoomRef.current(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   return (
     <div className={`map lvl-map-${level} ${master ? 'map-master' : ''}`}>
@@ -91,7 +101,6 @@ export function MapView({ locations, extraPaths = [], level = 0, onSelect, selec
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        onWheel={(e) => zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15)}
       >
         <svg ref={svg} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="img" aria-label="Planta da pousada">
           <defs>
