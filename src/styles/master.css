@@ -1305,3 +1305,23 @@ details.m-group:not([open]) > summary.m-group-title::after { content: ' ▸'; op
   .av-agents { grid-template-columns: 1fr; }
   .livemap-embedded .livemap { grid-template-columns: minmax(0, 1fr) 190px; }
 }
+
+/* Conduzir ao vivo como painel: mapa grande em cima, marcadores em fichas compactas embaixo */
+.livemap-embedded .livemap { grid-template-columns: 1fr !important; gap: 8px; }
+.livemap-embedded .map-box { aspect-ratio: auto; height: clamp(320px, calc(100vh - 430px), 720px); }
+.livemap-embedded .map-zoom .icon-btn { width: 30px; height: 30px; }
+.livemap-embedded .map-detail { padding: 8px 10px; margin-top: 6px; }
+.livemap-embedded .map-detail h2 { font-size: 1.05em; margin: 0 0 2px; }
+.livemap-embedded .map-detail p { margin: 2px 0; font-size: 0.85em; }
+.livemap-embedded .livemap-list { padding: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+.livemap-embedded .livemap-list > .m-tbtn { font-size: 12px; padding: 3px 8px; }
+.livemap-embedded .livemap-list ul { width: 100%; margin: 0; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 4px; }
+.livemap-embedded .livemap-list li { grid-template-columns: 24px 1fr auto; gap: 6px; border: 1px solid #2c2c2c; border-radius: 6px; padding: 3px 5px; font-size: 12px; line-height: 1.2; }
+.livemap-embedded .livemap-list li strong { font-size: 13px; }
+.livemap-embedded .livemap-list li .tiny { font-size: 10.5px; }
+.livemap-embedded .livemap-dot { width: 22px; height: 22px; font-size: 9px; line-height: 22px; }
+.livemap-embedded .livemap-list .icon-btn { padding: 2px; }
+@media (min-width: 1500px) {
+  .av-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) minmax(0, 0.8fr); }
+  .av-grid .av-panel .av-pb { max-height: calc(100vh - 230px); }
+}

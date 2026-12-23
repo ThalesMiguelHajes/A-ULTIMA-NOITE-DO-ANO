@@ -109,7 +109,7 @@ export function LiveMapModule(props: MasterCtx & { embedded?: boolean; follow?: 
   return (
     <div className={embedded ? 'livemap-embedded' : 'm-page'}>
       {!embedded && <h1 className="m-h1">Mapa ao vivo</h1>}
-      <p className={embedded ? 'tiny muted' : 'muted'}>Arraste os marcadores. Cada jogador vê <strong>só o próprio</strong> marcador no mapa dele, na hora. NPCs nunca aparecem para os jogadores. NPCs andam sozinhos conforme a rotina e o horário; ao arrastar um, ele fica parado até você clicar em ↺.</p>
+      {!embedded && <p className="muted">Arraste os marcadores. Cada jogador vê <strong>só o próprio</strong> marcador no mapa dele, na hora. NPCs nunca aparecem para os jogadores. NPCs andam sozinhos conforme a rotina e o horário; ao arrastar um, ele fica parado até você clicar em ↺.</p>}
       {err && <p className="warn-text">{err}</p>}
       <div className="livemap">
         <div className="livemap-map">
@@ -120,7 +120,7 @@ export function LiveMapModule(props: MasterCtx & { embedded?: boolean; follow?: 
           {tokens.some((t) => t.npc && t.mode === 'manual' && NPC_KEY[t.id]) && (
             <button className="m-tbtn" onClick={() => void Promise.all(tokens.filter((t) => t.npc && t.mode === 'manual' && NPC_KEY[t.id]).map((t) => clearToken(t.id))).then(() => setRows((rs) => rs.filter((r) => !NPC_KEY[r.id])), () => toast('Falha ao liberar', 'erro'))}><RotateCcw size={14} /> Todos os NPCs voltam à rotina</button>
           )}
-          <p className="tiny muted">NPCs seguem a rotina pelo horário até você arrastá-los. Arrastado = fica parado ali.</p>
+          {!embedded && <p className="tiny muted">NPCs seguem a rotina pelo horário até você arrastá-los. Arrastado = fica parado ali.</p>}
           <ul>
             {tokens.map((t) => {
               const place = placeAt(mapLocations, t.x, t.y);
