@@ -19,7 +19,8 @@ var location: String = ""
 var flags: Dictionary = {}
 var registros: Array = []
 var fired: Dictionary = {}
-var feed: Array = []          # entradas da narração desta noite (BBCode)
+var feed: Array = []          # entradas da narração desta noite: {n, tipo, titulo, texto, hora}
+var feed_seq := 0             # contador global: a interface mostra só o que é novo
 var save_enabled := true
 
 var _events: Array = []
@@ -73,13 +74,15 @@ func registro(id: String) -> Dictionary:
 
 # ---------------------------------------------------------------- noite
 
-func start_night() -> void:
+func start_night(reset_text: String = "") -> void:
 	minute = START
 	flags = {}
 	fired = {}
 	location = data["inicio"]["local"]
 	feed = []
-	_say("[color=#8a93a6]Noite %s · 19 de dezembro[/color]" % _fmt_night(night))
+	if reset_text != "":
+		_say({"tipo": "reinicio", "texto": reset_text})
+	_say({"tipo": "sistema", "titulo": "Noite " + _fmt_night(night), "texto": "19 de dezembro · 17h40"})
 	_describe_location()
 	_fire_due(START)
 	changed.emit()
@@ -88,9 +91,7 @@ func start_night() -> void:
 func _end_night(text: String) -> void:
 	night += 1
 	_save()
-	start_night()
-	feed.insert(1, "[color=#c25b4a]%s[/color]" % text)
-	changed.emit()
+	start_night(text)
 
 
 func _fmt_night(n: int) -> String:
@@ -236,7 +237,7 @@ func radio_tune(freq: float) -> Dictionary:
 	var st: Dictionary = r["estacao"]
 	flags["ouvido:" + st["id"]] = true
 	r["ouvida"] = true
-	_say("[color=#9fc7c0]Rádio · %s · %s[/color]" % ["%.2f" % float(st["frequencia"]), st.get("titulo", "")])
+	_say({"tipo": "radio", "titulo": st.get("titulo", ""), "texto": "%.2f" % float(st["frequencia"])})
 	for reg in st.get("da", []):
 		_give(reg)
 	advance(int(data["radio"].get("custo", 2)))
@@ -269,13 +270,65 @@ func radio_transmit(freq: float) -> bool:
 	return true
 
 
+## Ações disponíveis num objeto da cena (campo "objeto" da ação).
+func actions_for(obj_id: String) -> Array:
+	return actions_here().filter(func(a): return a.get("objeto", "") == obj_id)
+
+
+## Ações do local que não pertencem a nenhum objeto desenhado na cena.
+func loose_actions() -> Array:
+	var ids := {}
+	for o in loc().get("cena", {}).get("objetos", []):
+		ids[o["id"]] = true
+	return actions_here().filter(func(a): return not ids.has(a.get("objeto", "")))
+
+
+# ---------------------------------------------------------------- mural
+# Ligar duas pistas pode gerar uma CONCLUSÃO (um registro com "conclusao").
+# Conclusões liberam ações e conversas novas.
+
+func link(a: String, b: String) -> Dictionary:
+	for l in data.get("ligacoes", []):
+		var pair: Array = [l["a"], l["b"]]
+		if pair.has(a) and pair.has(b) and a != b:
+			var nova := not registros.has(l["da"])
+			_give(l["da"])
+			return {"ok": true, "nova": nova, "id": l["da"], "texto": l.get("texto", "")}
+	return {"ok": false}
+
+
+# ---------------------------------------------------------------- conversas
+# O protagonista não fala com ninguém em voz alta: conversa pelo que é
+# elétrico (o portal, um rádio). Cada conversa acontece uma vez por noite.
+
+func conversations_for(obj_id: String) -> Array:
+	var out: Array = []
+	for c in data.get("conversas", []):
+		if c.get("objeto", "") == obj_id and c["local"] == location and _action_ok(c):
+			out.append(c)
+	return out
+
+
+func choose(conv: Dictionary, opt: Dictionary) -> void:
+	flags["feito:" + conv["id"]] = true
+	for f in opt.get("define", []):
+		flags[f] = true
+	for r in opt.get("da", []):
+		_give(r)
+	advance(int(opt.get("custo", conv.get("custo", 5))))
+
+
+func npc_info(npc: String) -> Dictionary:
+	return data["npcs"].get(npc, {})
+
+
 func exits() -> Dictionary:
 	return loc().get("liga", {})
 
 
 func do_action(a: Dictionary) -> void:
 	flags["feito:" + a["id"]] = true
-	_say(a["texto"])
+	_say({"tipo": "texto", "titulo": a.get("rotulo", ""), "texto": a["texto"]})
 	for f in a.get("define", []):
 		flags[f] = true
 	for r in a.get("da", []):
@@ -289,12 +342,7 @@ func travel(to: String) -> void:
 
 
 func wait(mins: int) -> void:
-	# esperas seguidas viram uma linha só
-	var line := "[color=#8a93a6]Você espera%s.[/color]"
-	if feed.size() > 0 and str(feed[-1]).begins_with("[color=#8a93a6]Você espera"):
-		feed[-1] = line % "…"
-	else:
-		_say(line % "")
+	_say({"tipo": "espera"})
 	advance(mins)
 
 
@@ -352,29 +400,31 @@ func _fire(e: Dictionary) -> void:
 		return
 	var here: bool = v["local"] == "*" or v["local"] == location
 	if here:
-		_say("[b][color=#e0b056]%s · %s[/color][/b]\n%s" % [e["hora"], v["titulo"], v["texto"]])
+		_say({"tipo": "evento", "hora": e["hora"], "titulo": v["titulo"], "texto": v["texto"]})
 		for r in v.get("da", []):
 			_give(r)
 	elif str(v.get("longe", "")) != "":
-		_say("[color=#8a93a6]%s · %s[/color]" % [e["hora"], v["longe"]])
+		_say({"tipo": "longe", "hora": e["hora"], "texto": v["longe"]})
 
 
 func _describe_location() -> void:
 	var l := loc()
 	var text: String = l.get("texto_noite", l["texto"]) if is_late() else l["texto"]
-	_say("[b]%s[/b]\n%s" % [l["nome"], text])
+	_say({"tipo": "local", "titulo": l["nome"], "texto": text})
 
 
 func _give(r: String) -> void:
 	if registros.has(r):
 		return
 	registros.append(r)
-	_say("[color=#9fc7c0]▣ Novo registro: %s[/color]" % registro(r)["titulo"])
+	_say({"tipo": "registro", "titulo": registro(r)["titulo"], "id": r, "conclusao": registro(r).get("conclusao", false)})
 	_save()
 
 
-func _say(text: String) -> void:
-	feed.append(text)
+func _say(entry: Dictionary) -> void:
+	feed_seq += 1
+	entry["n"] = feed_seq
+	feed.append(entry)
 	if feed.size() > 60:
 		feed.pop_front()
 

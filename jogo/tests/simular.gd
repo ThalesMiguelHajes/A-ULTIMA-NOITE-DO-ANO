@@ -52,6 +52,13 @@ func _init() -> void:
 	_check(G.registros.has("r-caderno"), "registros sobrevivem ao reinício")
 	_check(G.npc_location("mauro") == "casa-maquinas", "Mauro de volta na nova noite")
 
+	# Mural: ligar pistas gera conclusões, que liberam os rastros
+	_check(not G.link("r-caderno", "r-marcas")["ok"], "mural: pistas sem relação não se ligam")
+	var lk: Dictionary = G.link("r-disjuntores", "r-agentes-saem")
+	_check(lk["ok"] and lk["nova"] and G.registros.has("r-c-luz"), "mural: disjuntores + agentes saem = conclusão da luz")
+	_check(not G.link("r-agentes-saem", "r-disjuntores")["nova"], "mural: ligar de novo não repete a conclusão")
+	_check(G.link("r-aviso", "r-caderno")["ok"] and G.registros.has("r-c-voz"), "mural: caderno + aviso = conclusão da voz")
+
 	# Noite 2: rota da luz
 	G.travel("area-servico")
 	_wait_until(22 * 60 + 1)
@@ -90,10 +97,10 @@ func _init() -> void:
 	_wait_until(22 * 60 + 50)
 	_check(not G.flags.has("mauro_salvo") and G.npc_location("mauro") == "", "frequência errada não salva o Mauro")
 
-	# Sem r-caderno ou sem r-aviso, a 96.45 não aceita transmissão
-	for falta in ["r-caderno", "r-aviso"]:
+	# Sem a conclusão do mural, a 96.45 não aceita transmissão
+	for falta in ["r-c-voz"]:
 		G.setup(false)
-		G.registros = ["r-fora-de-fase", "r-caderno", "r-aviso"]
+		G.registros = ["r-fora-de-fase", "r-caderno", "r-aviso", "r-c-voz"]
 		G.registros.erase(falta)
 		G.travel("area-servico")
 		G.travel("casa-maquinas")
@@ -105,7 +112,7 @@ func _init() -> void:
 
 	# Fora da casa de máquinas também não
 	G.setup(false)
-	G.registros = ["r-fora-de-fase", "r-caderno", "r-aviso"]
+	G.registros = ["r-fora-de-fase", "r-caderno", "r-aviso", "r-c-voz"]
 	G.travel("area-servico")
 	_wait_until(22 * 60 + 14)
 	_check(not G.radio_transmit(96.45), "transmitir longe do rádio de Mauro não funciona")
@@ -116,9 +123,33 @@ func _init() -> void:
 	G.wait(1)            # 17h43: taças
 	_check(G.registros.has("r-tacas"), "vê as taças ao esperar na varanda")
 
+	# Sem a conclusão da luz, o rastro da luz não aparece
+	G.setup(false)
+	G.registros = ["r-fora-de-fase", "r-disjuntores", "r-agentes-saem"]
+	G.travel("area-servico")
+	_wait_until(22 * 60 + 1)
+	_check(not _has_action("rastro-luz"), "sem a conclusão do mural, nada de rastro da luz")
+
+	# Conversa pelo portal (liberada por conclusão)
+	G.setup(false)
+	G.travel("varanda")
+	G.travel("recepcao")  # 17h43: Beatriz no balcão
+	_check(G.conversations_for("computador").is_empty(), "sem conclusão: o portal é só um computador")
+	G.registros.append("r-beatriz")
+	_check(G.link("r-beatriz", "r-fora-de-fase")["ok"], "mural: Beatriz sente + fora de fase = escrever no portal")
+	var conv: Array = G.conversations_for("computador")
+	_check(conv.size() == 1, "conversa com Beatriz liberada no computador")
+	var mm: int = G.minute
+	G.choose(conv[0], conv[0]["opcoes"][0])
+	_check(G.registros.has("r-beatriz-sabe") and G.minute == mm + 5, "escolher uma fala dá o registro e custa 5 min")
+	_check(G.conversations_for("computador").is_empty(), "uma conversa por noite")
+	_wait_until(18 * 60 + 15)
+	G.registros.erase("r-beatriz-sabe")
+	_check(G.npc_location("beatriz") != "recepcao", "Beatriz sai do balcão às 18h10")
+
 	print("\n--- últimas linhas da narração ---")
 	for line in G.feed.slice(max(0, G.feed.size() - 4)):
-		print("  ", line.replace("\n", " / "))
+		print("  ", line.get("tipo"), " · ", str(line.get("texto", line.get("titulo", ""))).replace("\n", " / "))
 	print("\n%s (%d falha(s))" % ["OK" if falhas == 0 else "FALHOU", falhas])
 	G.free()
 	quit(1 if falhas else 0)
