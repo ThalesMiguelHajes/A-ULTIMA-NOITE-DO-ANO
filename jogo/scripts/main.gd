@@ -16,6 +16,8 @@ var actions_box: VBoxContainer
 var reg_btn: Button
 var overlay: PanelContainer
 var reg_text: RichTextLabel
+var radio: Control
+var mapa: Control
 
 
 func _ready() -> void:
@@ -88,7 +90,17 @@ func _build() -> void:
 	actions_box.add_theme_constant_override("separation", 8)
 	scroll.add_child(actions_box)
 
-	# barra inferior
+	# barra inferior: ferramentas em cima, registros e espera embaixo
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	col.add_child(tools)
+	var map_btn := _button("Mapa", _open_mapa)
+	map_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tools.add_child(map_btn)
+	var radio_btn := _button("Rádio", _open_radio)
+	radio_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	radio_btn.add_theme_color_override("font_color", Color("#9fc7c0"))
+	tools.add_child(radio_btn)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
 	col.add_child(bar)
@@ -100,6 +112,21 @@ func _build() -> void:
 	bar.add_child(wait_btn)
 
 	_build_overlay()
+
+	radio = preload("res://scripts/radio.gd").new()
+	add_child(radio)
+	mapa = preload("res://scripts/mapa.gd").new()
+	add_child(mapa)
+
+
+func _open_radio() -> void:
+	mapa.close()
+	radio.open()
+
+
+func _open_mapa() -> void:
+	radio.close()
+	mapa.open()
 
 
 func _build_overlay() -> void:

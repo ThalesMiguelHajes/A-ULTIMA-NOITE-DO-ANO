@@ -19,9 +19,29 @@ func _init() -> void:
 	_act("obs-maquinas")
 	_act("caderno")  # Mauro está no depósito depois das 18h10
 	_check(G.registros.has("r-caderno"), "leu o caderno de Mauro")
+
+	# Rádio: girar não custa; ouvir uma estação custa na 1ª vez da noite
+	var m0: int = G.minute
+	var st: Dictionary = G.radio_peek(96.45)
+	_check(st["sintonizado"] and G.minute == m0, "radio_peek não gasta tempo")
+	st = G.radio_tune(90.00)
+	_check(not st["sintonizado"] and st["texto"] != "" and G.minute == m0, "fora de estação: estática, sem custo")
+	st = G.radio_tune(96.45)
+	_check(st["titulo"] == "A voz de Mauro", "96.45 na casa de máquinas: a voz de Mauro")
+	_check(G.registros.has("r-voz-mauro"), "ouvir a 96.45 dá 'A voz antes da voz'")
+	_check(G.minute == m0 + 2, "ouvir a estação custa 2 min")
+	G.radio_tune(96.46)
+	_check(G.minute == m0 + 2, "ouvir de novo a mesma estação não custa")
+	st = G.radio_tune(101.37)
+	_check(str(st["texto"]).contains("Registro experimental número dezessete"), "101.37 devolve o registro experimental")
+	_check(G.registros.has("r-registro-17"), "ouvir a 101.37 dá 'Registro dezessete'")
+	_check(G.radio_tune(101.40)["sintonizado"], "tolerância de ~0.05 no dial")
+	_check(not G.radio_tune(101.45)["sintonizado"], "fora da tolerância volta a ser chiado")
+	_check(G.radio_peek(88.0)["frequencia"] == 88.0 and G.radio_peek(108.0)["frequencia"] == 108.0, "dial vai de 88.00 a 108.00")
 	_wait_until(22 * 60 + 40)
 	_check(G.registros.has("r-agentes-saem"), "viu os agentes saírem às 22h12")
 	_check(G.registros.has("r-aviso"), "ouviu o aviso das 22h36")
+	_check(G.radio_tune(96.45)["titulo"] == "Rádio da manutenção", "96.45 depois das 22h36 é só a manutenção")
 	_wait_until(22 * 60 + 45)
 	_check(G.registros.has("r-mauro-some"), "viu Mauro sumir às 22h44")
 	_check(G.npc_location("mauro") == "", "Mauro sumiu do mapa")
@@ -49,11 +69,46 @@ func _init() -> void:
 	G.travel("area-servico")
 	G.travel("casa-maquinas")
 	_wait_until(22 * 60 + 14)
-	_check(_has_action("rastro-radio"), "rastro do rádio disponível às 22h14")
-	_act("rastro-radio")
+	_check(not _has_action("rastro-radio"), "rastro do rádio não é mais botão de ação")
+	_check(not G.radio_transmit(96.30), "transmitir na 96.30 não funciona")
+	_check(not G.radio_transmit(101.37), "transmitir na 101.37 não funciona")
+	_check(not G.flags.has("aviso_trocado"), "frequência errada não troca o aviso")
+	_check(not G.radio_peek(96.45)["transmitir"].is_empty(), "96.45 oferece 'Transmitir' às 22h14")
+	_check(G.radio_transmit(96.45), "ROTA RÁDIO: transmitiu na 96.45")
+	_check(not G.radio_transmit(96.45), "só se transmite uma vez por noite")
 	_wait_until(22 * 60 + 50)
 	_check(G.flags.has("mauro_salvo"), "ROTA RÁDIO: Mauro salvo")
 	_check(not G.flags.has("estabilizador_quebrado"), "ROTA RÁDIO: estabilizador inteiro")
+
+	# Frequência errada deixa Mauro sumir
+	_wait_until(23 * 60 + 59)
+	G.travel("area-servico")
+	G.travel("casa-maquinas")
+	_wait_until(22 * 60 + 14)
+	G.radio_transmit(96.60)
+	G.radio_transmit(95.45)
+	_wait_until(22 * 60 + 50)
+	_check(not G.flags.has("mauro_salvo") and G.npc_location("mauro") == "", "frequência errada não salva o Mauro")
+
+	# Sem r-caderno ou sem r-aviso, a 96.45 não aceita transmissão
+	for falta in ["r-caderno", "r-aviso"]:
+		G.setup(false)
+		G.registros = ["r-fora-de-fase", "r-caderno", "r-aviso"]
+		G.registros.erase(falta)
+		G.travel("area-servico")
+		G.travel("casa-maquinas")
+		_wait_until(22 * 60 + 14)
+		_check(G.radio_peek(96.45)["transmitir"].is_empty(), "sem '%s': nada para transmitir" % falta)
+		_check(not G.radio_transmit(96.45), "sem '%s': transmitir não funciona" % falta)
+		_wait_until(22 * 60 + 50)
+		_check(not G.flags.has("mauro_salvo"), "sem '%s': Mauro não é salvo" % falta)
+
+	# Fora da casa de máquinas também não
+	G.setup(false)
+	G.registros = ["r-fora-de-fase", "r-caderno", "r-aviso"]
+	G.travel("area-servico")
+	_wait_until(22 * 60 + 14)
+	_check(not G.radio_transmit(96.45), "transmitir longe do rádio de Mauro não funciona")
 
 	# Ir e vir no trajeto: evento no destino na hora exata da chegada
 	G.setup(false)

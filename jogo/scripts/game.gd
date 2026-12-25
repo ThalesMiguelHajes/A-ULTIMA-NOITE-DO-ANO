@@ -130,9 +130,13 @@ func npcs_here() -> Array:
 
 # ---------------------------------------------------------------- ações
 
+## Ações que viram botão no local. As que têm `ferramenta` (ex.: rádio)
+## não aparecem aqui: só a própria ferramenta as dispara.
 func actions_here() -> Array:
 	var out: Array = []
 	for a in data["acoes"]:
+		if a.has("ferramenta"):
+			continue
 		if a["local"] == location and _action_ok(a):
 			out.append(a)
 	return out
@@ -152,6 +156,116 @@ func _action_ok(a: Dictionary) -> bool:
 		return false
 	if a.has("npc_presente") and npc_location(a["npc_presente"]) != location:
 		return false
+	return true
+
+
+# ---------------------------------------------------------------- rádio
+# O dial aceita qualquer valor da faixa. Girar não custa nada; OUVIR uma
+# estação custa `radio.custo` minutos na primeira vez de cada noite.
+
+const RADIO_EPS := 0.0001
+
+
+func radio_band() -> Vector2:
+	var faixa: Array = data.get("radio", {}).get("faixa", [88.0, 108.0])
+	return Vector2(float(faixa[0]), float(faixa[1]))
+
+
+func radio_tolerance() -> float:
+	return float(data.get("radio", {}).get("tolerancia", 0.05))
+
+
+func _station_ok(st: Dictionary) -> bool:
+	var where: String = st.get("local", "*")
+	if where != "*" and where != location:
+		return false
+	if st.has("de") and minute < parse_time(st["de"]):
+		return false
+	if st.has("ate") and minute > parse_time(st["ate"]):
+		return false
+	for r in st.get("requer", []):
+		if not registros.has(r):
+			return false
+	return true
+
+
+## O que se ouve agora, aqui, em `freq`, SEM efeitos (para a tela ir
+## mostrando enquanto o dial gira). Devolve:
+## {frequencia, sintonizado, estacao (ou {}), titulo, texto, sinal 0..1,
+##  distancia, ouvida (já ouvida nesta noite), transmitir (ação ou {})}
+func radio_peek(freq: float) -> Dictionary:
+	var band := radio_band()
+	freq = clampf(snappedf(freq, 0.01), band.x, band.y)
+	var tol := radio_tolerance()
+	var best: Dictionary = {}
+	var best_d := INF
+	for st in data.get("radio", {}).get("estacoes", []):
+		if not _station_ok(st):
+			continue
+		var d := absf(float(st["frequencia"]) - freq)
+		if d < best_d - RADIO_EPS:
+			best = st
+			best_d = d
+	var out := {
+		"frequencia": freq, "sintonizado": false, "estacao": {}, "titulo": "",
+		"texto": "", "sinal": 0.0, "distancia": best_d, "ouvida": false,
+		"transmitir": radio_transmit_action(freq),
+	}
+	if not best.is_empty():
+		out["sinal"] = clampf(1.0 - best_d / (tol * 4.0), 0.0, 1.0)
+	if not best.is_empty() and best_d <= tol + RADIO_EPS:
+		out["sintonizado"] = true
+		out["estacao"] = best
+		out["titulo"] = best.get("titulo", "")
+		out["texto"] = best["texto"]
+		out["ouvida"] = flags.has("ouvido:" + best["id"])
+	elif not best.is_empty() and best_d <= tol * 3.0 + RADIO_EPS:
+		out["texto"] = data["radio"].get("quase", "")
+	else:
+		var est: Array = data.get("radio", {}).get("estatica", ["Chiado."])
+		out["texto"] = est[int(freq * 2.0) % est.size()]
+	return out
+
+
+## Sintoniza e ESCUTA: se houver estação, a primeira escuta da noite
+## custa tempo e dá os registros dela. Devolve o mesmo que radio_peek.
+func radio_tune(freq: float) -> Dictionary:
+	var r := radio_peek(freq)
+	if not r["sintonizado"] or r["ouvida"]:
+		return r
+	var st: Dictionary = r["estacao"]
+	flags["ouvido:" + st["id"]] = true
+	r["ouvida"] = true
+	_say("[color=#9fc7c0]Rádio · %s · %s[/color]" % ["%.2f" % float(st["frequencia"]), st.get("titulo", "")])
+	for reg in st.get("da", []):
+		_give(reg)
+	advance(int(data["radio"].get("custo", 2)))
+	return r
+
+
+## A ação de ferramenta "radio" que pode ser transmitida em `freq`,
+## aqui e agora ({} se nenhuma).
+func radio_transmit_action(freq: float) -> Dictionary:
+	var tol := radio_tolerance()
+	for a in data["acoes"]:
+		if a.get("ferramenta", "") != "radio":
+			continue
+		if absf(float(a["frequencia"]) - freq) > tol + RADIO_EPS:
+			continue
+		if a["local"] != "*" and a["local"] != location:
+			continue
+		if _action_ok(a):
+			return a
+	return {}
+
+
+## Transmite em `freq`. Só funciona se houver uma ação de rádio cujas
+## condições (local, janela, requer, npc_presente…) estão cumpridas.
+func radio_transmit(freq: float) -> bool:
+	var a := radio_transmit_action(freq)
+	if a.is_empty():
+		return false
+	do_action(a)
 	return true
 
 

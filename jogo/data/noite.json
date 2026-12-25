@@ -91,7 +91,9 @@
     "r-aviso":        { "titulo": "O aviso", "texto": "22h36. O rádio de Mauro chia e uma voz igual à dele diz: \"desliga isso antes que seja tarde\". É isso que o faz destruir o aparelho." },
     "r-mauro-some":   { "titulo": "Mauro some", "texto": "22h43, Mauro arrebenta o aparelho que zumbe. 22h44, ele não está mais lá. O ar fica com gosto de moeda." },
     "r-mauro-ficou":  { "titulo": "Mauro ficou", "texto": "22h44, e Mauro ainda está aqui. Pela primeira vez em 1.847 noites, eu mudei alguma coisa." },
-    "r-pergunta":     { "titulo": "A pergunta", "texto": "23h50. Em todos os cômodos ao mesmo tempo, alguém pergunta: \"Quanto tempo ainda falta?\" E eu tenho certeza de que a pergunta é para mim." }
+    "r-pergunta":     { "titulo": "A pergunta", "texto": "23h50. Em todos os cômodos ao mesmo tempo, alguém pergunta: \"Quanto tempo ainda falta?\" E eu tenho certeza de que a pergunta é para mim." },
+    "r-voz-mauro":    { "titulo": "A voz antes da voz", "texto": "Na 96.45, perto do aparelho que zumbe, a voz de Mauro chega antes do próprio Mauro. Vem aos pedaços, cansada, e dita outro número, como quem lê de um papel: 101.37." },
+    "r-registro-17":  { "titulo": "Registro dezessete", "texto": "Na 101.37, uma voz de laboratório lê sempre o mesmo relatório: seis horas e dezenove minutos entre as repetições, ninguém percebe a repetição, os registros magnéticos sobrevivem. Alguém, algum dia, mediu esta noite com cronômetro." }
   },
 
   "acoes": [
@@ -117,6 +119,7 @@
       "de": "22h00", "ate": "22h11", "requer": ["r-disjuntores", "r-agentes-saem"],
       "texto": "Você aperta a mão contra o quadro até doer. Lá fora, a luz da casa de máquinas pisca. Uma. Duas. Três vezes.", "define": ["luz_piscou"] },
     { "id": "rastro-radio", "local": "casa-maquinas", "rotulo": "Rastro: falar na 96.45, por dentro da estática", "custo": 5,
+      "ferramenta": "radio", "frequencia": "96.45",
       "de": "22h13", "ate": "22h35", "requer": ["r-caderno", "r-aviso"], "npc_presente": "mauro",
       "texto": "Você se inclina sobre o rádio e fala, devagar, para dentro do chiado: \"Não desliga. Deixa ele ligado. Espera os outros.\"", "define": ["aviso_trocado"] }
   ],
@@ -184,5 +187,51 @@
     { "id": "fim", "hora": "23h59", "local": "*", "titulo": "23h59",
       "texto": "Um grito. Uma coisa grande demais no canto do olho. E então chuva fina, cascalho molhado, faróis na neblina.",
       "fim": true }
-  ]
+  ],
+
+  "radio": {
+    "faixa": [88.0, 108.0],
+    "inicio": 88.0,
+    "tolerancia": 0.05,
+    "custo": 2,
+    "quase": "Por baixo do chiado, alguma coisa. Uma voz, ou a lembrança de uma voz. Está perto.",
+    "estatica": [
+      "Chiado. Só chiado.",
+      "Estática grossa, como chuva no telhado de zinco.",
+      "Um assobio agudo que sobe, sobe e some.",
+      "Nada. Um ruído branco que parece respirar.",
+      "Estalos, como lenha na lareira. Depois, chiado.",
+      "Um zumbido grave, o mesmo da casa de máquinas, e mais nada."
+    ],
+    "estacoes": [
+      { "id": "fm-recados", "frequencia": "89.30", "local": "*", "titulo": "Recados da comunidade",
+        "texto": "Um locutor de voz mansa lê os recados da semana: a missa de sábado, uma bezerra desgarrada perto do Morro da Igreja, cuidado com a serra molhada. Ele lê devagar, como quem tem todo o tempo do mundo." },
+      { "id": "fm-previsao", "frequencia": "91.70", "local": "*", "titulo": "Previsão do tempo",
+        "texto": "\"Boa tarde, Serra Catarinense! Agora são dezessete horas e quarenta minutos desta sexta-feira, dezenove de dezembro. Uma frente fria avança pela região, trazendo chuvas e temperaturas abaixo da média para esta época do ano. A previsão para amanhã é de…\"\n\nInterferência.\n\n\"…dezenove de dezembro. Uma frente fria avança pela região.\"" },
+      { "id": "manut-voz", "frequencia": "96.45", "local": "casa-maquinas", "ate": "22h35", "titulo": "A voz de Mauro",
+        "texto": "Chiado. Depois, a voz de Mauro. Mais cansada, mais velha, como se viesse de muito longe dentro do mesmo cômodo:\n\n\"…não é o gerador… nunca foi o gerador…\"\n\n\"…cento e um… trinta e sete… é lá que eles contam…\"\n\nE, mais baixo, quase sem voz:\n\n\"…desliga isso…\"",
+        "da": ["r-voz-mauro"] },
+      { "id": "manut", "frequencia": "96.45", "local": "*", "titulo": "Rádio da manutenção",
+        "texto": "\"Mauro? Tá me ouvindo? O gerador auxiliar voltou a funcionar. Mas tem alguma coisa puxando energia lá debaixo. Eu já desliguei todos os disjuntores daqui. Todos. E o medidor continua rodando.\"" },
+      { "id": "fm-jingle", "frequencia": "98.10", "local": "*", "titulo": "Propaganda",
+        "texto": "Violão, um coro alegre demais: \"Pousada Vale do Cedro… um lugar para esquecer o tempo.\" A fita está gasta. A última palavra demora a terminar." },
+      { "id": "pendulo-17", "frequencia": "101.37", "local": "*", "titulo": "Registro científico",
+        "texto": "\"Registro experimental número dezessete.\n\nO intervalo entre as repetições permanece estável.\n\nSeis horas e dezenove minutos.\n\nOs indivíduos submetidos ao fenômeno continuam incapazes de reconhecer a repetição.\n\nEntretanto, observamos uma exceção.\n\nOs registros magnéticos permanecem intactos após o reinício.\"\n\nUm bipe. E tudo de novo, do começo.",
+        "da": ["r-registro-17"] },
+      { "id": "contagem", "frequencia": "106.66", "local": "*", "titulo": "Contagem",
+        "texto": "Uma voz neutra, sem sotaque, sem idade:\n\n\"Dez. Nove. Oito. Sete. Seis. Cinco. Quatro. Três. Dois. Um.\"\n\nPausa.\n\n\"De novo.\"" },
+      { "id": "socorro", "frequencia": "107.93", "local": "*", "titulo": "Alguém pede ajuda",
+        "texto": "A voz é de Lívia, muito baixa:\n\n\"Eu não sei quem vai ouvir isso. Eu não sei nem se alguém consegue me ouvir. Hoje é dia dezenove de dezembro. Eu tenho certeza de que ontem também era. E antes de ontem. E antes disso. Por favor… se vocês chegarem aqui de carro… não deixem eu derrubar aquela caixa.\"" }
+    ]
+  },
+
+  "mapa": {
+    "estacionamento": [0.40, 0.93],
+    "varanda":        [0.46, 0.65],
+    "chale-06":       [0.13, 0.54],
+    "recepcao":       [0.46, 0.39],
+    "sala-estar":     [0.17, 0.11],
+    "area-servico":   [0.82, 0.50],
+    "casa-maquinas":  [0.82, 0.04]
+  }
 }
