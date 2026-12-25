@@ -1,0 +1,188 @@
+{
+  "inicio": { "local": "estacionamento", "registros": ["r-fora-de-fase"] },
+
+  "locais": {
+    "estacionamento": {
+      "nome": "Estacionamento", "tipo": "exterior",
+      "ceu": "#1b2433", "chao": "#2a2620", "luz": "#d9a441",
+      "texto": "Cascalho molhado, luminárias de ferro e a caminhonete vermelha de Osvaldo. A chuva cai em você sem molhar.",
+      "texto_noite": "As luminárias fazem círculos pequenos de luz no cascalho. Fora deles, os carros são formas escuras.",
+      "liga": { "varanda": 2, "area-servico": 4, "chale-06": 6 }
+    },
+    "varanda": {
+      "nome": "Varanda e entrada", "tipo": "exterior",
+      "ceu": "#1d2636", "chao": "#3a2c22", "luz": "#e0b056",
+      "texto": "Madeira escura, vasos de hortênsia e o capacho de boas-vindas. Daqui se vê a estrada sumindo na neblina.",
+      "texto_noite": "A lâmpada amarela da varanda pisca de vez em quando. A neblina chega até o primeiro degrau e para.",
+      "liga": { "estacionamento": 2, "recepcao": 1, "chale-06": 5 }
+    },
+    "recepcao": {
+      "nome": "Recepção", "tipo": "interior",
+      "ceu": "#3b2a1e", "chao": "#26190f", "luz": "#f0c070",
+      "texto": "Balcão de madeira, flores secas, o computador do portal. Atrás do balcão, o relógio mecânico faz tique-taque.",
+      "texto_noite": "Só a luminária do balcão está acesa. O relógio parece mais alto no silêncio.",
+      "liga": { "varanda": 1, "sala-estar": 2, "area-servico": 3 }
+    },
+    "sala-estar": {
+      "nome": "Sala de estar", "tipo": "interior",
+      "ceu": "#35231c", "chao": "#22160f", "luz": "#f2a04a",
+      "texto": "Lareira acesa, sofás gastos, uma estante de jogos de tabuleiro. Um espelho grande sobre a lareira.",
+      "texto_noite": "O fogo baixou. As sombras dos sofás ficaram compridas demais.",
+      "liga": { "recepcao": 2 }
+    },
+    "area-servico": {
+      "nome": "Área de serviço", "tipo": "interior",
+      "ceu": "#262a28", "chao": "#1a1c1a", "luz": "#c8d0b0",
+      "texto": "Corredor de cimento, botas de borracha enfileiradas, um varal de panos de prato. Na parede, o quadro de disjuntores.",
+      "texto_noite": "Uma lâmpada nua ilumina mal o corredor. Mariposas mortas no chão.",
+      "liga": { "recepcao": 3, "estacionamento": 4, "casa-maquinas": 3 }
+    },
+    "casa-maquinas": {
+      "nome": "Casa de máquinas", "tipo": "interior",
+      "ceu": "#1e2224", "chao": "#141617", "luz": "#9fc7c0",
+      "texto": "Cheiro de combustível. Um gerador antigo no centro, cabos grossos sumindo no chão e, no canto, um aparelho que zumbe mais grave que o resto.",
+      "texto_noite": "O zumbido do canto atravessa o seu peito. Aqui, você quase consegue tocar nas coisas.",
+      "liga": { "area-servico": 3 }
+    },
+    "chale-06": {
+      "nome": "Chalé 06", "tipo": "interior",
+      "ceu": "#202326", "chao": "#17191b", "luz": "#8a9aa8",
+      "texto": "Interditado. Móveis cobertos por lençóis, cheiro de madeira molhada, pegadas recentes no pó.",
+      "texto_noite": "Os lençóis se mexem um pouco, como se alguém respirasse embaixo deles.",
+      "liga": { "estacionamento": 6, "varanda": 5 }
+    }
+  },
+
+  "npcs": {
+    "livia":   { "nome": "Lívia",   "cor": "#d8a531" },
+    "beatriz": { "nome": "Beatriz", "cor": "#8f6a8a" },
+    "mauro":   { "nome": "Mauro",   "cor": "#6f8f7a" },
+    "osvaldo": { "nome": "Osvaldo", "cor": "#9a5a3a" },
+    "helena":  { "nome": "Helena",  "cor": "#7a7fa8" },
+    "gustavo": { "nome": "Gustavo", "cor": "#5f6f8f" },
+    "agentes": { "nome": "Agentes", "cor": "#c9c2b3", "grupo": ["Kaio", "Leroy", "Caio", "Agnes", "Kim"] }
+  },
+
+  "rotinas": {
+    "livia":   [["17h40", "varanda"], ["17h50", "recepcao"], ["18h10", "area-chales"], ["18h30", "recepcao"], ["19h15", "varanda"], ["19h40", "cozinha"], ["20h30", "recepcao"], ["21h07", "escritorio"], ["21h30", "recepcao"], ["22h43", "area-servico"], ["23h06", "casa-maquinas"]],
+    "beatriz": [["17h40", "recepcao"], ["18h10", "escritorio"], ["19h15", "casa-maquinas"], ["19h40", "salao"], ["20h13", "escritorio"], ["21h30", "recepcao"], ["22h04", "escritorio"], ["22h43", "recepcao"], ["23h06", "area-servico"]],
+    "mauro":   [["17h40", "casa-maquinas"], ["18h10", "deposito"], ["19h15", "varanda"], ["19h40", "cozinha"], ["20h13", "casa-maquinas"], ["20h30", "area-servico"], ["21h30", "antena"], ["22h04", "casa-maquinas"]],
+    "osvaldo": [["17h40", "varanda"], ["17h50", "recepcao"], ["18h30", "sala-estar"], ["19h40", "salao"], ["20h30", "varanda"], ["21h30", "recepcao"], ["22h10", "estrada"], ["22h43", "recepcao"], ["23h50", "sala-estar"]],
+    "helena":  [["17h40", "sala-estar"], ["17h50", "recepcao"], ["18h10", "area-chales"], ["18h30", "sala-jogos"], ["18h50", "sala-estar"], ["19h15", "cozinha"], ["19h40", "salao"], ["20h30", "sala-estar"], ["21h30", "varanda"], ["22h43", "sala-estar"]],
+    "gustavo": [["17h40", "estacionamento"], ["17h50", "recepcao"], ["18h10", "chale-05"], ["18h30", "sala-jogos"], ["18h50", "sala-estar"], ["19h40", "salao"], ["20h30", "sala-estar"], ["21h30", "varanda"], ["22h43", "area-chales"], ["23h50", "sala-estar"]],
+    "agentes": [["17h40", "estacionamento"], ["17h43", "varanda"], ["17h50", "recepcao"], ["18h10", "area-chales"], ["18h30", "sala-jogos"], ["18h50", "sala-estar"], ["19h15", "varanda"], ["19h40", "salao"], ["20h30", "sala-estar"], ["21h30", "varanda"], ["22h04", "casa-maquinas"], ["22h12", "estrada"], ["22h50", "casa-maquinas"], ["23h50", "sala-estar"]]
+  },
+
+  "registros": {
+    "r-fora-de-fase": { "titulo": "Fora de fase", "texto": "Ninguém me vê. Ninguém me ouve. Só o que é magnético ou elétrico me sente: fitas, rádios, fios. E o relógio da recepção, que anda sete minutos atrás, no meu ritmo." },
+    "r-olhar":        { "titulo": "Um deles olhou", "texto": "O carro chega às 17h40, como sempre. Mas desta vez um dos cinco olhou direto para onde eu estava. Faz quanto tempo que ninguém olha?" },
+    "r-tacas":        { "titulo": "As taças", "texto": "17h43. Lívia derruba a caixa de taças. Uma delas sempre rola até o meu pé e para. Sempre a mesma." },
+    "r-beatriz":      { "titulo": "Beatriz sente", "texto": "No check-in, Beatriz olha para o espaço vazio do balcão onde eu estou. Ela não me vê. Mas ela sabe que tem alguém ali." },
+    "r-relogio":      { "titulo": "O relógio", "texto": "O relógio mecânico da recepção marca sete minutos a menos. É o único som que chega até mim sem abafamento." },
+    "r-marcas":       { "titulo": "Marcas de pneu", "texto": "Marcas de pneu dão voltas e mais voltas ao redor da propriedade. A estrada sempre devolve quem tenta sair ao portão. Eu sei: já tentei a pé." },
+    "r-espelho":      { "titulo": "O espelho", "texto": "No espelho sobre a lareira, eu sou uma mancha. Uma mancha com a minha altura. Reflexos me guardam um pouco." },
+    "r-foto":         { "titulo": "Apareci na foto", "texto": "Fiquei perto da janela quando Helena tirou a foto. Na imagem há uma silhueta a mais. Filme também me guarda." },
+    "r-amigo":        { "titulo": "Amigo secreto", "texto": "Leroy tirou Agnes. Agnes tirou Kim. Kim tirou Kaio. Kaio tirou Leroy. Os presentes foram comprados antes da viagem, e voltam para as malas toda noite." },
+    "r-contagem":     { "titulo": "Marcas de contagem", "texto": "Sob um lençol do Chalé 06, marcas de contagem na parede. Algumas são minhas. Outras não. Mais alguém tem contado." },
+    "r-disjuntores":  { "titulo": "Os disjuntores", "texto": "O quadro de disjuntores responde a mim. Se eu me concentrar, consigo fazer uma luz piscar. Só uma. Só por um instante." },
+    "r-estabilizador":{ "titulo": "O aparelho que zumbe", "texto": "No canto da casa de máquinas há um aparelho que não é o gerador. Ele segura alguma coisa lá embaixo. Se ele cair, o tempo rasga." },
+    "r-caderno":      { "titulo": "Caderno de Mauro", "texto": "Mauro anota frequências. Uma está circulada três vezes: 96.45. Na margem: \"é a minha voz?\". Se ele ouve a própria voz… será que ouviria a minha?" },
+    "r-agentes-saem": { "titulo": "Ele fica sozinho", "texto": "22h12. Osvaldo grita da estrada: caiu uma árvore. Os agentes saem correndo para ajudar e Mauro fica sozinho na casa de máquinas. Se alguém ficasse…" },
+    "r-aviso":        { "titulo": "O aviso", "texto": "22h36. O rádio de Mauro chia e uma voz igual à dele diz: \"desliga isso antes que seja tarde\". É isso que o faz destruir o aparelho." },
+    "r-mauro-some":   { "titulo": "Mauro some", "texto": "22h43, Mauro arrebenta o aparelho que zumbe. 22h44, ele não está mais lá. O ar fica com gosto de moeda." },
+    "r-mauro-ficou":  { "titulo": "Mauro ficou", "texto": "22h44, e Mauro ainda está aqui. Pela primeira vez em 1.847 noites, eu mudei alguma coisa." },
+    "r-pergunta":     { "titulo": "A pergunta", "texto": "23h50. Em todos os cômodos ao mesmo tempo, alguém pergunta: \"Quanto tempo ainda falta?\" E eu tenho certeza de que a pergunta é para mim." }
+  },
+
+  "acoes": [
+    { "id": "obs-estacionamento", "local": "estacionamento", "rotulo": "Observar o cascalho", "custo": 10,
+      "texto": "Você se abaixa. O cascalho está riscado por marcas de pneu que circulam a propriedade inteira.", "da": ["r-marcas"] },
+    { "id": "obs-recepcao", "local": "recepcao", "rotulo": "Ouvir o relógio", "custo": 5,
+      "texto": "Tique. Taque. O relógio está sete minutos atrasado e, mesmo assim, é a única coisa no mundo que anda junto com você.", "da": ["r-relogio"] },
+    { "id": "obs-sala", "local": "sala-estar", "rotulo": "Olhar o espelho", "custo": 5,
+      "texto": "No espelho, a sala inteira. E, onde você está, uma mancha escura do seu tamanho.", "da": ["r-espelho"] },
+    { "id": "foto-janela", "local": "sala-estar", "rotulo": "Ficar perto da janela", "custo": 5, "de": "18h30", "ate": "18h49",
+      "requer": ["r-espelho"],
+      "texto": "Você para junto à janela, onde a luz da lareira chega fraca. Helena está procurando a câmera na bolsa.", "define": ["na_foto"] },
+    { "id": "obs-servico", "local": "area-servico", "rotulo": "Tocar o quadro de disjuntores", "custo": 10,
+      "texto": "Você encosta a mão no metal frio. A lâmpada do corredor pisca uma vez, obediente.", "da": ["r-disjuntores"] },
+    { "id": "obs-maquinas", "local": "casa-maquinas", "rotulo": "Examinar o aparelho que zumbe", "custo": 10,
+      "texto": "Não é o gerador. É outra coisa, cheia de mostradores, cabos indo para baixo da terra. O zumbido dele é o mesmo da sua cabeça.", "da": ["r-estabilizador"] },
+    { "id": "caderno", "local": "casa-maquinas", "rotulo": "Ler o caderno de Mauro", "custo": 10, "npc_ausente": "mauro",
+      "texto": "O caderno está aberto sobre a bancada. Frequências, horários, setas. Uma delas circulada até rasgar o papel.", "da": ["r-caderno"] },
+    { "id": "obs-chale", "local": "chale-06", "rotulo": "Levantar um lençol", "custo": 10,
+      "texto": "Embaixo do lençol, a parede. E nela, centenas de risquinhos em grupos de cinco.", "da": ["r-contagem"] },
+
+    { "id": "rastro-luz", "local": "area-servico", "rotulo": "Rastro: fazer a luz da casa de máquinas piscar três vezes", "custo": 3,
+      "de": "22h00", "ate": "22h11", "requer": ["r-disjuntores", "r-agentes-saem"],
+      "texto": "Você aperta a mão contra o quadro até doer. Lá fora, a luz da casa de máquinas pisca. Uma. Duas. Três vezes.", "define": ["luz_piscou"] },
+    { "id": "rastro-radio", "local": "casa-maquinas", "rotulo": "Rastro: falar na 96.45, por dentro da estática", "custo": 5,
+      "de": "22h13", "ate": "22h35", "requer": ["r-caderno", "r-aviso"], "npc_presente": "mauro",
+      "texto": "Você se inclina sobre o rádio e fala, devagar, para dentro do chiado: \"Não desliga. Deixa ele ligado. Espera os outros.\"", "define": ["aviso_trocado"] }
+  ],
+
+  "eventos": [
+    { "id": "chegada", "hora": "17h40", "local": "estacionamento", "titulo": "A chegada",
+      "texto": "Faróis na neblina. O carro de sempre estaciona na vaga de sempre. Cinco pessoas descem, e uma delas, antes de fechar a porta, olha direto para você.",
+      "da": ["r-olhar"] },
+    { "id": "tacas", "hora": "17h43", "local": "varanda", "titulo": "A caixa de taças",
+      "texto": "Lívia atravessa a varanda com uma caixa de papelão, empurra a porta com o ombro… e o vidro se quebra. Uma taça rola até o seu pé e para.",
+      "longe": "Ao longe, o som de vidro quebrando. 17h43. Como sempre.",
+      "da": ["r-tacas"] },
+    { "id": "checkin", "hora": "17h50", "local": "recepcao", "titulo": "Check-in",
+      "texto": "Os agentes se espremem no balcão. Beatriz entrega as chaves e, no meio de uma frase, para e olha para o espaço vazio ao lado deles. Onde você está.",
+      "da": ["r-beatriz"] },
+    { "id": "foto", "hora": "18h50", "local": "sala-estar", "titulo": "A fotografia",
+      "texto": "Helena junta todo mundo perto da lareira. \"Todo mundo sorrindo!\" O flash estoura.",
+      "variantes": [
+        { "se": "na_foto", "texto": "Helena junta todo mundo perto da lareira. O flash estoura e, por um instante, você sente o próprio contorno, inteiro. Helena olha a foto, franze a testa e guarda a câmera sem dizer nada.", "da": ["r-foto"] }
+      ] },
+    { "id": "amigo", "hora": "20h30", "local": "sala-estar", "titulo": "Amigo secreto",
+      "texto": "Papeizinhos dobrados, risadas, presentes desembrulhados. Leroy tirou Agnes. Agnes, Kim. Kim, Kaio. Kaio, Leroy. Por alguns minutos, ninguém parece preso em lugar nenhum.",
+      "longe": "Da sala de estar vêm risadas. É a hora do amigo secreto.",
+      "da": ["r-amigo"] },
+    { "id": "mauro-gerador", "hora": "22h04", "local": "casa-maquinas", "titulo": "A lanterna",
+      "texto": "Mauro entra com uma lanterna, resmungando sobre as luzes que oscilam. Alguns agentes vêm atrás. Ele mexe no gerador sem tirar o olho do rádio." },
+    { "id": "arvore", "hora": "22h12", "local": "casa-maquinas", "titulo": "A árvore",
+      "texto": "Osvaldo grita da estrada: caiu uma árvore. Os agentes saem correndo. Mauro fica sozinho, a luz da lanterna tremendo na parede.",
+      "da": ["r-agentes-saem"],
+      "variantes": [
+        { "se": "luz_piscou", "texto": "Osvaldo grita da estrada: caiu uma árvore. Os agentes correm para a porta, e a luz pisca três vezes. Kaio para, olha para o aparelho que zumbe, olha para Mauro. \"Vão vocês. Eu fico com ele.\"", "define": ["agente_fica"] }
+      ] },
+    { "id": "estrondo", "hora": "22h17", "local": "*", "titulo": "Estrondo",
+      "texto": "Um estrondo na estrada. A árvore terminou de cair. Por um segundo, todas as luzes da pousada baixam." },
+    { "id": "aviso", "hora": "22h36", "local": "casa-maquinas", "titulo": "O aviso",
+      "texto": "O rádio chia e uma voz idêntica à de Mauro diz: \"desliga isso antes que seja tarde\". Mauro fica branco. Ele olha para o aparelho que zumbe.",
+      "da": ["r-aviso"],
+      "variantes": [
+        { "se": "agente_fica", "texto": "O rádio chia com a voz do próprio Mauro: \"desliga isso\". Ele dá um passo em direção ao aparelho, mas Kaio está entre os dois. \"Calma. Me explica o que você está ouvindo.\"" },
+        { "se": "aviso_trocado", "texto": "O rádio chia e, em vez da voz de Mauro, vem outra. A sua. \"…deixa ele ligado. Espera os outros.\" Mauro solta a chave de fenda. \"Quem é você?\", ele pergunta para o nada. Para você." }
+      ] },
+    { "id": "destroi", "hora": "22h43", "local": "casa-maquinas", "titulo": "22h43",
+      "texto": "Mauro tenta desligar o aparelho. Ele não desliga. Então ele pega a barra de ferro.",
+      "longe": "Um barulho de metal amassando vem dos fundos da pousada.",
+      "define": ["estabilizador_quebrado"],
+      "variantes": [
+        { "se": "agente_fica", "texto": "Mauro olha para a barra de ferro. Kaio põe a mão no ombro dele. Mauro respira fundo e larga a barra.", "longe": "" },
+        { "se": "aviso_trocado", "texto": "Mauro olha para o aparelho, para o rádio, para o aparelho. E se senta no chão, de costas para ele, esperando.", "longe": "" }
+      ] },
+    { "id": "some", "hora": "22h44", "local": "casa-maquinas", "titulo": "22h44",
+      "texto": "O ar dobra. Por um instante você vê Mauro em dois lugares ao mesmo tempo. Depois em nenhum.",
+      "longe": "Um estalo elétrico atravessa a pousada. Todas as luzes piscam ao mesmo tempo.",
+      "da": ["r-mauro-some"], "define": ["sumiu:mauro"],
+      "variantes": [
+        { "se": "agente_fica", "texto": "22h44. Nada acontece. O aparelho continua zumbindo. Mauro continua aqui.", "longe": "", "da": ["r-mauro-ficou"], "define": ["mauro_salvo"] },
+        { "se": "aviso_trocado", "texto": "22h44. Nada acontece. Mauro continua sentado, ouvindo a estática como quem espera uma ligação. Ele está aqui.", "longe": "", "da": ["r-mauro-ficou"], "define": ["mauro_salvo"] }
+      ] },
+    { "id": "impactos", "hora": "23h06", "local": "*", "titulo": "Impactos",
+      "texto": "Batidas nas paredes. Não de fora para dentro: de dentro das paredes para fora." },
+    { "id": "relogios", "hora": "23h31", "local": "*", "titulo": "Os relógios",
+      "texto": "Todos os relógios da pousada param em 17h40. Menos o da recepção, que continua, sete minutos atrás." },
+    { "id": "pergunta", "hora": "23h50", "local": "*", "titulo": "A pergunta",
+      "texto": "Em todos os cômodos ao mesmo tempo, uma voz que não é de ninguém pergunta: \"Quanto tempo ainda falta?\" Pela primeira vez, a pergunta é para você.",
+      "da": ["r-pergunta"] },
+    { "id": "fim", "hora": "23h59", "local": "*", "titulo": "23h59",
+      "texto": "Um grito. Uma coisa grande demais no canto do olho. E então chuva fina, cascalho molhado, faróis na neblina.",
+      "fim": true }
+  ]
+}
