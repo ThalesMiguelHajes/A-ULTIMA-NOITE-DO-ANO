@@ -31,7 +31,7 @@ func _montar() -> void:
 	Pecas.por(self, "exterior/mata_fundo", Vector3.ZERO)
 
 	# o carro detalhado de perto e o simples de longe; a colisão vem no modelo
-	for v in [["objetos/carro_fora", 0.0, 15.0], ["objetos/carro_fora_longe", 15.0, 0.0]]:
+	for v in [["objetos/carro_fora", 0.0, 9.0], ["objetos/carro_fora_longe", 9.0, 0.0]]:
 		var c := Pecas.por(self, v[0], Mundo.CARRO)
 		for g: GeometryInstance3D in c.find_children("*", "GeometryInstance3D", true, false):
 			g.visibility_range_begin = v[1]
@@ -216,7 +216,7 @@ func _objetos() -> void:
 	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func(): m.pensa("A única inteira. Rolou até o meu pé.", "p-taca"), 1.8, func(): return _taca.visible)
 	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa("Estrada e neblina. Eu acabei de chegar por ali."), 2.6)
 	m.registrar("caminhonete", Vector3(10, 0.6, 14.4), "Caminhonete", "Olhar", func(): m.pensa("Vermelha, velha. O motor está frio."), 2.2)
-	for q in [["livia", "Moça do casaco amarelo"], ["osvaldo", "Senhor de poncho"], ["mauro", "Homem do rádio"], ["helena", "Mulher de cachecol"], ["gustavo", "Homem de barba"], ["kaio", "Passageiro"], ["leroy", "Passageiro"], ["caio", "Passageiro"], ["agnes", "Passageira"], ["kim", "Passageira"]]:
+	for q in [["livia", func(): return "Lívia, diz o crachá" if m.pessoas["livia"].roupa() == "livia_trabalho" else "Moça do casaco amarelo"], ["osvaldo", "Senhor de poncho"], ["mauro", "Homem do rádio"], ["helena", "Mulher de cachecol"], ["gustavo", "Homem de barba"], ["kaio", "Passageiro"], ["leroy", "Passageiro"], ["caio", "Passageiro"], ["agnes", "Passageira"], ["kim", "Passageira"]]:
 		var id: String = q[0]
 		m.registrar("pessoa-" + id, func(): return m.pessoas[id].olhos() - Vector3(0, 0.1, 0), q[1], "Falar", func(): _falar_com(id), 2.2, func(): return m.pessoas.has(id) and m.pessoas[id].visible)
 

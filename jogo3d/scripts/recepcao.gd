@@ -159,6 +159,7 @@ func _montar_luz() -> void:
 	_luz_teto.light_color = Color("#ffc07a")
 	_luz_teto.omni_range = 7.5
 	_luz_teto.shadow_enabled = true
+	_luz_teto.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # 2 desenhos da sombra em vez de 6
 	_luz_teto.shadow_opacity = 0.8
 	add_child(_luz_teto)
 	_luz_mesa.position = Vector3(-0.35, 1.55, -1.1)

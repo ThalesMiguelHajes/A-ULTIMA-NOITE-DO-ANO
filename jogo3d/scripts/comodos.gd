@@ -269,6 +269,7 @@ func _luz(sala: String, p: Vector3, cor: String, energia: float, alcance: float,
 	l.light_energy = energia
 	l.omni_range = alcance
 	l.shadow_enabled = sombra
+	l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	l.shadow_opacity = 0.75
 	l.set_meta("base", energia)
 	_salas[sala].add_child(l)

@@ -103,12 +103,17 @@ func _montar_carro() -> void:
 	# os cinco, de costas para você
 	var padrao := [Vector3(-0.42, 0.62, -0.5), Vector3(0.42, 0.62, -0.5), Vector3(-0.5, 0.62, 0.6), Vector3(0, 0.62, 0.6), Vector3(0.5, 0.62, 0.6)]
 	var cores := ["#c98b5e", "#8e9aa8", "#7d9b6a", "#b07aa0", "#d0c27a"]
+	var nomes := ["kaio", "leroy", "caio", "agnes", "kim"]
 	for i in 5:
 		var lugar: Node3D = no.find_child("lugar_%d" % (i + 1), true, false)
-		var a := Pessoa.nova(_carro, "", "agente_sentado" if Pecas.existe("personagens/agente_sentado") else "agente", Color(cores[i]))
+		var pronto := Pecas.existe("personagens/" + nomes[i])
+		var a := Pessoa.nova(_carro, "", nomes[i] if pronto else "agente_sentado" if Pecas.existe("personagens/agente_sentado") else "agente", Color(cores[i]))
 		a.position = lugar.position if lugar else padrao[i]
 		a.rotation.y = PI
-		if not Pecas.existe("personagens/agente_sentado"):
+		if pronto:
+			a.parada = "dirigindo" if i == 0 else "sentado"
+			a.position.y -= 0.45                 # o clipe senta a 0,45 m do chão
+		elif not Pecas.existe("personagens/agente_sentado"):
 			a.scale = Vector3(0.8, 0.45, 0.8)
 			a.set_process(false)
 	_luz_dentro.position = Vector3(0, 1.2, -1.2)
