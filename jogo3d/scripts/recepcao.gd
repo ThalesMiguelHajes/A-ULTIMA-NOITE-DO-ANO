@@ -287,25 +287,25 @@ func _montar_sons() -> void:
 	var porta: Vector3 = itens["porta"]["ponto"]
 	_som("relogio_tique", rel, 4)
 	_som("relogio_taque", rel, 4)
-	_som("chuva_interior", Vector3.INF, -10, true)
-	_som("ambiente_sala", Vector3.INF, -8, true)
-	_som("corrente_zumbido", mesa, -6, true)
+	_som("chuva_interior", Vector3.INF, 0, true)
+	_som("ambiente_sala", Vector3.INF, 0, true)
+	_som("corrente_zumbido", mesa, -12, true)
 	_som("luminaria_falha", mesa, 0)
 	_som("telefone_toque", tel, 2)
 	_som("telefone_atende", tel, 0)
 	_som("telefone_desliga", tel, 0)
-	_som("telefone_chiado", tel, -2)
+	_som("telefone_chiado", tel, 0, true, false)
 	_som("vidro_quebra", Vector3(-2.6, 1, 5), 4)
 	_som("carro_chega", Vector3(2, 1, 7), 4)
 	_som("porta_destranca", porta, 2)
 	_som("porta_abre", porta, 2)
-	_som("examinar", Vector3.INF, -10)
-	_som("ideia", Vector3.INF, -8)
+	_som("examinar", Vector3.INF, 0)
+	_som("ideia", Vector3.INF, 0)
 	for i in 4:
-		_som("passos_madeira_%d" % (i + 1), Vector3.INF, -16)
+		_som("passos_madeira_%d" % (i + 1), Vector3.INF, 0)
 
 
-func _som(nome: String, onde: Vector3, db: float, laco := false) -> void:
+func _som(nome: String, onde: Vector3, db: float, laco := false, ja := true) -> void:
 	var caminho := "res://sons/%s.ogg" % nome
 	if not ResourceLoader.exists(caminho):
 		return
@@ -322,7 +322,7 @@ func _som(nome: String, onde: Vector3, db: float, laco := false) -> void:
 	p.volume_db = db
 	add_child(p)
 	_sons[nome] = p
-	if laco:
+	if laco and ja:
 		p.play()
 
 
@@ -531,25 +531,36 @@ func _efeito(nome: String) -> void:
 		"farois":
 			_farois()
 		"luz_falha":
-			_atraso_falas = 1.3
+			_atraso_falas = 1.9
 			_toca("luminaria_falha")
-			_piscar(9)
+			_piscar(6)
 			_olhar_beatriz(itens["luminaria"]["ponto"], 0.5, 3.5)
-			_toca("ideia")
+			get_tree().create_timer(4.2).timeout.connect(_toca.bind("ideia"))
 		"telefone":
 			_cena_do_telefone()
 		"sair":
 			_sair()
 		_:
 			if nome == "faisca_luminaria":
-				_piscar(4)
+				_toca("luminaria_falha")
+				_piscar(6)
 
+
+## Momentos em que a lâmpada fica acesa em luminaria_falha.ogg (começo, fim).
+const FALHA := [[0.0, 0.07], [0.13, 0.17], [0.31, 0.58], [0.63, 0.66], [0.70, 0.74], [0.97, 1.42]]
 
 func _piscar(vezes: int) -> void:
 	var tw := create_tween()
-	for i in vezes:
-		tw.tween_property(_luz_mesa, "light_energy", 0.05 if i % 2 == 0 else _luz_base * 1.5, 0.05 + 0.07 * randf())
-	tw.tween_property(_luz_mesa, "light_energy", _luz_base, 0.3)
+	var t := 0.0
+	for f: Array in FALHA.slice(0, vezes):
+		if f[0] > t:
+			tw.tween_interval(f[0] - t)
+		tw.tween_callback(func(): _luz_mesa.light_energy = _luz_base * 1.3)
+		tw.tween_interval(f[1] - f[0])
+		tw.tween_callback(func(): _luz_mesa.light_energy = 0.03)
+		t = f[1]
+	tw.tween_interval(0.3)
+	tw.tween_property(_luz_mesa, "light_energy", _luz_base, 0.4)
 
 
 func _farois() -> void:
@@ -557,14 +568,17 @@ func _farois() -> void:
 	var cor := _farol.light_color
 	var en := _farol.light_energy
 	var tw := create_tween()
-	tw.tween_interval(1.2)
+	tw.tween_interval(3.0)
 	tw.tween_callback(func(): _farol.light_color = Color("#fff0cf"))
-	tw.tween_property(_farol, "light_energy", 7.0, 0.8)
-	tw.parallel().tween_property(_farol, "rotation_degrees:y", 24.0, 0.8)
-	tw.tween_property(_farol, "rotation_degrees:y", -26.0, 2.2)
-	tw.tween_property(_farol, "light_energy", en, 0.8)
-	tw.tween_callback(func(): _farol.light_color = cor)
-	tw.tween_property(_farol, "rotation_degrees:y", 0.0, 0.1)
+	tw.tween_property(_farol, "light_energy", 6.0, 1.4)
+	tw.parallel().tween_property(_farol, "rotation_degrees:y", 24.0, 1.4)
+	tw.tween_property(_farol, "rotation_degrees:y", -20.0, 3.2)      # para aos 7,6 s
+	tw.tween_interval(2.6)
+	tw.tween_property(_farol, "light_energy", 0.0, 0.15)             # desliga aos 10,2 s
+	tw.tween_callback(func():
+		_farol.light_color = cor
+		_farol.rotation_degrees.y = 0.0)
+	tw.tween_property(_farol, "light_energy", en, 1.5)
 
 
 ## Vira a cabeça de Beatriz para um ponto e depois volta para a tela.
