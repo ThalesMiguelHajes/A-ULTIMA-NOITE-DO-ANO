@@ -4,7 +4,7 @@ extends RefCounted
 
 const COR := {"mat_piso": "#5a3a24", "mat_teto": "#4a3422", "mat_parede": "#c9b592", "mat_madeira_escura": "#3f2718",
 	"mat_madeira_clara": "#7d5836", "mat_cascalho": "#6f6d68", "mat_grama": "#3c4a33", "mat_terra": "#4d3b2b",
-	"mat_metal_escuro": "#2d2f33", "mat_planta": "#33472f", "mat_lampada": "#ffd89a"}
+	"mat_metal_escuro": "#2d2f33", "mat_planta": "#33472f", "mat_lampada": "#ffd89a", "farol_apagado": "#aeb4b8"}
 ## Metros cobertos por uma repetição da textura (a UV dos modelos é em metros).
 const METROS := {"mat_madeira_escura": 2.0, "mat_madeira_clara": 1.0, "mat_piso": 2.0, "mat_parede": 2.0, "mat_teto": 1.89, "mat_tecido": 0.54,
 	"mat_cascalho": 2.4, "mat_terra": 2.2, "mat_grama": 2.6, "mat_cor_telha": 3.5}
@@ -90,6 +90,10 @@ static func material(nome: String, orig: Material = null) -> Material:
 		m.albedo_color = Color("#ffcf8f")
 		m.emission = Color("#ffa94d")
 		m.emission_energy_multiplier = 0.9
+	if nome.begins_with("mat_cor_carro"):
+		# sem reflexo do céu no celular, metal puro fica preto
+		m.metallic = minf(m.metallic, 0.12)
+		m.albedo_color = m.albedo_color.lightened(0.10)
 	if nome == "mat_planta":
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED   # folha tem dois lados
 	var pasta := "res://texturas/%s/" % nome
