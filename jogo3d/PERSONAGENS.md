@@ -3,7 +3,8 @@
 Pesquisa de 27/12/2026. **Recomendação:** usar a biblioteca Microsoft Rocketbox (MIT) como base de todo o elenco e
 ajustar roupa, cabelo e objetos aqui; deixar a IA que gera 3D só para quem não tiver um corpo parecido.
 
-Prontos em `externos/personagens/`: `beatriz.glb` e `osvaldo.glb`. Origem e licença: `externos/personagens/ORIGEM.md`.
+O elenco inteiro está em `modelos/personagens/`. **Kaio, Leroy, Caio e Agnes são PROVISÓRIOS**: rosto, cabelo e roupa foram inventados
+só para o jogo andar, até o dono descrever cada um. Origem e licença: `externos/personagens/ORIGEM.md`.
 
 ## 1. O que o site diz de cada um
 
@@ -86,38 +87,39 @@ Só com o que está descrito. O que está entre colchetes é livre: escolha ou a
 - **Kim:** homem coreano de 27 anos, esguio e atlético, cabelo preto desalinhado, brincos discretos, faixa cobrindo um dos olhos, blusa escura de gola alta, jaqueta quente impermeável, calça resistente e botas.
 - **Kaio (22), Leroy (23), Caio, Agnes:** sem descrição; não gerar antes de perguntar a eles.
 
-## 5. Candidatos na Rocketbox para os próximos
+## 5. O elenco no jogo
 
-Escolhidos pelas miniaturas, ainda não preparados.
+| Pessoa | Altura | Triângulos (perto) | a 7 m | a 20 m | GLB | Como reconhecer de longe |
+|---|---|---|---|---|---|---|
+| `beatriz` | 1,74 m | 4.867 | 2.335 | 1.161 | 1,6 MB | casaco cor de ameixa |
+| `osvaldo` | 1,82 m com a boina | 4.371 | 2.111 | 1.055 | 1,7 MB | poncho marrom, boina |
+| `livia` | 1,68 m | 4.909 | 2.891 | 1.391 | 1,5 MB | casaco mostarda |
+| `livia_trabalho` | 1,68 m | 4.860 | 2.656 | 1.244 | 1,3 MB | conjunto verde-musgo |
+| `mauro` | 1,76 m | 4.430 | 2.192 | 1.046 | 1,7 MB | jeans claro sobre azul |
+| `helena` | 1,71 m | 4.937 | 3.055 | 1.531 | 1,6 MB | jaqueta cor de couro, câmera |
+| `gustavo` | 1,92 m | 4.471 | 2.631 | 1.315 | 1,5 MB | casaco azul acolchoado, gorro |
+| `kim` | 1,79 m | 4.644 | 2.556 | 1.428 | 1,0 MB | jaqueta escura, tapa-olho |
+| `kaio` **provisório** | 1,79 m | 4.681 | 3.023 | 1.511 | 1,2 MB | moletom laranja |
+| `leroy` **provisório** | 1,86 m | 4.732 | 2.632 | 1.224 | 1,4 MB | suéter azul, gola de lã |
+| `caio` **provisório** | 1,79 m | 4.736 | 3.152 | 1.510 | 1,5 MB | jaqueta verde, cabelo volumoso |
+| `agnes` **provisória** | 1,65 m | 4.681 | 2.643 | 1.187 | 1,6 MB | camisa lilás, cabelo comprido |
 
-| Pessoa | Corpo | Falta fazer |
-|---|---|---|
-| Lívia | `Medical_Female_02` | jaleco vira casaco mostarda; tirar o estetoscópio; caneta no cabelo; crachá |
-| Helena | `Female_Adult_07` | cicatriz; câmera |
-| Mauro | `Construction_Male_02` | tirar o capacete; graxa; rádio no cinto |
-| Gustavo | `Male_Adult_07` | engrossar o casaco; gorro; caixa de som |
-| Kim | `Male_Adult_09` | encurtar o cabelo; faixa no olho; trocar camiseta por jaqueta, apagar a estampa |
-| Agentes sem descrição | esperar a descrição | |
+As contagens a distância são do LOD automático do Godot (tela 1280×720, câmera de 70 graus): ele funciona com esqueleto, então não há
+versões `_longe`. Cada pessoa tem uma textura 1024 e duas superfícies (Kaio, uma). Contagens já com cabelo e objetos.
 
-## 6. O que os dois GLB têm
+**Clipes.** Estão só em `animacoes.glb`; `scripts/elenco.gd` diz qual cada pessoa usa. Todos têm `parado` (sete versões), `andar`, `falar` e
+`sentado`; os agentes têm também `sentado_carro`; Kaio, `dirigindo`; Osvaldo, `acenar`; Beatriz, `digitar`.
+- Sentados: origem no chão, sob o centro do assento, olhando +Z, com o assento a 0,45 m. No carro o piso é quase na altura do banco, por
+  isso há `sentado_carro`: mesma origem, joelhos no alto. Posição: ponto do lugar menos 0,45 m em Y.
+- `digitar`: teclado 0,36 m à frente da pessoa, com o topo das teclas a 1,11 m do chão. Com o computador em (1,25; -1,12) girado 155 graus,
+  Beatriz fica em (1,53; 0; -1,61) olhando para (1,107; 0; -0,70).
 
-| | Beatriz | Osvaldo |
-|---|---|---|
-| Triângulos | 5.628 | 5.532 |
-| Altura | 1,73 m | 1,82 m com a boina |
-| Superfícies / textura | 2 / uma 1024 | 2 / uma 1024 |
-| Ossos | 57 | 57 |
-| Clipes | `parado` `andar` `falar` `digitar` | `parado` `andar` `falar` `acenar` |
-| Passo do clipe `andar` | 1,22 m/s | 0,82 m/s |
-
-Chão em y = 0, frente para +Z. Nó da malha: `corpo`. **`braco` e `cabeca` deixaram de ser nós e viraram ossos**
-(`braco_d`, `braco_e`, `cabeca`, `queixo`, `palpebra_d`…), porque agora a malha é uma só. Por isso, trocar o GLB sem
-mexer no código deixa Osvaldo sem acenar e Beatriz sem virar o rosto. O ajuste, testado numa cópia do jogo, está em
-`externos/personagens/integracao.patch` (`pessoa.gd` e `abertura.gd`).
+**Trocar uma pessoa.** Edite a linha dela na tabela `ELENCO`, no topo de `externos/personagens/preparar_personagens.py`. O olho do Kim muda
+em `('tapa_olho', dict(lado='d'))`: `'d'` ou `'e'`.
 
 Limites conhecidos:
-- `digitar` foi montado aqui (a biblioteca não tem). As mãos ficam centradas no corpo: mova Beatriz ou o teclado para casarem.
-- Na varanda, a barra do poncho ainda deixa ver um pouco da manga quando Osvaldo anda ou fala.
-- O passo do jogo é 1,15 m/s; para Osvaldo não patinar, acelere o clipe cerca de 1,4 vez.
-- De muito perto, a gola de Beatriz tem uma borda serrilhada e os ombros mostram as arestas.
+- Escolhas de produção, não do site: todas as cores que a tabela da seção 1 não cita, os sapatos e a barba do Mauro.
+- O Kim ainda não mostra a cicatriz (fica sob o tapa-olho) e o Mauro não leva o caderno de frequências.
+- De muito perto, os ombros do poncho e o alto da cabeça mostram arestas, e o punho de Beatriz tem uma falha pequena.
+- Gustavo segura a caixa de som em todos os clipes, inclusive sentado.
 - Desempenho em celular de verdade não foi medido.
