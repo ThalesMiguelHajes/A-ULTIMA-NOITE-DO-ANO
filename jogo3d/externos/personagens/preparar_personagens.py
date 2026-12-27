@@ -49,39 +49,39 @@ ELENCO = {
         corpo='Female_Adult_09', tex='f009', altura=1.0, tri=dict(corpo=2280, cabeca=1900),
         pinturas=['cardigan', 'olheiras', 'gola'], gola=(1.487, (92, 60, 78)), volume=('ameixa', .026),
         la=((92, 60, 78), (60, 40, 52)), pecas=[('gola_la', dict(z=1.462, alt=.040, folga=.007))],
-        clipes=dict(parado='parado_f1', andar='andar_f1', falar='falar_f1', digitar='digitar')),
+        clipes=dict(parado='parado_f1', andar='andar_f1', falar='falar_f1', digitar='digitar', sentado='sentado_f1')),
     'osvaldo': dict(
         corpo='Male_Adult_03', tex='m004', altura=1.0, tri=dict(corpo=1250, cabeca=1900),
         pinturas=['paleto_la'], la=((38, 36, 38), (38, 36, 38)), pecas=[('poncho', {}), ('boina', {}), ('cuia', {})],
-        clipes=dict(parado='parado_m1', andar='andar_m1', falar='falar_m1', acenar='acenar')),
+        clipes=dict(parado='parado_m1', andar='andar_m1', falar='falar_m1', acenar='acenar', sentado='sentado_m1')),
     'livia': dict(
         corpo='Medical_Female_02', tex='f153', altura=.97, tri=dict(corpo=2350, cabeca=1900),
         tintas=[(CORPO_F + [(.66, .5, 1, .64)], (160, 112, 34), dict(s=(0, .16), v=(50, 255), forca=1.25)),
                 (CORPO_F + [(0, .49, .34, .64)], (176, 166, 148), dict(s=(.12, 1), matiz=(190, 260))),
                 (PERNAS_F, (46, 54, 72), dict(s=(0, 1), v=(8, 90), fora=[(0, .5, .34, .64), (.66, .5, 1, .64)]))],
-        pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2')),
+        pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2', sentado='sentado_f1')),
     'livia_trabalho': dict(
         corpo='Business_Female_04', tex='f020', altura=.97, tri=dict(corpo=2300, cabeca=1900),
         tintas=[(CORPO_F, (58, 66, 38), dict(s=(0, .30), v=(6, 90), liso=True, fora=PES_F)),
                 (PERNAS_F, (40, 45, 32), dict(s=(0, .30), v=(6, 90), liso=True))],
-        pinturas=['sem_colar'], pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2')),
+        pinturas=['sem_colar'], pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2', sentado='sentado_f1')),
     'mauro': dict(
         corpo='Construction_Male_02', tex='m101', cabeca_de=('Gardener_Male_01', 'm106'), altura=.97, tri=dict(corpo=2150, cabeca=1800),
         tintas=[(CORPO_M, (92, 112, 136), dict(s=(.45, 1), v=(20, 255), liso=True, fora=[(.452, .60, .556, .84)])),
                 (PERNAS_M + [(.452, .60, .556, .84)], (30, 48, 84), dict(s=(.45, 1), v=(10, 255), liso=True)),
                 (CORPO_M + [(.3, .78, .7, .93)], (120, 116, 110), dict(s=(0, .3), v=(60, 255)))],
         pinturas=['jeans', 'graxa'], pecas=[('radio_cinto', {})],
-        clipes=dict(parado='parado_m2', andar='andar_m2', falar='falar_m2')),
+        clipes=dict(parado='parado_m2', andar='andar_m2', falar='falar_m2', sentado='sentado_m1')),
     'helena': dict(
         corpo='Female_Adult_07', tex='f007', altura=.99, tri=dict(corpo=2200, cabeca=1850),
         tintas=[(CORPO_F, (112, 70, 48), dict(s=(.1, .62), v=(14, 120), fora=[(.45, .48, .56, .56), (0, .53, .31, 1), (.69, .53, 1, 1)] + PES_F))],
         pinturas=['sem_colar', 'cicatriz_sobrancelha'], pecas=[('camera', {})],
-        clipes=dict(parado='parado_f3', andar='andar_f1', falar='falar_f1')),
+        clipes=dict(parado='parado_f3', andar='andar_f1', falar='falar_f1', sentado='sentado_f1')),
     'gustavo': dict(
         corpo='Male_Adult_07', tex='m013', altura=1.05, tri=dict(corpo=2100, cabeca=1700),
         tintas=[(CORPO_M, (54, 70, 102), dict(s=(0, .25), v=(14, 200), fora=[(.455, .42, .545, .84), (0, .4, .3, .445), (.7, .4, 1, .445)]))], volume=(CORPO_M, .040),
         pinturas=['gomos'], la=((132, 52, 42), (110, 40, 32)), pecas=[('gorro', {}), ('caixa_de_som', {})],
-        clipes=dict(parado='parado_m3', andar='andar_m3', falar='falar_m3')),
+        clipes=dict(parado='parado_m3', andar='andar_m3', falar='falar_m3', sentado='sentado_m1')),
     # ---- agentes
     'kim': dict(
         corpo='Male_Adult_10', tex='m024', altura=.98, tri=dict(corpo=2100, cabeca=1900),
@@ -91,31 +91,31 @@ ELENCO = {
         volume=(CORPO_M, .012), pinturas=['gola', 'zíper'], gola=(1.535, (28, 28, 32)),
         la=((28, 28, 32), (28, 28, 32)),
         pecas=[('gola_la', dict(z=1.512, alt=.042, folga=.007)), ('tapa_olho', dict(lado='d')), ('brincos', {})],
-        clipes=dict(parado='parado_m4', andar='andar_m2', falar='falar_m2', sentado='sentado_m2')),
+        clipes=dict(parado='parado_m4', andar='andar_m2', falar='falar_m2', sentado='sentado_m2', sentado_carro='carro_m2')),
     # os quatro abaixo são PROVISÓRIOS: o dono ainda vai descrever. Cor de roupa para reconhecer de longe.
     'kaio': dict(
         provisorio=True, corpo='Male_Adult_20', tex='m027', altura=.99, tri=dict(corpo=2500, cabeca=2150),
         tintas=[(CORPO_M + [(.33, .76, .67, .795), (.41, .76, .59, .97)], (160, 80, 42), dict(s=(0, 1), v=(8, 120))),
                 ([(0, .69, .27, .86), (.73, .69, 1, .86)], (70, 70, 74), dict(s=(0, 1), v=(8, 255), liso=True))],
         pecas=[('anel', {})],
-        clipes=dict(parado='parado_m5', andar='andar_m3', falar='falar_m2', sentado='sentado_m1', dirigindo='dirigindo')),
+        clipes=dict(parado='parado_m5', andar='andar_m3', falar='falar_m2', sentado='sentado_m1', sentado_carro='carro_m1', dirigindo='dirigindo')),
     'leroy': dict(
         provisorio=True, corpo='Male_Adult_02', tex='m003', altura=1.02, tri=dict(corpo=1950, cabeca=1800),
         tintas=[(CORPO_M, (76, 98, 124), dict(s=(0, .6), v=(30, 255)))],
         la=((176, 166, 146), (150, 140, 120)), pecas=[('cachecol', {})],
-        clipes=dict(parado='parado_m3', andar='andar_m2', falar='falar_m3', sentado='sentado_m2')),
+        clipes=dict(parado='parado_m3', andar='andar_m2', falar='falar_m3', sentado='sentado_m2', sentado_carro='carro_m2')),
     'caio': dict(
         provisorio=True, corpo='Male_Adult_04', tex='m006', altura=.96, tri=dict(corpo=2250, cabeca=1800),
         tintas=[(CORPO_M, (62, 84, 54), dict(s=(0, .35), v=(8, 75))),
                 (PEITO_M + [(.29, .78, .71, .87), (.29, 0, .36, .17), (.64, 0, .71, .17)], (60, 62, 66), dict(s=(.2, 1), v=(62, 255), chapado=True)),
                 ([(.25, .80, .42, 1), (.58, .80, .75, 1)], (70, 62, 54), dict(s=(0, 1), v=(8, 255), liso=True)),
                 ([(.23, .64, .31, .82), (.67, .64, .77, .82)], (52, 48, 44), dict(s=(0, .25), v=(105, 255)))],
-        pecas=[], clipes=dict(parado='parado_m2', andar='andar_m3', falar='falar_m2', sentado='sentado_m1')),
+        pecas=[], clipes=dict(parado='parado_m2', andar='andar_m3', falar='falar_m2', sentado='sentado_m1', sentado_carro='carro_m1')),
     'agnes': dict(
         provisorio=True, corpo='Female_Adult_15', tex='f018', altura=.95, tri=dict(corpo=2100, cabeca=1700),
         tintas=[(CORPO_F, (116, 74, 106), dict(s=(.12, 1), v=(20, 255), matiz=(200, 270))),
                 ([(0, .70, .30, .87), (.69, .70, 1, .87)], (26, 25, 30), dict(s=(0, 1), v=(8, 255), liso=True))],
-        pecas=[], clipes=dict(parado='parado_f4', andar='andar_f2', falar='falar_f2', sentado='sentado_f1')),
+        pecas=[], clipes=dict(parado='parado_f4', andar='andar_f2', falar='falar_f2', sentado='sentado_f1', sentado_carro='carro_f1')),
 }
 
 # clipe -> (arquivo da Rocketbox, opções). laco=(mín, máx) quadros; cap=quadros; quieto='e'|'d'|'ed' braços presos ao parado
@@ -134,17 +134,21 @@ CLIPES = {
     'falar_m2': ('m_gestic_talk_neutral_01', dict(laco=(120, 210), fala=True)),
     'falar_m3': ('m_gestic_talk_relaxed_01', dict(laco=(120, 210), quieto='d', base='parado_m3', fala=True)),
     'acenar': ('m_wave_01', {}),
-    'sentado_m1': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), carro=True)),
-    'sentado_m2': ('m_sit_chair_breathe_01', dict(laco=(120, 210), carro=True, abre=.03)),
-    'sentado_f1': ('f_sit_chair_idle_neutral_01', dict(laco=(120, 210), carro=True, abre=-.03)),
-    'dirigindo': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), carro=True, volante=True)),
+    'sentado_m1': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), senta='cadeira')),
+    'sentado_m2': ('m_sit_chair_breathe_01', dict(laco=(120, 210), senta='cadeira', abre=.03)),
+    'sentado_f1': ('f_sit_chair_idle_neutral_01', dict(laco=(120, 210), senta='cadeira', abre=-.03)),
+    'carro_m1': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), senta='carro')),
+    'carro_m2': ('m_sit_chair_breathe_01', dict(laco=(120, 210), senta='carro', abre=.03)),
+    'carro_f1': ('f_sit_chair_idle_neutral_01', dict(laco=(120, 210), senta='carro', abre=-.03)),
+    'dirigindo': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), senta='carro', volante=True)),
     'digitar': ('f_idle_breathe_01', dict(teclado=True)),
 }
 
 # medidas do jogo, em metros, no espaço da pessoa (Blender: frente -Y)
-QUADRIL_NO_BANCO = .105                 # altura da junta do quadril sobre o assento (origem de lugar_N)
-PISO_DO_CARRO = -.10                    # chão do carro em relação ao assento
-VOLANTE = dict(centro=(0, -.315, .515), raio=.197, inclina=24)
+ASSENTO = .45                           # altura do assento sobre a origem, em todos os clipes sentados
+QUADRIL_NO_BANCO = .105                 # altura da junta do quadril sobre o assento
+PISO_DO_CARRO = -.075                   # chão do carro em relação ao assento
+VOLANTE = dict(centro=(0, -.315, .515), raio=.186, inclina=24)
 TECLADO = dict(centro=(0, -.36, 1.08 + .030), largura=.36)      # topo das teclas; ver ORIGEM.md para a posição no balcão
 
 # ------------------------------------------------------------------ nomes dos ossos
@@ -452,8 +456,11 @@ def fechar_dedos(quadro, s, graus, E, dedos=(1, 2, 3, 4)):
     return quadro
 
 
-def no_carro(q, op, E):
-    """Sentado no banco do SUV: quadril na origem do lugar, pés no piso, costas no encosto, mãos no colo ou no volante."""
+def sentar(q, op, E):
+    """Sentado: origem no chão, sob o centro do assento, que fica a ASSENTO de altura. Na cadeira, pés na origem;
+    no SUV, o piso é quase na altura do banco, com os joelhos no alto. Mãos no colo ou no volante."""
+    carro = op['senta'] == 'carro'
+    piso, pe_y, recosta = (ASSENTO + PISO_DO_CARRO, -.44, -6) if carro else (0, -.40, -3)
     ordem, repouso, pais = E
     r = []
     m = sum((p for _, p in q), Vector()) / len(q)
@@ -461,12 +468,12 @@ def no_carro(q, op, E):
     tronco = ramo('coluna1', pais, ordem)
     for f, (rot, p) in enumerate(q):
         k = 2 * math.pi * f / n
-        quad = (rot, Vector((p.x - m.x, p.y - m.y, QUADRIL_NO_BANCO)) * 1.)
-        quad = aplicar(quad, tronco, Quaternion((1, 0, 0), math.radians(-6)))
-        quad = aplicar(quad, ramo('pescoco', pais, ordem), Quaternion((1, 0, 0), math.radians(5)))
+        quad = (rot, Vector((p.x - m.x, p.y - m.y, ASSENTO + QUADRIL_NO_BANCO)))
+        quad = aplicar(quad, tronco, Quaternion((1, 0, 0), math.radians(recosta)))
+        quad = aplicar(quad, ramo('pescoco', pais, ordem), Quaternion((1, 0, 0), math.radians(-recosta * .8)))
         for s, x in (('e', 1), ('d', -1)):
             ab = .105 + op.get('abre', 0)
-            quad = ik(quad, f'coxa_{s}', f'perna_{s}', f'pe_{s}', Vector((x * ab, -.44, PISO_DO_CARRO + .085)), (x * .10, -.35, 1), E)
+            quad = ik(quad, f'coxa_{s}', f'perna_{s}', f'pe_{s}', Vector((x * ab, pe_y, piso + .085)), (x * .10, -.35, 1), E)
             M = fk(quad, *E)
             d = M[f'ponta_{s}'].translation - M[f'pe_{s}'].translation
             alvo = Vector((x * .15, -1, 0)).normalized() * math.sqrt(max(1e-6, d.length_squared - .055 ** 2)) + Vector((0, 0, -.055))
@@ -475,7 +482,7 @@ def no_carro(q, op, E):
                 th = math.radians(20) + x * math.radians(2.2) * math.sin(k)
                 i = math.radians(VOLANTE['inclina'])
                 U, N = Vector((0, -math.sin(i), math.cos(i))), Vector((0, math.cos(i), math.sin(i)))
-                aro = Vector(VOLANTE['centro']) + (Vector((x * math.cos(th), 0, 0)) + U * math.sin(th)) * VOLANTE['raio']
+                aro = Vector(VOLANTE['centro']) + Vector((0, 0, ASSENTO)) + (Vector((x * math.cos(th), 0, 0)) + U * math.sin(th)) * VOLANTE['raio']
                 fora = (Vector((x * math.cos(th), 0, 0)) + U * math.sin(th))
                 tang = (U * math.cos(th) - Vector((x * math.sin(th), 0, 0)))
                 dedos = (-N * .75 + tang * .55).normalized()
@@ -577,8 +584,8 @@ def fazer_clipes(quais):
             quieto = lambda n: n in pre or (n.startswith('dedo') and n[-1] in op['quieto'])
             t = 1 if op['quieto'] != 'ed' else .8
             q = [({n: (r[n].slerp(p0[n] if r[n].dot(p0[n]) >= 0 else -p0[n], 1 if n.startswith(('dedo', 'mao')) else t) if quieto(n) else r[n]) for n in r}, z) for r, z in q]
-        if op.get('carro'):
-            q = no_carro(q, op, E)
+        if op.get('senta'):
+            q = sentar(q, op, E)
         if op.get('teclado'):
             q = no_teclado(q, E)
         if op.get('fala'):
