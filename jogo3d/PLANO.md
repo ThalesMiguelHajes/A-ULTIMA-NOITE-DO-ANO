@@ -19,10 +19,10 @@ como andar, no que pode tocar e o que está tentando fazer agora.
 
 ## 2. Como se joga
 
-| Ação | Celular (em pé) | PC |
+| Ação | Celular (deitado) | PC |
 |---|---|---|
-| Olhar | arrastar o dedo | mouse |
-| Andar | direcional que surge sob o polegar, na parte de baixo | WASD |
+| Olhar | polegar direito arrasta | mouse |
+| Andar | polegar esquerdo, direcional que surge onde ele toca | WASD |
 | Tocar/examinar | tocar no objeto, ou no botão que aparece | E ou clique |
 
 - O que dá para usar ganha contorno e nome quando está no centro da visão e perto.
@@ -38,11 +38,11 @@ Objetivo que o jogador entende: **fazer Beatriz notar você.**
 |---|---|---|
 | 1 | Escuro. Um tique-taque. A sala aparece. "Esse relógio…" | olhar |
 | 2 | Chegar perto do relógio atrás do balcão. Ele marca 17h33 | andar |
-| 3 | O computador marca 17h40. "Sete minutos." | examinar e comparar |
+| 3 | O computador marca 17h40. "Sete minutos." Faróis passam na janela | examinar e comparar |
 | 4 | Falar com Beatriz. Ela não reage | ninguém vê você |
 | 5 | Tocar na luminária. Ela pisca, e Beatriz levanta os olhos | **só o que é elétrico responde** |
 | 6 | Fazer o telefone tocar. Ela atende e ouve chiado. "…De novo, não." | usar a regra de propósito |
-| 7 | Vidro quebrando lá fora (17h43). Faróis na janela. A porta destranca | a Parte 2 começa |
+| 7 | Vidro quebrando lá fora (17h43). A porta destranca | a Parte 2 começa |
 
 Não revela: quem ligou o regulador, o número 1.847, nem o socorro na 107.93 (ciclo 03).
 
@@ -72,12 +72,13 @@ Cada parte só começa quando a anterior estiver **jogada no celular e aprovada*
 |---|---|
 | Modelador 1 | casca do ambiente: paredes, piso, portas, janelas, balcão, luminárias fixas |
 | Modelador 2 | objetos que contam a história e personagens provisórios (bola e elipse) |
-| Pesquisador | modelos, texturas e sons prontos com licença livre, com registro de origem |
+| Pesquisador | modelos e texturas prontos com licença livre, com registro de origem |
+| Som | chuva, motor, zumbidos e chiado por código; prepara as gravações |
 | Claude (principal) | controle em 1ª pessoa, interação, roteiro, iluminação, integração, APK |
-| Você | direção, história, teste no celular |
+| Você | direção, história, teste no celular, gravações do Pixabay (`PEDIDOS-DE-AUDIO.md`) |
 
 ## 7. Em aberto
 
-1. Celular em pé ou deitado. Mantido **em pé**, como você pediu; em primeira pessoa isso
-   estreita a visão lateral, então a Parte 1 serve também para julgar isso.
-2. Nome e passado do protagonista.
+1. Nome e passado do protagonista.
+
+Decidido: celular **deitado** (horizontal).
