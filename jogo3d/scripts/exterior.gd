@@ -31,7 +31,7 @@ func _montar() -> void:
 	Pecas.por(self, "exterior/mata_fundo", Vector3.ZERO)
 
 	# o carro detalhado de perto e o simples de longe; a colisão vem no modelo
-	for v in [["objetos/carro_fora", 0.0, 15.0], ["objetos/carro_fora_longe", 15.0, 0.0]]:
+	for v in [["objetos/carro_fora", 0.0, 9.0], ["objetos/carro_fora_longe", 9.0, 0.0]]:
 		var c := Pecas.por(self, v[0], Mundo.CARRO)
 		for g: GeometryInstance3D in c.find_children("*", "GeometryInstance3D", true, false):
 			g.visibility_range_begin = v[1]
