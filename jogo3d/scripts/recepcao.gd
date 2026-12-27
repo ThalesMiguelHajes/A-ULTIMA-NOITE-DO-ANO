@@ -357,6 +357,6 @@ func _usar_telefone() -> void:
 	if fone:
 		fone.visible = true
 	if noite == Estado.noites:
-		b.ir([Vector3(1.3, 0, -2.0)])
+		b.ir([Vector3(1.53, 0, -1.61)])
 	b.ocupada = false
 	_em_cena = false

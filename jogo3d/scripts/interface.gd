@@ -5,6 +5,7 @@ extends CanvasLayer
 ## Nunca diz o que fazer nem para onde ir.
 
 signal botao_usar
+signal fala_comecou(quem: String)       # vazio quando ninguém fala
 
 const AMBAR := Color("#e8b75c")
 const FRIO := Color("#9fd4cf")
@@ -187,11 +188,13 @@ func _proxima() -> void:
 	if _fila.is_empty():
 		_legenda.text = ""
 		_quem.text = ""
+		fala_comecou.emit("")
 		return
 	_falando = true
 	var l: Dictionary = _fila[0]
 	_legenda.text = l["texto"]
 	_quem.text = str(l["quem"]).to_upper()
+	fala_comecou.emit(str(l["quem"]))
 	if _tw_fala:
 		_tw_fala.kill()
 	_tw_fala = create_tween()

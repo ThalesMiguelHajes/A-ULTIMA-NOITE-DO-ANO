@@ -111,7 +111,7 @@ func _montar_carro() -> void:
 		a.position = lugar.position if lugar else padrao[i]
 		a.rotation.y = PI
 		if pronto:
-			a.parada = "dirigindo" if i == 0 else "sentado"
+			a.parada = "dirigindo" if i == 0 else "sentado_carro"
 			a.position.y -= 0.45                 # o clipe senta a 0,45 m do chão
 		elif not Pecas.existe("personagens/agente_sentado"):
 			a.scale = Vector3(0.8, 0.45, 0.8)

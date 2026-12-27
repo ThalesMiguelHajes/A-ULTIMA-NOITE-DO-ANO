@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ceo16qwk7hk0j"
-path="res://.godot/imported/agente.glb-2963db51f5b6e1d5956127d0fcfc57b7.scn"
+uid="uid://cvux8xtkoxw72"
+path="res://.godot/imported/agnes.glb-496d2d450e04bc211ae2e8f71498ecc2.scn"
 
 [deps]
 
-source_file="res://modelos/personagens/agente.glb"
-dest_files=["res://.godot/imported/agente.glb-2963db51f5b6e1d5956127d0fcfc57b7.scn"]
+source_file="res://modelos/personagens/agnes.glb"
+dest_files=["res://.godot/imported/agnes.glb-496d2d450e04bc211ae2e8f71498ecc2.scn"]
 
 [params]
 

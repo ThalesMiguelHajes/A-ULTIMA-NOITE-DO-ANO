@@ -71,6 +71,9 @@ func _ready() -> void:
 
 	jogador.usar.connect(func(): if foco_id != "": usar(foco_id))
 	jogador.tocou_na_tela.connect(_toque)
+	ui.fala_comecou.connect(func(quem: String):
+		for p: Pessoa in pessoas.values():
+			p.falando = quem.to_lower().replace("í", "i") == p.id)
 	ui.botao_usar.connect(func(): if foco_id != "": usar(foco_id))
 	Estado.minuto_mudou.connect(_minuto)
 	Estado.recomecou.connect(_fim_da_noite)
@@ -217,14 +220,13 @@ func _montar_pessoas() -> void:
 			p.rotina.append(d)
 		return p
 
-	var tela := Vector3(1.25, 0, -1.0)
 	R.call("beatriz", "beatriz", [
-		[1060, "r_balcao", null, tela, {"parada": "digitar"}],
+		[1060, "r_balcao", Vector3(1.53, 0, -1.61), Vector3(1.107, 0, -0.70), {"parada": "digitar"}],
 		[1100, "e_meio", Vector3(-2.3, 0, -6.1), Vector3(-3.6, 0, -6.66)],
 		[1155, "v_fim", null, null, some],
 		[1180, "l_norte", Vector3(10.5, 0, -2.6), Vector3(8.7, 0, -0.6)],
 		[1213, "e_meio", Vector3(-2.3, 0, -6.1), Vector3(-3.6, 0, -6.66)],
-		[1290, "r_balcao", null, tela, {"parada": "digitar"}],
+		[1290, "r_balcao", Vector3(1.53, 0, -1.61), Vector3(1.107, 0, -0.70), {"parada": "digitar"}],
 		[1324, "e_meio", null, Vector3(-1.4, 0, -5.0)],
 		[1363, "r_balcao", null, Vector3(-2.2, 0, 3)],
 		[1386, "v_fim", null, null, some]])

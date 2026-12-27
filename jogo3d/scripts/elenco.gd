@@ -3,18 +3,19 @@ extends RefCounted
 ## Clipes de cada pessoa. Todos vêm de modelos/personagens/animacoes.glb, no mesmo esqueleto.
 
 const PESSOAS := {
-	"beatriz": {"parado": "parado_f1", "andar": "andar_f1", "falar": "falar_f1", "digitar": "digitar"},
-	"osvaldo": {"parado": "parado_m1", "andar": "andar_m1", "falar": "falar_m1", "acenar": "acenar"},
-	"livia": {"parado": "parado_f2", "andar": "andar_f2", "falar": "falar_f2"},
-	"livia_trabalho": {"parado": "parado_f2", "andar": "andar_f2", "falar": "falar_f2"},
-	"mauro": {"parado": "parado_m2", "andar": "andar_m2", "falar": "falar_m2"},
-	"helena": {"parado": "parado_f3", "andar": "andar_f1", "falar": "falar_f1"},
-	"gustavo": {"parado": "parado_m3", "andar": "andar_m3", "falar": "falar_m3"},
-	"kim": {"parado": "parado_m4", "andar": "andar_m2", "falar": "falar_m2", "sentado": "sentado_m2"},
-	"kaio": {"parado": "parado_m5", "andar": "andar_m3", "falar": "falar_m2", "sentado": "sentado_m1", "dirigindo": "dirigindo"},
-	"leroy": {"parado": "parado_m3", "andar": "andar_m2", "falar": "falar_m3", "sentado": "sentado_m2"},
-	"caio": {"parado": "parado_m2", "andar": "andar_m3", "falar": "falar_m2", "sentado": "sentado_m1"},
-	"agnes": {"parado": "parado_f4", "andar": "andar_f2", "falar": "falar_f2", "sentado": "sentado_f1"}}
+	"beatriz": {"parado": "parado_f1", "andar": "andar_f1", "falar": "falar_f1", "digitar": "digitar", "sentado": "sentado_f1"},
+	"osvaldo": {"parado": "parado_m1", "andar": "andar_m1", "falar": "falar_m1", "acenar": "acenar", "sentado": "sentado_m1"},
+	"livia": {"parado": "parado_f2", "andar": "andar_f2", "falar": "falar_f2", "sentado": "sentado_f1"},
+	"livia_trabalho": {"parado": "parado_f2", "andar": "andar_f2", "falar": "falar_f2", "sentado": "sentado_f1"},
+	"mauro": {"parado": "parado_m2", "andar": "andar_m2", "falar": "falar_m2", "sentado": "sentado_m1"},
+	"helena": {"parado": "parado_f3", "andar": "andar_f1", "falar": "falar_f1", "sentado": "sentado_f1"},
+	"gustavo": {"parado": "parado_m3", "andar": "andar_m3", "falar": "falar_m3", "sentado": "sentado_m1"},
+	"kim": {"parado": "parado_m4", "andar": "andar_m2", "falar": "falar_m2", "sentado": "sentado_m2", "sentado_carro": "carro_m2"},
+	"kaio": {"parado": "parado_m5", "andar": "andar_m3", "falar": "falar_m2", "sentado": "sentado_m1", "sentado_carro": "carro_m1", "dirigindo": "dirigindo"},
+	"leroy": {"parado": "parado_m3", "andar": "andar_m2", "falar": "falar_m3", "sentado": "sentado_m2", "sentado_carro": "carro_m2"},
+	"caio": {"parado": "parado_m2", "andar": "andar_m3", "falar": "falar_m2", "sentado": "sentado_m1", "sentado_carro": "carro_m1"},
+	"agnes": {"parado": "parado_f4", "andar": "andar_f2", "falar": "falar_f2", "sentado": "sentado_f1", "sentado_carro": "carro_f1"}}
+## sentado: cadeira ou sofá. sentado_carro e dirigindo: o piso do SUV é quase na altura do banco. Nos três, assento a 0,45 m da origem.
 ## Metros por segundo de cada passo, para o pé não escorregar.
 const PASSOS := {"andar_f1": 1.22, "andar_f2": 1.33, "andar_m1": 0.82, "andar_m2": 1.01, "andar_m3": 1.05}
 static var _clipes: AnimationLibrary

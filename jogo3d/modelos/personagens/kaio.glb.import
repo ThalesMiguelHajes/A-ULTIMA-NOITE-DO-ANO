@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bbk78gi4q5bk5"
-path="res://.godot/imported/agente_sentado.glb-7cbbdafeed3e4a1f78b4a2ac14b08911.scn"
+uid="uid://brm1xa555m77m"
+path="res://.godot/imported/kaio.glb-3157f460d49214a986f68bb7bed97ae7.scn"
 
 [deps]
 
-source_file="res://modelos/personagens/agente_sentado.glb"
-dest_files=["res://.godot/imported/agente_sentado.glb-7cbbdafeed3e4a1f78b4a2ac14b08911.scn"]
+source_file="res://modelos/personagens/kaio.glb"
+dest_files=["res://.godot/imported/kaio.glb-3157f460d49214a986f68bb7bed97ae7.scn"]
 
 [params]
 

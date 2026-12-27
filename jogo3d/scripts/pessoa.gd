@@ -21,6 +21,7 @@ var _corpo: Node3D
 var _modelo := ""
 var _cor := Color.WHITE
 var _ritmo := 1.0
+var falando := false                 # dizendo a legenda que está na tela
 var _t := randf() * 10.0
 var _base_y := 0.0
 
@@ -159,6 +160,8 @@ func _process(delta: float) -> void:
 		_virar_para(rotina[_etapa].get("olha", Vector3.INF), 3.0 * delta)
 	if _anim:
 		var c := "andar" if andando() else _pose()
+		if falando and c == "parado":
+			c = "falar"
 		if not _anim.has_animation(c):
 			c = "parado"
 		if _anim.current_animation != c and _anim.current_animation != "acenar":
