@@ -23,14 +23,6 @@ def fonte(nome, corte=None, limiar=-30):
     return aparar(x / np.abs(x).max(), limiar=limiar)
 
 
-def relogio():
-    for nome, vel, corte in (("relogio_tique", 1.0, 5200), ("relogio_taque", 0.84, 3400)):
-        x = fonte("relogio_bart/x/ticking clock - tick1.wav", corte, -20)
-        x = signal.resample(x, int(len(x) / vel))[: int(0.12 * SR)]
-        x += 0.10 * modos(1, [(410 * vel, 1, 0.03), (890 * vel, 0.5, 0.015)])[: len(x)]  # caixa de madeira
-        finalizar(nome, x, -30)
-
-
 def telefone():
     r = rng("telefone")
     # Martelo entre dois sinos, 20 idas e voltas por segundo durante 1 s; depois os sinos morrem.
@@ -84,4 +76,4 @@ def passos():
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    relogio(), telefone(), vidro(), porta(), passos()
+    telefone(), vidro(), porta(), passos()

@@ -22,6 +22,7 @@ func por(nome: String, onde := Vector3.INF, db := 0.0, laco := false, alcance :=
 		p.max_distance = alcance * 12.0
 	p.stream = st
 	p.volume_db = db
+	p.max_polyphony = 3                      # uma batida não corta a cauda da anterior
 	add_child(p)
 	_tocadores[nome] = p
 

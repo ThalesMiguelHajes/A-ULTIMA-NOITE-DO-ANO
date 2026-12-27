@@ -164,6 +164,7 @@ func _montar_sons() -> void:
 	var tel := _telefone.position
 	s.por("relogio_tique", Vector3(0.4, 1.9, -2.8), 6)
 	s.por("relogio_taque", Vector3(0.4, 1.9, -2.8), 6)
+	s.por("relogio_bate", Vector3(0.4, 1.9, -2.8), 4, false, 5.0)
 	s.por("ambiente_sala", Vector3(0, 1, 0), 6, true, 2.5)
 	s.por("corrente_zumbido", Vector3(-0.35, 1.4, -1.1), -10, true, 1.2)
 	s.por("luminaria_falha", Vector3(-0.35, 1.4, -1.1))
@@ -218,6 +219,8 @@ func situar(minuto: int) -> void:
 func no_minuto(minuto: int) -> void:
 	_tela_hora.text = Estado.hora_texto()
 	_tela_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if (minuto - 7) % 60 == 0 and minuto > Estado.INICIO:
+		_bater_horas(((minuto - 7) / 60 - 1) % 12 + 1)
 	match minuto:
 		1070:                                    # 17h50: no meio de uma frase, Beatriz olha para você
 			if mundo.jogador.position.z < 3.0:
@@ -227,6 +230,16 @@ func no_minuto(minuto: int) -> void:
 		1363:                                    # 22h43: queda de energia
 			energia = false
 			_acender()
+
+
+## O relógio bate as horas dele: sete minutos depois de todo mundo.
+func _bater_horas(vezes: int) -> void:
+	var noite := Estado.noites
+	for i in vezes:
+		if noite != Estado.noites or not mundo.jogando:
+			return
+		mundo.sons.toca("relogio_bate")
+		await get_tree().create_timer(2.0, false).timeout
 
 
 func _process(delta: float) -> void:

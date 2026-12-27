@@ -6,14 +6,13 @@ O nome do arquivo não importa: diga o número do pedido.
 
 | Nº | Som | Busque por | Como deve ser |
 |---|---|---|---|
-| 1 | Relógio de pêndulo | `grandfather clock ticking` | lento, madeira, sem música, 10 s ou mais. **O mais importante: é o que guia o jogador** |
-| 2 | Telefone antigo | `old rotary phone ringing` | campainha mecânica, sem voz |
-| 3 | Tirar e pôr o fone | `phone pick up hang up` | curto, seco |
-| 4 | Taças quebrando | `glass breaking` | várias taças; eu abafo para parecer lá fora |
-| 5 | Porta destrancando e abrindo | `old door unlock open creak` | madeira, rangido discreto |
-| 6 | Passos | `footsteps wood floor` | devagar, uma pessoa, 5 passos ou mais |
+| 1 | Telefone antigo | `old rotary phone ringing` | campainha mecânica, sem voz |
+| 2 | Tirar e pôr o fone | `phone pick up hang up` | curto, seco |
+| 3 | Taças quebrando | `glass breaking` | várias taças; eu abafo para parecer lá fora |
+| 4 | Porta destrancando e abrindo | `old door unlock open creak` | madeira, rangido discreto |
+| 5 | Passos | `footsteps wood floor` | devagar, uma pessoa, 5 passos ou mais |
 
-Chuva, carro chegando, zumbido elétrico, lâmpada falhando, chiado e sons de interface são
+Relógio de pêndulo, chuva, carro chegando, zumbido elétrico, lâmpada falhando, chiado e sons de interface são
 feitos por código.
 
 ## Licença
