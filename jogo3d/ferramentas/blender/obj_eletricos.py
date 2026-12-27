@@ -201,7 +201,7 @@ def luminaria():
     p.torno(fora, verde, 28, c)
     dentro = [(r - .003 if r > .02 else 0, y - .003) for r, y in fora[:5]]
     dentro[0] = (.091, -.098)
-    p.torno([(0, -.012)] + [(r, y) for r, y in reversed(dentro[:-1])], 'mat_ceramica', 28, c)
+    p.torno([(0, -.012)] + [(r, y) for r, y in reversed(dentro[:-1])], 'mat_ceramica', 28, c, avesso=True)
     p.torno([(.091, -.098), (.0965, -.100), (.0965, -.095), (.094, -.094)], LAT, 28, c)
     p.torno([(0, -.034), (.013, -.034), (.013, -.008), (0, -.008)], LAT, 12, c)
     # interruptor na base e fio

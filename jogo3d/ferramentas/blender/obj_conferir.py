@@ -20,7 +20,14 @@ def carregar(arq):
     nova_cena()
     bpy.ops.import_scene.gltf(filepath=arq)
     bpy.context.view_layer.update()
-    return [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    for o in bpy.context.scene.objects:
+        if o.type == 'EMPTY':
+            l = o.matrix_world.translation
+            print(f'   marcador {o.name} ({l.x:.3f}, {l.z:.3f}, {-l.y:.3f})')
+        elif 'colonly' in o.name:
+            o.hide_render = True
+    return [o for o in obs if 'colonly' not in o.name]
 
 
 def medir(arq, obs):
@@ -112,7 +119,7 @@ def main():
         obs = carregar(arq)
         mn, mx = medir(arq, obs)
         nome = os.path.basename(arq)[:-4]
-        parede = nome in ('relogio', 'quadro_chaves', 'mapa_turistico')
+        parede = nome in ('relogio', 'quadro_chaves', 'mapa_turistico', 'tomada')
         vistas = [(0, 0 if parede else 12, 1), (35, 12 if parede else 28, 1)]
         for v in filter(None, op.split(';')):
             n = [float(x) for x in v.split(',')]

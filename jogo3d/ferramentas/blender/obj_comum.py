@@ -141,7 +141,7 @@ class Peca:
                 laco[self.uv].uv = ((c.z, c.y), (c.x, c.z), (c.x, c.y))[eixo]
 
     # ---- formas ----
-    def caixa(self, centro, medida, mat, chanfro=0.0, matriz=None, sem=()):
+    def caixa(self, centro, medida, mat, chanfro=0.0, matriz=None, sem=(), seg=1):
         """Caixa alinhada aos eixos. chanfro em metros. sem: lados a omitir ('y-', 'z-'...)."""
         x, y, z = (m / 2 for m in medida)
         m = (matriz or Matrix.Identity(4)) @ mover(*centro)
@@ -153,15 +153,17 @@ class Peca:
         c = min(chanfro, x * .95, y * .95, z * .95)
         t = bmesh.new()
         bmesh.ops.create_cube(t, size=1, matrix=Matrix.Diagonal((2 * x, 2 * y, 2 * z, 1)))
-        bmesh.ops.bevel(t, geom=t.edges[:], offset=c, segments=1, affect='EDGES', profile=0.5)
+        bmesh.ops.bevel(t, geom=t.edges[:], offset=c, segments=seg, affect='EDGES', profile=0.5)
         t.verts.index_update()
         v = [tuple(p.co) for p in t.verts]
         f = [[p.index for p in q.verts] for q in t.faces]
         t.free()
         return self._juntar(v, f, mat, m)
 
-    def torno(self, perfil, mat, seg=24, matriz=None, escala=(1, 1), fechar=False):
-        """Gira o perfil [(raio, y)] em torno de Y. escala achata X e Z. fechar: perfil em anel."""
+    def torno(self, perfil, mat, seg=24, matriz=None, escala=(1, 1), fechar=False, avesso=False):
+        """Gira o perfil [(raio, y)] em torno de Y. escala achata X e Z.
+
+        fechar: perfil em anel. avesso: perfil descrito de cima para baixo, para ver por dentro."""
         verts, aneis = [], []
         for r, y in perfil:
             if r <= 1e-6:
@@ -181,7 +183,7 @@ class Peca:
                 q = [k for n, k in enumerate(q) if k not in q[:n]]
                 if len(q) > 2:
                     faces.append(q)
-        aberto = perfil[0][0] > 1e-6 and perfil[-1][0] > 1e-6 and not fechar
+        aberto = avesso or perfil[0][0] > 1e-6 and perfil[-1][0] > 1e-6 and not fechar
         # perfil de baixo para cima com raio à direita: a ordem acima já aponta para fora
         return self._juntar(verts, faces, mat, matriz, recalcular=not aberto)
 
@@ -228,8 +230,10 @@ class Peca:
             self._juntar(verts[-lados:], [tuple(range(lados))], mat, recalcular=False)
         return novas
 
-    def forma(self, contornos, espessura, mat, matriz=None, chanfro=0.0, res=1, fundo=False):
-        """Desenho plano no XY (com furos), extrudado para +Z. Costas omitidas, salvo fundo=True."""
+    def forma(self, contornos, espessura, mat, matriz=None, chanfro=0.0, fundo=False, funcao=None, inverter=False):
+        """Desenho plano no XY (com furos), extrudado para +Z. Costas omitidas, salvo fundo=True.
+
+        funcao dobra o resultado (recebe e devolve um ponto); inverter vira as faces se ela espelhar."""
         c = bpy.data.curves.new('tmp', 'CURVE')
         c.dimensions = '2D'
         c.fill_mode = 'BOTH' if fundo else 'FRONT'
@@ -239,9 +243,9 @@ class Peca:
             for q, (x, y) in zip(s.points, pts):
                 q.co = (x, y, 0, 1)
             s.use_cyclic_u = True
-        return self._curva(c, espessura, mat, matriz, chanfro)
+        return self._curva(c, espessura, mat, matriz, chanfro, funcao, inverter)
 
-    def _curva(self, c, espessura, mat, matriz, chanfro=0.0, funcao=None):
+    def _curva(self, c, espessura, mat, matriz, chanfro=0.0, funcao=None, inverter=False):
         c.extrude = max(0, espessura / 2 - chanfro)
         c.bevel_depth = chanfro
         c.bevel_resolution = 0
@@ -260,6 +264,8 @@ class Peca:
         # a frente da curva preenchida precisa olhar para +Z
         topo = max(bm.faces, key=lambda q: (q.calc_center_median().z, q.calc_area()))
         if topo.normal.z < 0:
+            f = [list(reversed(q)) for q in f]
+        if inverter:
             f = [list(reversed(q)) for q in f]
         bm.free()
         bpy.data.objects.remove(ob)
@@ -300,6 +306,16 @@ class Peca:
             f += [tuple(range(n)), tuple(range(len(v) - n, len(v)))]
         return self._juntar(v, f, mat, matriz, liso=liso)
 
+    def grade(self, f, nu, nv, mat, inverter=False, uv_inteiro=False, matriz=None):
+        """Superfície f(u, v) com u e v de 0 a 1. Frente: du x dv. uv_inteiro: UV de 0 a 1."""
+        v = [f(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]
+        n = nu + 1
+        fs = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(nv) for i in range(nu)]
+        if inverter:
+            fs = [tuple(reversed(q)) for q in fs]
+        uvs = [[((k % n) / nu, (k // n) / nv) for k in q] for q in fs] if uv_inteiro else None
+        return self._juntar(v, fs, mat, matriz, liso=True, uvs=uvs, recalcular=False)
+
     # ---- fim ----
     def objeto(self, origem=(0, 0, 0), angulo=50):
         """Cria o objeto no Blender com a origem pedida (coordenadas do Godot)."""
@@ -334,6 +350,31 @@ def circulo(r, seg, cx=0, cy=0, inicio=0):
              cy + r * math.cos(inicio + 2 * math.pi * i / seg)) for i in range(seg)]
 
 
+def posicionar(ob, x, y, z, graus_x=0.0, graus_y=0.0):
+    """Põe um objeto na posição e giro dados em eixos do Godot (o giro fica no nó)."""
+    ob.location = (x, -z, y)
+    ob.rotation_mode = 'QUATERNION'
+    m = GODOT_PARA_BLENDER @ rot(x=graus_x, y=graus_y) @ GODOT_PARA_BLENDER.inverted()
+    ob.rotation_quaternion = m.to_quaternion()
+    return ob
+
+
+def vazio(nome, x, y, z, graus_y=0.0):
+    """Marcador sem malha (Node3D no Godot)."""
+    ob = bpy.data.objects.new(nome, None)
+    bpy.context.scene.collection.objects.link(ob)
+    return posicionar(ob, x, y, z, graus_y=graus_y)
+
+
+def colisao(nome, centro, medida):
+    p = Peca(nome + '-convcolonly')
+    p.caixa(centro, medida, 'mat_preto')
+    ob = p.objeto()
+    ob.modifiers.clear()
+    ob.data.materials.clear()
+    return ob
+
+
 def exportar(arquivo, pasta=SAIDA_OBJETOS):
     os.makedirs(pasta, exist_ok=True)
     caminho = os.path.join(pasta, arquivo)
@@ -342,6 +383,8 @@ def exportar(arquivo, pasta=SAIDA_OBJETOS):
                               export_image_format='JPEG', export_image_quality=88)
     tri = 0
     for ob in bpy.data.objects:
+        if ob.type != 'MESH' or 'colonly' in ob.name:
+            continue
         me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
         me.calc_loop_triangles()
         tri += len(me.loop_triangles)

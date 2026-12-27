@@ -184,7 +184,37 @@ def mapa(destino):
     im.save(destino, optimize=True)
 
 
+def cartao(destino):
+    """Cartão de visita da pousada, 512 x 300. O código é só desenho: não leva a lugar nenhum."""
+    im = papel(512, 300, (240, 230, 206), 12, 10)
+    d = ImageDraw.Draw(im)
+    marrom, vinho = (74, 46, 28), (122, 48, 38)
+    f = lambda t, c=CAL: ImageFont.truetype(c, t)
+    d.rectangle((12, 12, 499, 287), outline=vinho, width=3)
+    araucaria(d, 72, 132, 96)
+    d.text((132, 56), 'Pousada', font=f(34, CAL_I), fill=marrom, anchor='lm')
+    d.text((132, 98), 'Vale do Cedro', font=f(46), fill=vinho, anchor='lm')
+    d.line((40, 148, 472, 148), fill=marrom, width=2)
+    d.text((40, 184), 'Recepção', font=f(32), fill=marrom, anchor='lm')
+    d.text((40, 222), 'Precisando de algo,', font=f(25, CAL_I), fill=marrom, anchor='lm')
+    d.text((40, 252), 'mande mensagem.', font=f(25, CAL_I), fill=marrom, anchor='lm')
+    rng, n, c = random.Random(106), 17, 7
+    x0, y0 = 352, 162
+    for i in range(n):
+        for j in range(n):
+            canto = any(a <= i < a + 5 and b <= j < b + 5 for a, b in ((0, 0), (n - 5, 0), (0, n - 5)))
+            if not canto and rng.random() < .48:
+                d.rectangle((x0 + i * c, y0 + j * c, x0 + i * c + c - 1, y0 + j * c + c - 1), fill=(30, 24, 20))
+    for a, b in ((0, 0), (n - 5, 0), (0, n - 5)):
+        x, y = x0 + a * c, y0 + b * c
+        d.rectangle((x, y, x + 5 * c - 1, y + 5 * c - 1), fill=(30, 24, 20))
+        d.rectangle((x + 6, y + 6, x + 5 * c - 7, y + 5 * c - 7), fill=(240, 230, 206))
+        d.rectangle((x + 12, y + 12, x + 5 * c - 13, y + 5 * c - 13), fill=(30, 24, 20))
+    im.save(destino, optimize=True)
+
+
 if __name__ == '__main__':
     import sys
     livro(sys.argv[1] + '/livro.png')
     mapa(sys.argv[1] + '/mapa.png')
+    cartao(sys.argv[1] + '/cartao.png')
