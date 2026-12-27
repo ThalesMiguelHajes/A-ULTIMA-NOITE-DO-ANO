@@ -14,6 +14,9 @@ var _braco: Node3D
 func _ready() -> void:
 	_montar()
 	_objetos()
+	# só a recepção tem luz com sombra; nada de fora precisa entrar nela
+	for g in find_children("*", "GeometryInstance3D", true, false):
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mundo.sons.por("vidro_quebra", Vector3(-1.2, 0.3, 4.3), 6, false, 6.0)
 
 
@@ -130,6 +133,7 @@ func _mata() -> void:
 				mi.multimesh = mm
 				mi.material_override = f.get_active_material(0)
 				mi.visibility_range_end = 110.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(mi)
 		no.free()
 

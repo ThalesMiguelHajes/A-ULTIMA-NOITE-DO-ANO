@@ -32,6 +32,7 @@ var _ceu := DirectionalLight3D.new()
 var _chuva := GPUParticles3D.new()
 var _lanterna := SpotLight3D.new()
 var _lugar := ""
+var _dentro := 0.0                   # 0 fora, 1 dentro da casa: menos luz do céu e neblina
 var _andou_som := 0.0
 
 
@@ -135,6 +136,7 @@ func situar_tudo() -> void:
 		p.situar(Estado.hora())
 	exterior.situar(Estado.hora())
 	recepcao.situar(Estado.hora())
+	_dentro = 1.0 if jogador.global_position.z < 3.0 else 0.0
 	_aplicar_clima(Estado.minuto)
 
 
@@ -224,7 +226,6 @@ func _montar_clima() -> void:
 	add_child(we)
 	_ceu.rotation_degrees = Vector3(-62, 35, 0)
 	_ceu.light_color = Color("#b9c8dc")
-	_ceu.light_cull_mask = 0xFFFFF & ~2          # camada 2: interiores, sem luz do céu
 	add_child(_ceu)
 
 	var pm := ParticleProcessMaterial.new()
@@ -264,8 +265,9 @@ func _aplicar_clima(minuto: float) -> void:
 	_env.fog_light_color = ceu
 	_env.fog_density = lerpf(a[3], b[3], t)
 	_env.ambient_light_color = Color(a[1]).lerp(Color(b[1]), t)
-	_env.ambient_light_energy = lerpf(a[2], b[2], t)
-	_ceu.light_energy = lerpf(a[4], b[4], t)
+	_env.ambient_light_energy = lerpf(a[2], b[2], t) * lerpf(1.0, 0.5, _dentro)
+	_env.fog_density *= lerpf(1.0, 0.25, _dentro)
+	_ceu.light_energy = lerpf(a[4], b[4], t) * lerpf(1.0, 0.15, _dentro)
 
 
 func coberto(p: Vector3) -> bool:
@@ -274,7 +276,8 @@ func coberto(p: Vector3) -> bool:
 
 # ---------------------------------------------------------------- a cada quadro
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_dentro = move_toward(_dentro, 1.0 if jogador.global_position.z < 3.0 else 0.0, delta * 1.2)
 	_aplicar_clima(Estado.minuto)
 	var p := jogador.global_position
 	var dentro := coberto(p)

@@ -104,18 +104,22 @@ func _jogar() -> void:
 	ok(Estado.hora() == 1060, "controle às 17h40")
 	await espera(2.0)
 	await foto("chegada")
-	await andar(Vector3(-2.2, 0, 18))
+	await andar(Vector3(-2.6, 0, 19.5))
 	await tocar("pneus", "p-pneus")
 	await andar(Vector3(-3.2, 0, 13.8))
 	await tocar("pinhas", "p-pinha")
+	await virar(Vector3(2, 1.5, 3))
+	await espera(3.0)
 	await foto("estacionamento")
 	await andar(Vector3(-2.2, 0, 8.4))
+	await virar(Vector3(-2.2, 1.4, 3))
 	await foto("escada")
 	await andar(Vector3(-2.2, 0, 5.4))
 	ok(absf(mundo.jogador.position.y) < 0.06, "subiu a escada (y=%.2f)" % mundo.jogador.position.y)
 	while Estado.hora() < 1064:
 		await get_tree().process_frame
 	await tocar("taca", "p-taca")
+	await virar(Vector3(9, 1.0, 4.4))
 	await foto("varanda")
 	await andar(Vector3(8.0, 0, 5.2))
 	await tocar("banquinho", "p-frequencias")
@@ -123,7 +127,7 @@ func _jogar() -> void:
 	await virar(Vector3(0, 1.2, 30))
 	await foto("varanda-fora")
 	await andar(Vector3(-2.2, 0, 4.4))
-	if not mundo.recepcao.porta_aberta:
+	while not mundo.recepcao.porta_aberta:
 		await tocar("porta")
 		await espera(0.8)
 	await andar(Vector3(-2.2, 0, 2.0))

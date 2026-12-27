@@ -21,6 +21,8 @@ var _t := 0.0
 var _seg := -1
 var _porta_pedida := 0.0             # segundos que a porta ainda fica aberta
 var _em_cena := false
+var _lampadas: Array = []
+var _apagada := StandardMaterial3D.new()
 
 
 func _ready() -> void:
@@ -50,7 +52,11 @@ func _montar_sala() -> void:
 	Pecas.colisao(self, Vector3(1.25, 1.45, 3.08), Vector3(5.9, 3, 0.16))
 	Pecas.por(self, "arquitetura/balcao", Vector3(0.4, 0, -1.1), 0, Vector3(3.6, BASE, 0.65))
 	Pecas.colisao(self, Vector3(0.4, 0.54, -1.1), Vector3(3.6, BASE, 0.65))
-	Pecas.por(self, "arquitetura/lustre", Vector3(0, 2.9, 0.6), 0, Vector3(0.8, 0.4, 0.8), false, "mat_metal_escuro")
+	var lustre := Pecas.por(self, "arquitetura/lustre", Vector3(0, 2.9, 0.6), 0, Vector3(0.8, 0.4, 0.8), false, "mat_metal_escuro")
+	_apagada.albedo_color = Color("#3a352c")
+	var lamp: Node = lustre.find_child("lustre_lampadas", true, false)
+	if lamp:
+		_lampadas.append(lamp)
 	Pecas.por(self, "arquitetura/banco", Vector3(3.65, 0, 0.2), -90, Vector3(1.4, 0.45, 0.5))
 	Pecas.colisao(self, Vector3(3.65, 0.4, 0.2), Vector3(0.5, 0.8, 1.4))
 
@@ -60,7 +66,10 @@ func _montar_objetos() -> void:
 	_relogio = Pecas.por(self, "objetos/relogio", Vector3(0.4, 1.9, -3), 0, Vector3(0.42, 1.25, 0.2), false)
 	var computador := Pecas.por(self, "objetos/computador", Vector3(1.25, BASE, -1.12), 155, Vector3(0.42, 0.42, 0.42))
 	_telefone = Pecas.por(self, "objetos/telefone", Vector3(-0.85, BASE, -1.05), 180, Vector3(0.24, 0.14, 0.22))
-	Pecas.por(self, "objetos/luminaria", Vector3(-0.35, BASE, -1.1), 0, Vector3(0.2, 0.42, 0.2))
+	var lum := Pecas.por(self, "objetos/luminaria", Vector3(-0.35, BASE, -1.1), 0, Vector3(0.2, 0.42, 0.2))
+	var bulbo: Node = lum.find_child("lampada", true, false)
+	if bulbo:
+		_lampadas.append(bulbo)
 	Pecas.por(self, "objetos/livro_hospedes", Vector3(0.35, BASE, -1.0), 0, Vector3(0.44, 0.05, 0.3))
 	Pecas.por(self, "objetos/caneca", Vector3(1.85, BASE, -1.1), 0, Vector3(0.09, 0.1, 0.09))
 	Pecas.por(self, "objetos/vaso_flores", Vector3(-1.22, BASE, -1.15), 0, Vector3(0.14, 0.35, 0.14))
@@ -137,8 +146,10 @@ func _montar_luz() -> void:
 
 func _acender() -> void:
 	_luz_teto.light_energy = 0.75 if energia else 0.0
-	_luz_mesa.light_energy = 0.7 if energia else 0.0
+	_luz_mesa.light_energy = 0.42 if energia else 0.0
 	_tela_hora.get_parent().visible = energia
+	for l in _lampadas:
+		l.material_override = null if energia else _apagada
 	_tela_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
@@ -233,7 +244,7 @@ func _process(delta: float) -> void:
 	# a porta abre para quem passa
 	_porta_pedida -= delta
 	var perto := mundo.alguem_perto(Vector3(-2.2, 0, 3.07), 1.5)
-	var quer := perto or _porta_pedida > 0.0 or (porta_aberta and mundo.jogador.position.distance_to(Vector3(-2.2, 0, 3.07)) < 1.1)
+	var quer := perto or _porta_pedida > 0.0 or (porta_aberta and mundo.jogador.position.distance_to(Vector3(-2.2, 0, 3.07)) < 1.7)
 	if quer != porta_aberta:
 		porta_aberta = quer
 		mundo.sons.toca("porta_abre")
@@ -255,9 +266,9 @@ func falhar_luz(sozinha := false) -> void:
 	for f: Array in FALHA:
 		if f[0] > t:
 			tw.tween_interval(f[0] - t)
-		tw.tween_callback(func(): _luz_mesa.light_energy = 0.9)
+		tw.tween_callback(func(): _luz_mesa.light_energy = 0.6 if energia else 0.0)
 		tw.tween_interval(f[1] - f[0])
-		tw.tween_callback(func(): _luz_mesa.light_energy = 0.03)
+		tw.tween_callback(func(): _luz_mesa.light_energy = 0.02 if energia else 0.0)
 		t = f[1]
 	tw.tween_interval(0.3)
 	tw.tween_callback(_acender)
