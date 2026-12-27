@@ -22,6 +22,10 @@ Como a UV do guia é 1 UV = 1 m, no Godot use `uv1_scale = 1 / metros`.
 | `mat_parede` | [Plastered Wall](https://polyhaven.com/a/plastered_wall) | Amal Kumar | 2,0 m | 0,5 | mais clara e quente |
 | `mat_teto` | [Hinoki Planks](https://polyhaven.com/a/hinoki_planks) | Charlotte Baglioni | 1,89 m | 0,53 | mais escura |
 | `mat_tecido` | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers | 0,27 m | 3,7 (ou 1,85 se cintilar) | cinza tingido de vinho; esticada 2% para ficar quadrada |
+| `mat_cascalho` | [Floor Pebbles 01](https://polyhaven.com/a/floor_pebbles_01) | Rob Tuytel | 2,4 m | — | mais escura e cinza |
+| `mat_terra` | [Brown Mud 03](https://polyhaven.com/a/brown_mud_03) | Rob Tuytel | 2,2 m | — | mais quente |
+| `mat_grama` | [Forrest Ground 01](https://polyhaven.com/a/forrest_ground_01) | Rob Tuytel | 2,6 m | — | cor ajustada |
+| `mat_cor_telha` | [Ceramic Roof 01](https://polyhaven.com/a/ceramic_roof_01) | Rob Tuytel | 3,5 m | — | cor ajustada |
 
 ## Modelos
 

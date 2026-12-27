@@ -13,7 +13,7 @@ const CLIMA := {
 	1110: ["#4a566e", "#7f86a4", 0.55, 0.034, 0.32],
 	1160: ["#1b2233", "#56607f", 0.34, 0.040, 0.10],
 	1290: ["#10141f", "#48506c", 0.28, 0.052, 0.06],
-	1439: ["#0a0c14", "#424a68", 0.24, 0.060, 0.05],
+	1439: ["#0a0c14", "#4a5476", 0.30, 0.060, 0.05],
 }
 
 var jogador := Jogador.new()
@@ -268,7 +268,7 @@ func _aplicar_clima(minuto: float) -> void:
 	_env.fog_light_color = ceu
 	_env.fog_density = lerpf(a[3], b[3], t)
 	_env.ambient_light_color = Color(a[1]).lerp(Color(b[1]), t)
-	_env.ambient_light_energy = lerpf(a[2], b[2], t) * lerpf(1.0, 0.5, _dentro)
+	_env.ambient_light_energy = lerpf(a[2], b[2], t) * lerpf(1.0, 0.5 if recepcao.energia else 1.15, _dentro)
 	_env.fog_density *= lerpf(1.0, 0.25, _dentro)
 	_ceu.light_energy = lerpf(a[4], b[4], t) * lerpf(1.0, 0.15, _dentro)
 
@@ -283,6 +283,8 @@ func _process(delta: float) -> void:
 	_dentro = move_toward(_dentro, 1.0 if jogador.global_position.z < 3.0 else 0.0, delta * 1.2)
 	_aplicar_clima(Estado.minuto)
 	var p := jogador.global_position
+	exterior.zona(p.z < 2.9, p.z > 60.0)
+	recepcao.zona(p.z < 9.0)
 	var dentro := coberto(p)
 	_chuva.global_position = p + Vector3(0, 7.5, 0)
 	if dentro:                                   # de dentro, a chuva cai lá fora

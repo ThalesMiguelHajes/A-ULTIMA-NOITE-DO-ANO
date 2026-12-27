@@ -32,6 +32,7 @@ var t := 0.0
 
 var _carro := Node3D.new()
 var _curva := Curve3D.new()
+var _ate_o_portao := 0.0
 var _feitos := {}
 var _cachorro: Node3D
 var _farois := SpotLight3D.new()
@@ -46,9 +47,13 @@ var _saindo := false
 func _ready() -> void:
 	t = 0.0 if completa else CURTA
 	var c := Exterior.CHAO
-	for p in [Vector3(0, c, 36.0 + VEL * PORTAO), Vector3(0, c, 30)]:
-		_curva.add_point(p)
-	_curva.set_point_out(1, Vector3(0, 0, -7))
+	var z := 36.0 + VEL * PORTAO
+	while z > 36.0:                              # desce a serra acompanhando a estrada
+		var v := Vector3(Exterior.estrada_x(z - 2.0) - Exterior.estrada_x(z + 2.0), Exterior.chao(z - 2.0) - Exterior.chao(z + 2.0), -4.0) * 0.6
+		_curva.add_point(Vector3(Exterior.estrada_x(z), Exterior.chao(z), z), -v, v)
+		z -= 7.5
+	_curva.add_point(Vector3(0, Exterior.chao(33), 33), Vector3(0, 0, 1.5), Vector3(0, 0, -6))
+	_ate_o_portao = _curva.get_baked_length()
 	_curva.add_point(Vector3(-6, c, 19), Vector3(0, 0, 6), Vector3(0, 0, -2))
 	_curva.add_point(Mundo.CARRO)
 	add_child(_carro)
@@ -115,11 +120,10 @@ func _mostrar_estacionado(sim: bool) -> void:
 
 func _distancia(s: float) -> float:
 	var total := _curva.get_baked_length()
-	var d1 := VEL * PORTAO
 	if s <= PORTAO:
-		return minf(VEL * s, total)
+		return _ate_o_portao * s / PORTAO
 	var k := clampf((s - PORTAO) / (PARADA - PORTAO), 0.0, 1.0)
-	return lerpf(d1, total, 1.0 - pow(1.0 - k, 2.0))
+	return lerpf(_ate_o_portao, total, 1.0 - pow(1.0 - k, 2.0))
 
 
 func _mover() -> void:
@@ -131,6 +135,7 @@ func _mover() -> void:
 		var yaw := atan2(-v.x, -v.z)
 		var gira := wrapf(yaw - _carro.rotation.y, -PI, PI)
 		_carro.rotation.y += gira
+		_carro.rotation.x = atan2(v.y, Vector2(v.x, v.z).length())
 		mundo.jogador.rotation.y += gira         # o corpo vira junto com o carro
 	var parado := t > PARADA
 	_tremor = 0.0 if parado else 0.008 * sin(t * 21.0) + 0.012 * sin(t * 5.3)
@@ -163,11 +168,20 @@ func _process(delta: float) -> void:
 		Estado.dar("p-seis")
 	if _uma_vez(27.0, "pinha"):
 		mundo.sons.toca("porta_destranca")
-	if t > 34.5 and t < 42.0:
+	# atravessa a estrada e fica no barranco, olhando o carro passar
+	if t > 34.5 and t < 46.0:
 		_cachorro.visible = true
 		if not _feitos.has("cao"):
-			_feitos["cao"] = _carro.position.z - 24.0
-		_cachorro.position = Vector3(-4.5 + (t - 34.5) * 2.2, Exterior.CHAO, _feitos["cao"])
+			_feitos["cao"] = _carro.position.z - 26.0
+		var z: float = _feitos["cao"]
+		var x := maxf(4.0 - (t - 34.5) * 3.2, -4.4)
+		var barranco := 1.5 * smoothstep(3.7, 8.5, absf(x))
+		_cachorro.position = Vector3(Exterior.estrada_x(z) + x, Exterior.chao(z) + barranco, z)
+		if x > -4.4:
+			_cachorro.rotation.y = -PI / 2
+		else:
+			var ate := _carro.position - _cachorro.position
+			_cachorro.rotation.y = lerp_angle(_cachorro.rotation.y, atan2(ate.x, ate.z), delta * 4.0)
 	else:
 		_cachorro.visible = false
 	# Osvaldo acena duas vezes

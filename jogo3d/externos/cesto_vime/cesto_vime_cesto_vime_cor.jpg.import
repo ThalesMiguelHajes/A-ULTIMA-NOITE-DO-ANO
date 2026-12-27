@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvjegsj3cjmch"
-path="res://.godot/imported/cesto_vime_cesto_vime_cor.jpg-73632af61ae7e90645d69aad8cdbe7f2.ctex"
+path.s3tc="res://.godot/imported/cesto_vime_cesto_vime_cor.jpg-73632af61ae7e90645d69aad8cdbe7f2.s3tc.ctex"
+path.etc2="res://.godot/imported/cesto_vime_cesto_vime_cor.jpg-73632af61ae7e90645d69aad8cdbe7f2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "89e91779477f11a910b333825526400f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://externos/cesto_vime/cesto_vime_cesto_vime_cor.jpg"
-dest_files=["res://.godot/imported/cesto_vime_cesto_vime_cor.jpg-73632af61ae7e90645d69aad8cdbe7f2.ctex"]
+dest_files=["res://.godot/imported/cesto_vime_cesto_vime_cor.jpg-73632af61ae7e90645d69aad8cdbe7f2.s3tc.ctex", "res://.godot/imported/cesto_vime_cesto_vime_cor.jpg-73632af61ae7e90645d69aad8cdbe7f2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

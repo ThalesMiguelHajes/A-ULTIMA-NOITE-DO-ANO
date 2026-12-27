@@ -22,6 +22,8 @@ var _seg := -1
 var _porta_pedida := 0.0             # segundos que a porta ainda fica aberta
 var _em_cena := false
 var _lampadas: Array = []
+var _miudos: Array[Node3D] = []
+var _perto := true
 var _apagada := StandardMaterial3D.new()
 
 
@@ -30,7 +32,30 @@ func _ready() -> void:
 	_montar_objetos()
 	_montar_luz()
 	_montar_sons()
+	_aliviar()
 	Estado.pediu_efeito.connect(func(n): if n == "luz_falha": falhar_luz(true))
+
+
+## Só o que é grande faz sombra, e de longe a sala é só o que se vê pela janela.
+func _aliviar() -> void:
+	for n in get_children():
+		if not n is Node3D or n.scene_file_path == "":
+			continue
+		var nome: String = n.scene_file_path.get_file().get_basename()
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			if not nome in ["balcao", "banco", "poltrona", "cabideiro", "vaso_samambaia"] and not g.name in ["paredes_fora", "vigas", "porta_varanda"]:
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not nome in ["recepcao_casca", "balcao", "lustre", "relogio", "mapa_turistico", "quadro_paisagem", "porta_varanda"]:
+			_miudos.append(n)
+
+
+func zona(perto: bool) -> void:
+	if perto == _perto:
+		return
+	_perto = perto
+	for n in _miudos:
+		n.visible = perto
+	_luz_teto.shadow_enabled = perto
 
 
 func _montar_sala() -> void:
@@ -153,7 +178,7 @@ func _montar_luz() -> void:
 func _acender() -> void:
 	_luz_teto.light_energy = 0.75 if energia else 0.0
 	_luz_mesa.light_energy = 0.42 if energia else 0.0
-	_tela_hora.get_parent().visible = energia
+	_tela_hora.get_parent().modulate = Color.WHITE if energia else Color(0.05, 0.06, 0.07)
 	for l in _lampadas:
 		l.material_override = null if energia else _apagada
 	_tela_vp.render_target_update_mode = SubViewport.UPDATE_ONCE

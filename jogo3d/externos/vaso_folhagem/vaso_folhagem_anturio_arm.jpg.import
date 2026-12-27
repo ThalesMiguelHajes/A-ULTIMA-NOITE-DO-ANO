@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://60pgu4ju88xu"
-path="res://.godot/imported/vaso_folhagem_anturio_arm.jpg-3baee08665430c51059a1e9a3d4dc93e.ctex"
+path.s3tc="res://.godot/imported/vaso_folhagem_anturio_arm.jpg-3baee08665430c51059a1e9a3d4dc93e.s3tc.ctex"
+path.etc2="res://.godot/imported/vaso_folhagem_anturio_arm.jpg-3baee08665430c51059a1e9a3d4dc93e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f9d32a338bd619a1aff68e9a82674203"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://externos/vaso_folhagem/vaso_folhagem_anturio_arm.jpg"
-dest_files=["res://.godot/imported/vaso_folhagem_anturio_arm.jpg-3baee08665430c51059a1e9a3d4dc93e.ctex"]
+dest_files=["res://.godot/imported/vaso_folhagem_anturio_arm.jpg-3baee08665430c51059a1e9a3d4dc93e.s3tc.ctex", "res://.godot/imported/vaso_folhagem_anturio_arm.jpg-3baee08665430c51059a1e9a3d4dc93e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

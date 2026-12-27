@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cji1pp8gfyktq"
-path="res://.godot/imported/pinheiro_galho_abeto_cor.png-48447a3a854b3a2f9f407a85afa499ce.ctex"
+path.s3tc="res://.godot/imported/pinheiro_galho_abeto_cor.png-48447a3a854b3a2f9f407a85afa499ce.s3tc.ctex"
+path.etc2="res://.godot/imported/pinheiro_galho_abeto_cor.png-48447a3a854b3a2f9f407a85afa499ce.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "803ecb2436a6aeda2b770823f712742e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://externos/pinheiro/pinheiro_galho_abeto_cor.png"
-dest_files=["res://.godot/imported/pinheiro_galho_abeto_cor.png-48447a3a854b3a2f9f407a85afa499ce.ctex"]
+dest_files=["res://.godot/imported/pinheiro_galho_abeto_cor.png-48447a3a854b3a2f9f407a85afa499ce.s3tc.ctex", "res://.godot/imported/pinheiro_galho_abeto_cor.png-48447a3a854b3a2f9f407a85afa499ce.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

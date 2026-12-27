@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3g5a0uk3lej4"
-path="res://.godot/imported/cartao_pousada_cartao_pousada.jpg-cdeb3dfb5385fca1d6c06c8c273ab4f9.ctex"
+path.s3tc="res://.godot/imported/cartao_pousada_cartao_pousada.jpg-cdeb3dfb5385fca1d6c06c8c273ab4f9.s3tc.ctex"
+path.etc2="res://.godot/imported/cartao_pousada_cartao_pousada.jpg-cdeb3dfb5385fca1d6c06c8c273ab4f9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "02974df8e59dfe5568b78f4feff08808"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://modelos/objetos/cartao_pousada_cartao_pousada.jpg"
-dest_files=["res://.godot/imported/cartao_pousada_cartao_pousada.jpg-cdeb3dfb5385fca1d6c06c8c273ab4f9.ctex"]
+dest_files=["res://.godot/imported/cartao_pousada_cartao_pousada.jpg-cdeb3dfb5385fca1d6c06c8c273ab4f9.s3tc.ctex", "res://.godot/imported/cartao_pousada_cartao_pousada.jpg-cdeb3dfb5385fca1d6c06c8c273ab4f9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

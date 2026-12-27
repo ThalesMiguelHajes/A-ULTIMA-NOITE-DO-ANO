@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clfhe485d3fak"
-path="res://.godot/imported/quadro_paisagem_quadro_tela_cor.jpg-3c70bca61908a845731191d648519ecb.ctex"
+path.s3tc="res://.godot/imported/quadro_paisagem_quadro_tela_cor.jpg-3c70bca61908a845731191d648519ecb.s3tc.ctex"
+path.etc2="res://.godot/imported/quadro_paisagem_quadro_tela_cor.jpg-3c70bca61908a845731191d648519ecb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "87445472b80c09cce295c2efe524b4a7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://externos/quadro_paisagem/quadro_paisagem_quadro_tela_cor.jpg"
-dest_files=["res://.godot/imported/quadro_paisagem_quadro_tela_cor.jpg-3c70bca61908a845731191d648519ecb.ctex"]
+dest_files=["res://.godot/imported/quadro_paisagem_quadro_tela_cor.jpg-3c70bca61908a845731191d648519ecb.s3tc.ctex", "res://.godot/imported/quadro_paisagem_quadro_tela_cor.jpg-3c70bca61908a845731191d648519ecb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

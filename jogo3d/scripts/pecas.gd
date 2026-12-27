@@ -6,7 +6,10 @@ const COR := {"mat_piso": "#5a3a24", "mat_teto": "#4a3422", "mat_parede": "#c9b5
 	"mat_madeira_clara": "#7d5836", "mat_cascalho": "#6f6d68", "mat_grama": "#3c4a33", "mat_terra": "#4d3b2b",
 	"mat_metal_escuro": "#2d2f33", "mat_planta": "#33472f", "mat_lampada": "#ffd89a"}
 ## Metros cobertos por uma repetição da textura (a UV dos modelos é em metros).
-const METROS := {"mat_madeira_escura": 2.0, "mat_madeira_clara": 1.0, "mat_piso": 2.0, "mat_parede": 2.0, "mat_teto": 1.89, "mat_tecido": 0.54}
+const METROS := {"mat_madeira_escura": 2.0, "mat_madeira_clara": 1.0, "mat_piso": 2.0, "mat_parede": 2.0, "mat_teto": 1.89, "mat_tecido": 0.54,
+	"mat_cascalho": 2.4, "mat_terra": 2.2, "mat_grama": 2.6, "mat_cor_telha": 3.5}
+## Luzes ligadas na tomada: apagam quando a energia cai.
+const ELETRICOS := ["mat_lampada", "mat_janela_acesa"]
 static var _materiais := {}
 
 
@@ -83,6 +86,12 @@ static func material(nome: String, orig: Material = null) -> Material:
 			m.emission_enabled = true
 			m.emission = m.albedo_color
 	m.vertex_color_use_as_albedo = true      # os modelos trazem sombra e tom por tábua
+	if nome == "mat_lampada":
+		m.albedo_color = Color("#ffcf8f")
+		m.emission = Color("#ffa94d")
+		m.emission_energy_multiplier = 0.9
+	if nome == "mat_planta":
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED   # folha tem dois lados
 	var pasta := "res://texturas/%s/" % nome
 	if ResourceLoader.exists(pasta + "cor.jpg"):
 		m.albedo_texture = load(pasta + "cor.jpg")
@@ -96,3 +105,13 @@ static func material(nome: String, orig: Material = null) -> Material:
 	if orig != null:                 # caixa provisória não define o material do jogo
 		_materiais[nome] = m
 	return m
+
+
+static func energia(ligada: bool) -> void:
+	for n: String in ELETRICOS:
+		var m: StandardMaterial3D = _materiais.get(n)
+		if m:
+			if not m.has_meta("cor"):
+				m.set_meta("cor", m.albedo_color)
+			m.emission_enabled = ligada
+			m.albedo_color = m.get_meta("cor") if ligada else m.get_meta("cor").darkened(0.8)

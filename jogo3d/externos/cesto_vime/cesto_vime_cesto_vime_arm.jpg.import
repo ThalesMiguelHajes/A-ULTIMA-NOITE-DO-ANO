@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt2qfc2kp3hhy"
-path="res://.godot/imported/cesto_vime_cesto_vime_arm.jpg-da1a2d7a5557e22fb357b32657c62eb1.ctex"
+path.s3tc="res://.godot/imported/cesto_vime_cesto_vime_arm.jpg-da1a2d7a5557e22fb357b32657c62eb1.s3tc.ctex"
+path.etc2="res://.godot/imported/cesto_vime_cesto_vime_arm.jpg-da1a2d7a5557e22fb357b32657c62eb1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "78ec3f4e45024d81e5bebee96552201e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://externos/cesto_vime/cesto_vime_cesto_vime_arm.jpg"
-dest_files=["res://.godot/imported/cesto_vime_cesto_vime_arm.jpg-da1a2d7a5557e22fb357b32657c62eb1.ctex"]
+dest_files=["res://.godot/imported/cesto_vime_cesto_vime_arm.jpg-da1a2d7a5557e22fb357b32657c62eb1.s3tc.ctex", "res://.godot/imported/cesto_vime_cesto_vime_arm.jpg-da1a2d7a5557e22fb357b32657c62eb1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
