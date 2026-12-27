@@ -46,7 +46,7 @@ LIVIA_PECAS = [('caneta', {}), ('cracha', dict(x=.085, z=1.27, torto=16))]
 ELENCO = {
     # ---- pousada
     'beatriz': dict(
-        corpo='Female_Adult_09', tex='f009', altura=1.0, tri=dict(corpo=2280, cabeca=1900),
+        corpo='Female_Adult_09', tex='f009', limpa_fios=True, altura=1.0, tri=dict(corpo=2280, cabeca=1900),
         pinturas=['cardigan', 'olheiras', 'gola'], gola=(1.487, (92, 60, 78)), volume=('ameixa', .026),
         la=((92, 60, 78), (60, 40, 52)), pecas=[('gola_la', dict(z=1.462, alt=.040, folga=.007))],
         clipes=dict(parado='parado_f1', andar='andar_f1', falar='falar_f1', digitar='digitar', sentado='sentado_f1')),
@@ -623,6 +623,11 @@ def atlas(ob):
     cab, cor, opa = abre(tc, 'head').resize((512, 512), Image.LANCZOS), abre(P['tex'], 'body').resize((1024, 512), Image.LANCZOS), abre(tc, 'opacity')
     cab.putalpha(255)
     cor.putalpha(255)
+    if P.get('limpa_fios'):                                     # canto de pele na raiz de uma mecha
+        o = np.asarray(opa).copy()
+        m = (o[..., 0] > 140) & (o[..., 0] > o[..., 2] * 1.35)
+        o[m, :3] = np.median(o[(o[..., 3] > 200) & ~m][:, :3], 0)
+        opa = Image.fromarray(o, 'RGBA')
     for areas, rgb, op in P.get('tintas', []):
         cor = tinta(cor, areas, rgb, **op)
     cor, cab = [np.asarray(i).astype(float) for i in (cor, cab)]
@@ -878,7 +883,7 @@ def sem_colar(cor, cab, ob):
 def cicatriz_sobrancelha(cor, cab, ob):
     risco = Image.new('L', (512, 512), 0)
     d = ImageDraw.Draw(risco)
-    d.line((282, 107, 289, 119, 292, 133), fill=230, width=3)
+    d.line((283, 108, 290, 121, 294, 138), fill=230, width=3)
     k = borrar(np.asarray(risco) / 255., .7)
     cab[..., :3] = cab[..., :3] * (1 - k) + np.array([222, 168, 150]) * k
     return cor, cab
@@ -1006,7 +1011,23 @@ def normais_de(ob):
     return k, [v.normal.copy() for v in ob.data.vertices]
 
 
-def por_normais(ob, original, soltas):
+def centro_cabeca():
+    return REPOUSO['cabeca'].translation + Vector((0, .02, .07))
+
+
+def virar_fios(ob):
+    """Mechas com a frente para fora: o Godot escurece o verso das faces de dois lados."""
+    ps = [parte(m) for m in ob.data.materials]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    c = centro_cabeca()
+    f = [f for f in bm.faces if ps[f.material_index] == 'cabelo' and f.normal.dot(f.calc_center_median() - c) < 0]
+    bmesh.ops.reverse_faces(bm, faces=f)
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def por_normais(ob, original, soltas, fios):
     """soltas: primeiro vértice dos acessórios, que ficam com a normal própria."""
     kd, ns = original
     junto = {}
@@ -1016,10 +1037,12 @@ def por_normais(ob, original, soltas):
     r = []
     for v in ob.data.vertices:
         n = v.normal.copy()
-        if v.index < soltas:
+        if v.index in fios:                                     # cabelo sombreia como um volume só
+            n = (v.co - centro_cabeca()).normalized()
+        elif v.index < soltas:
             n = junto[tuple(round(c, 4) for c in v.co)].normalized()
             _, i, d = kd.find(v.co)
-            if d < .02 and ns[i].dot(n) > .35:
+            if d < .008 and ns[i].dot(n) > .75:
                 n = ns[i]
         r.append(n)
     ob.data.normals_split_custom_set_from_vertices(r)
@@ -1688,6 +1711,7 @@ def fazer_pessoa(quem):
     q = ler_clipe(CLIPES[P['clipes']['parado']][0], ordem, repouso, pais)
     S = pele(q[0], ordem, repouso, pais)
     ob = reduzir(ob, P['tri'])
+    virar_fios(ob)
     caminho = os.path.join(SAIDA, f'{quem}_textura.png')
     ATLAS.save(caminho)
     img = bpy.data.images.load(caminho)
@@ -1704,6 +1728,7 @@ def fazer_pessoa(quem):
     for i, m in enumerate(ob.data.materials):
         ob.data.materials[i] = MAT2 if parte(m) == 'cabelo' else MAT
     n0 = len(ob.data.vertices)
+    fios = {i for p in ob.data.polygons if ob.data.materials[p.material_index] == MAT2 for i in p.vertices}
     ob = juntar([ob] + extras)
     idx = [0 if ob.data.materials[p.material_index] == MAT else 1 for p in ob.data.polygons]
     ob.data.materials.clear()
@@ -1716,7 +1741,7 @@ def fazer_pessoa(quem):
     por_pesos(ob, ler_pesos(ob))
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.vertex_group_normalize_all(lock_active=False)
-    por_normais(ob, originais, n0)
+    por_normais(ob, originais, n0, fios)
     arm = esqueleto(repouso, pais, ordem)
     ob.parent = arm
     md = ob.modifiers.new('esqueleto', 'ARMATURE')
