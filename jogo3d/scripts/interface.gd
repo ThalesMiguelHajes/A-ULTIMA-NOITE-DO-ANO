@@ -31,6 +31,7 @@ var _sem_andar := 0.0
 var _t := 0.0
 var _fila: Array = []
 var _falando := false
+var foto_aberta: Control
 
 
 func _ready() -> void:
@@ -222,6 +223,55 @@ func escurecer(ate: float, seg: float) -> Tween:
 	return tw
 
 
+## O flash da câmera.
+func clarao() -> void:
+	var c := ColorRect.new()
+	c.color = Color(1, 0.98, 0.94, 0.95)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	var tw := create_tween()
+	tw.tween_property(c, "color:a", 0.0, 0.9).set_ease(Tween.EASE_IN)
+	tw.tween_callback(c.queue_free)
+
+
+## Uma foto na mão, até tocar de novo.
+func mostrar_foto(imagem: Texture2D) -> void:
+	if imagem == null:
+		return
+	jogador.livre = false
+	jogador.soltar_dedos()
+	var papel := ColorRect.new()
+	papel.color = Color("#ece7da")
+	papel.size = Vector2(500, 520)
+	papel.pivot_offset = papel.size / 2
+	papel.position = Vector2((_tela.size.x - papel.size.x) / 2, 12)
+	papel.rotation = -0.035
+	var i := TextureRect.new()
+	i.texture = imagem
+	i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	i.position = Vector2(22, 22)
+	i.size = Vector2(456, 418)
+	papel.add_child(i)
+	var fora := Button.new()                 # um toque em qualquer lugar devolve
+	fora.flat = true
+	fora.focus_mode = Control.FOCUS_NONE
+	fora.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fora.add_child(papel)
+	add_child(fora)
+	move_child(fora, _legenda.get_index())
+	papel.modulate.a = 0.0
+	create_tween().tween_property(papel, "modulate:a", 1.0, 0.25)
+	foto_aberta = fora
+	fora.pressed.connect(func():
+		if fora.is_queued_for_deletion():
+			return
+		fora.queue_free()
+		foto_aberta = null
+		jogador.livre = mundo.jogando)
+
+
 # ---------------------------------------------------------------- menus
 
 func menu_inicial(continuar: Callable, do_zero: Callable) -> void:
@@ -324,7 +374,9 @@ func _notification(o: int) -> void:
 		Estado.anotar_sessao(false)
 	elif o == NOTIFICATION_WM_GO_BACK_REQUEST:
 		# "voltar" do Android (também é deslizar da beirada): nunca fecha o jogo
-		if _menu == null and mundo and mundo.jogando and not (mundo.celular and mundo.celular.aberto()):
+		if foto_aberta:
+			foto_aberta.pressed.emit()
+		elif _menu == null and mundo and mundo.jogando and not (mundo.celular and mundo.celular.aberto()):
 			pausar.call_deferred()               # durante o aviso a cena não aceita filhos novos
 
 

@@ -19,7 +19,6 @@ var _tela_vp := SubViewport.new()
 var _tela_hora: Label
 var _t := 0.0
 var _seg := -1
-var _portas: Array[Dictionary] = []   # as de dentro: abrem para quem passa
 var _porta_pedida := 0.0             # segundos que a porta ainda fica aberta
 var _em_cena := false
 var _lampadas: Array = []
@@ -71,9 +70,6 @@ func _montar_sala() -> void:
 			[Vector3(1.4, 2.5, 3.07), Vector3(2.2, 0.8, 0.14), "mat_parede"]]:
 			Pecas.caixa(self, c[0], c[1], c[2])
 	Pecas.colisao(self, Vector3(0, -0.1, 0), Vector3(8.4, 0.2, 6.4))
-	Pecas.colisao(self, Vector3(0, 1.45, -3.1), Vector3(8.6, 3, 0.2))
-	Pecas.colisao(self, Vector3(-4.1, 1.45, 0), Vector3(0.2, 3, 6.2))
-	Pecas.colisao(self, Vector3(4.1, 1.45, 0), Vector3(0.2, 3, 6.2))
 	Pecas.colisao(self, Vector3(-3.4, 1.45, 3.08), Vector3(1.4, 3, 0.16))
 	Pecas.colisao(self, Vector3(1.25, 1.45, 3.08), Vector3(5.9, 3, 0.16))
 	Pecas.por(self, "arquitetura/balcao", Vector3(0.4, 0, -1.1), 0, Vector3(3.6, BASE, 0.65))
@@ -118,25 +114,6 @@ func _montar_objetos() -> void:
 	for c in _porta.find_children("*", "StaticBody3D", true, false):
 		c.queue_free()                           # a folha girando não pode empurrar ninguém
 	_porta_col = Pecas.colisao(self, Vector3(-2.2, 1.05, 3.07), Vector3(1.0, 2.1, 0.12))
-	# [modelo, posição, giro, tamanho, meio do vão, para dentro do outro cômodo]
-	for p in [["porta_simples", Vector3(-3.55, 0, -3), 0.0, Vector3(0.9, 2.1, 0.06), Vector3(-3.1, 0, -3)], ["porta_simples", Vector3(4, 0, 1.55), -90.0, Vector3(0.9, 2.1, 0.06), Vector3(4, 0, 2.0)],
-		["porta_dupla", Vector3(-4, 0, 0.4), 90.0, Vector3(1.4, 2.2, 0.06), Vector3(-4, 0, 0.4)]]:
-		var no := Pecas.por(self, "arquitetura/" + p[0], p[1], p[2], p[3])
-		var folhas := [no.find_child("porta_simples", true, false)] if p[0] == "porta_simples" else [no.find_child("folha_e", true, false), no.find_child("folha_d", true, false)]
-		# o cômodo do outro lado ainda não existe: um vão escuro, por trás da folha
-		var vao := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(p[3].x - 0.02, p[3].y - 0.02)
-		var preto := StandardMaterial3D.new()
-		preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		preto.albedo_color = Color("#120b07")
-		q.material = preto
-		vao.mesh = q
-		vao.position = Vector3(p[4].x, q.size.y / 2, p[4].z) + Vector3(0, 0, 0.004).rotated(Vector3.UP, deg_to_rad(p[2]))
-		vao.rotation_degrees.y = p[2]
-		vao.visible = false
-		add_child(vao)
-		_portas.append({"folhas": folhas, "vao": vao, "meio": p[4], "abertura": 0.0, "aberta": false})
 
 	var m := mundo
 	m.registrar("relogio", Vector3(0.4, 2.15, -2.8), "Relógio", "Olhar", func():
@@ -169,11 +146,12 @@ func _montar_objetos() -> void:
 		Estado.salvar("recepcao")
 		m.ui.salvou())
 	m.registrar("beatriz", func(): return m.pessoas["beatriz"].olhos() - Vector3(0, 0.1, 0), "Moça do balcão", "Falar", func():
-		m.pensa("Ela continua digitando. Nem levantou a cabeça.", "p-invisivel"), 2.3, func(): return m.pessoas["beatriz"].visible)
+		if Comodos.de(m.pessoas["beatriz"].position) == "recepcao":
+			m.pensa("Ela continua digitando. Nem levantou a cabeça.", "p-invisivel")
+		else:
+			m.pensa("Ela confere o relógio do pulso. De novo.")
+		, 2.3, func(): return m.pessoas["beatriz"].visible)
 	m.registrar("porta", func(): return m.ponto_na_porta(Vector3(-2.2, 1.05, 3.07), Vector3.BACK), "Porta", "Abrir", func(): _porta_pedida = 4.0, 1.7, func(): return not porta_aberta)
-	m.registrar("porta_sala", func(): return m.ponto_na_porta(Vector3(-3.95, 1.05, 0.4), Vector3.RIGHT, 0.6), "Porta dupla", "Abrir", func(): m.pensa("Trancada. Tem luz de lareira por baixo."))
-	m.registrar("porta_escritorio", func(): return m.ponto_na_porta(Vector3(-3.1, 1.05, -2.95), Vector3.BACK), "Porta do escritório", "Abrir", func(): m.pensa("Trancada."))
-	m.registrar("porta_salao", func(): return m.ponto_na_porta(Vector3(3.95, 1.05, 2.0), Vector3.RIGHT), "Porta do salão", "Abrir", func(): m.pensa("Trancada. Barulho de talheres do outro lado."))
 
 
 func _montar_luz() -> void:
@@ -263,7 +241,7 @@ func no_minuto(minuto: int) -> void:
 		_bater_horas(((minuto - 7) / 60 - 1) % 12 + 1)
 	match minuto:
 		1070:                                    # 17h50: no meio de uma frase, Beatriz olha para você
-			if mundo.jogador.position.z < 3.0:
+			if Comodos.de(mundo.jogador.position) == "recepcao":
 				mundo.pessoas["beatriz"].olhar(mundo.jogador.camera.global_position, 4.0)
 		1213:                                    # 20h13: primeira oscilação
 			falhar_luz(true)
@@ -310,15 +288,6 @@ func _process(delta: float) -> void:
 		_porta_col.process_mode = Node.PROCESS_MODE_DISABLED if quer else Node.PROCESS_MODE_INHERIT
 		_porta_col.collision_layer = 0 if quer else 1
 	_porta.rotation_degrees.y = move_toward(_porta.rotation_degrees.y, 92.0 if porta_aberta else 180.0, 130.0 * delta)
-	for p in _portas:
-		var passa: bool = mundo.pessoas.values().any(func(x): return x.visible and x.andando() and x.global_position.distance_to(p["meio"]) < 1.25)
-		if passa != p["aberta"]:
-			p["aberta"] = passa
-			mundo.sons.toca("porta_abre")
-		p["abertura"] = move_toward(p["abertura"], 1.0 if passa else 0.0, 1.8 * delta)
-		p["vao"].visible = p["abertura"] > 0.0
-		for i in p["folhas"].size():
-			p["folhas"][i].rotation.y = p["abertura"] * deg_to_rad(95.0) * (-1.0 if i == 1 else 1.0)
 
 
 # ---------------------------------------------------------------- corrente
@@ -341,7 +310,7 @@ func falhar_luz(sozinha := false) -> void:
 	tw.tween_interval(0.3)
 	tw.tween_callback(_acender)
 	var b: Pessoa = mundo.pessoas["beatriz"]
-	if not b.visible:
+	if not b.visible or Comodos.de(b.position) != "recepcao":
 		if not sozinha:
 			mundo.pensa("Um formigamento nos dedos. E a luz falhou.")
 		return
@@ -361,7 +330,7 @@ func _usar_telefone() -> void:
 		mundo.pensa("Mudo.")
 		return
 	mundo.sons.toca("telefone_toque")
-	if not b.visible or b.andando():
+	if not b.visible or b.andando() or Comodos.de(b.position) != "recepcao":
 		mundo.pensa("Fui eu que fiz ele tocar.")
 		return
 	_em_cena = true

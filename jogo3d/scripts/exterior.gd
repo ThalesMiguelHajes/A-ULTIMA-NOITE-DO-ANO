@@ -216,7 +216,7 @@ func _objetos() -> void:
 	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func(): m.pensa("A única inteira. Rolou até o meu pé.", "p-taca"), 1.8, func(): return _taca.visible)
 	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa("Estrada e neblina. Eu acabei de chegar por ali."), 2.6)
 	m.registrar("caminhonete", Vector3(10, 0.6, 14.4), "Caminhonete", "Olhar", func(): m.pensa("Vermelha, velha. O motor está frio."), 2.2)
-	for q in [["livia", "Moça do casaco amarelo"], ["osvaldo", "Senhor de poncho"], ["mauro", "Homem do rádio"], ["kaio", "Passageiro"], ["leroy", "Passageiro"], ["caio", "Passageiro"], ["agnes", "Passageira"], ["kim", "Passageira"]]:
+	for q in [["livia", "Moça do casaco amarelo"], ["osvaldo", "Senhor de poncho"], ["mauro", "Homem do rádio"], ["helena", "Mulher de cachecol"], ["gustavo", "Homem de barba"], ["kaio", "Passageiro"], ["leroy", "Passageiro"], ["caio", "Passageiro"], ["agnes", "Passageira"], ["kim", "Passageira"]]:
 		var id: String = q[0]
 		m.registrar("pessoa-" + id, func(): return m.pessoas[id].olhos() - Vector3(0, 0.1, 0), q[1], "Falar", func(): _falar_com(id), 2.2, func(): return m.pessoas.has(id) and m.pessoas[id].visible)
 
@@ -227,6 +227,8 @@ func _falar_com(id: String) -> void:
 		"osvaldo": mundo.pensa("Ele acena. Para alguém atrás de mim.")
 		"mauro":
 			mundo.pensa("Ele bate no rádio com a palma da mão. O chiado aumenta quando eu chego perto.")
+		"helena": mundo.pensa("Está contando as pessoas. Conta duas vezes e franze a testa.")
+		"gustavo": mundo.pensa("Ri de uma piada que ninguém contou.")
 		_: mundo.pensa("Viemos no mesmo carro. Não olha para mim.")
 
 

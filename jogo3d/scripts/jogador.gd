@@ -41,6 +41,7 @@ func _ready() -> void:
 	add_child(forma)
 	camera.position.y = ALTURA_OLHOS
 	camera.near = 0.04
+	camera.cull_mask = 1                     # a camada 2 é o que só uma foto mostra
 	camera.far = 70.0
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(50)

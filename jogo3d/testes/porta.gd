@@ -88,7 +88,7 @@ func _ready() -> void:
 			else:
 				await toca(mundo.jogador.camera.unproject_position(Vector3(-2.45, 1.65, 3.07)))
 			await espera(0.8)
-			ok(mundo.recepcao.porta_aberta, "%s, %s: abriu" % [caso[0], modo])
+			ok(mundo.recepcao.porta_aberta, "%s, %s: abriu (livre=%s, último=%s, foco=%s)" % [caso[0], modo, mundo.jogador.livre, mundo._ultimo, mundo.foco_id])
 			ok(await anda_z(caso[2]), "%s, %s: passou (z=%.2f)" % [caso[0], modo, mundo.jogador.position.z])
 	mundo.recepcao._porta_pedida = 0.0
 	await por(Vector3(0, 0.03, 0))
@@ -98,6 +98,7 @@ func _ready() -> void:
 	var forma := CapsuleShape3D.new()
 	forma.radius = 0.24
 	forma.height = 1.6
+	mundo.comodos._polaroide.visible = true
 	for id: String in mundo.itens:
 		if id.begins_with("pessoa-") or id == "beatriz" or id == "taca":
 			continue

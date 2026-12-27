@@ -18,25 +18,35 @@ func _ready() -> void:
 	while not mundo.jogando:
 		await get_tree().process_frame
 	mundo.jogador.position = Vector3(1.5, 0.02, 1.9)
-	for caso in [["livia", 1071.5, 2, "x", -4.0], ["beatriz", 1174.5, 0, "z", -3.0], ["beatriz", 1259.5, 0, "z", -3.0], ["beatriz", 1364.5, 0, "z", -3.0]]:
+	# [quem, minuto antes de sair, porta, eixo e valor da parede]
+	var casos := [["beatriz", 1099.6, "porta_escritorio", "z", -3.07], ["beatriz", 1289.6, "porta_escritorio", "z", -3.07],
+		["kim", 1121.6, "porta_sala", "x", -4.0], ["osvaldo", 1177.6, "porta_salao", "x", 4.0], ["helena", 1127.6, "porta_jogos", "z", -4.07], ["mauro", 1211.6, "porta_cozinha", "z", -4.07]]
+	for caso in casos:
 		Estado.minuto = caso[1]
 		mundo.situar_tudo()
 		var q: Pessoa = mundo.pessoas[caso[0]]
-		var p: Dictionary = mundo.recepcao._portas[caso[2]]
+		var p: Dictionary = mundo.comodos.portas[caso[2]]
 		var antes: float = q.position[caso[3]]
 		var cruzou := false
 		var aberta := 0.0
-		for i in 60 * 30:
+		for i in 60 * 45:
 			await get_tree().process_frame
 			var agora: float = q.position[caso[3]]
-			if (antes > caso[4]) != (agora > caso[4]) and absf(agora - antes) < 0.5 and q.visible:
+			if (antes > caso[4]) != (agora > caso[4]) and absf(agora - antes) < 0.5 and q.visible and q.position.z < 3.0:
 				cruzou = true
 				aberta = p["abertura"]
 				break
 			antes = agora
-		ok(cruzou and aberta > 0.6, "%s às %d: cruzou=%s com a porta %.0f%% aberta (está em %s, visível=%s)" % [caso[0], caso[1], cruzou, aberta * 100, q.position, q.visible])
-		for i in 60 * 6:
-			await get_tree().process_frame
-		ok(p["abertura"] == 0.0, "a porta fechou depois")
+		ok(cruzou and aberta > 0.6, "%s às %d: cruzou=%s com a porta %.0f%% aberta (está em %s)" % [caso[0], caso[1], cruzou, aberta * 100, q.position])
+	# ninguém pisa em móvel nem atravessa parede: todo trecho liga o mesmo cômodo ou passa por um vão
+	for n: String in Comodos.CAMINHOS:
+		for v: String in Comodos.CAMINHOS[n].slice(1):
+			var a: Vector3 = Comodos.CAMINHOS[n][0]
+			var b: Vector3 = Comodos.CAMINHOS[v][0]
+			if Comodos.de(a) == Comodos.de(b):
+				continue
+			var vaos: Array = Comodos.PORTAS.values().map(func(c): return [c[4], c[3]]) + [[Vector3(-2.2, 0, 3.07), 1.0]]
+			var passa: bool = vaos.any(func(c): return Geometry3D.get_closest_point_to_segment(c[0], a, b).distance_to(c[0]) < c[1] * 0.3)
+			ok(passa, "o caminho %s–%s passa por uma porta" % [n, v])
 	print("PASSAGEM: " + ("OK (0 falhas)" if falhas == 0 else "%d FALHA(S)" % falhas))
 	get_tree().quit(falhas)

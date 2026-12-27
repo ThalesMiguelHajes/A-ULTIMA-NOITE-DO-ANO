@@ -16,6 +16,8 @@ var _anim: AnimationPlayer            # modelos com esqueleto
 var _osso: Skeleton3D
 var _giro := Quaternion.IDENTITY
 var parada := "parado"
+var mundo: Mundo
+var _corpo: Node3D
 var _t := randf() * 10.0
 var _base_y := 0.0
 
@@ -25,11 +27,12 @@ static func nova(pai: Node, quem: String, modelo: String, cor := Color.WHITE) ->
 	p.id = quem
 	pai.add_child(p)
 	var no := Pecas.por(p, "personagens/" + modelo, Vector3.ZERO, 0, Vector3(0.45, 1.65, 0.35))
+	p._corpo = no
 	p._cabeca = no.find_child("cabeca", true, false)
 	p._anim = no.find_child("AnimationPlayer", true, false)
 	p._osso = no.find_child("Skeleton3D", true, false)
 	if p._anim:
-		for c in ["parado", "andar", "falar", "digitar"]:
+		for c in ["parado", "andar", "falar", "digitar", "sentado", "dirigindo"]:
 			if p._anim.has_animation(c):
 				p._anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
 		p._anim.play("parado")
@@ -60,8 +63,8 @@ func situar(minuto: int) -> void:
 	alvo_olhar = Vector3.INF
 	visible = _etapa >= 0 and not rotina[_etapa].get("some", false)
 	if _etapa >= 0:
-		var por: Array = rotina[_etapa]["por"]
-		position = por[-1]
+		position = _caminho_da(rotina[_etapa])[-1]
+		_acomodar()
 		_virar_para(rotina[_etapa].get("olha", Vector3.INF), 1.0)
 
 
@@ -69,7 +72,31 @@ func no_minuto(minuto: int) -> void:
 	if _etapa + 1 < rotina.size() and rotina[_etapa + 1]["as"] <= minuto:
 		_etapa += 1
 		visible = true
-		_caminho = rotina[_etapa]["por"].duplicate()
+		_caminho = _caminho_da(rotina[_etapa])
+		_corpo.position.y = 0.0
+
+
+## "por": os pontos, um a um. "ate": um lugar de Comodos.CAMINHOS, e "em": o ponto exato no fim.
+func _caminho_da(e: Dictionary) -> Array:
+	var c: Array = e["por"].duplicate() if e.has("por") else mundo.comodos.rota(position, e["ate"])
+	if e.has("em"):
+		c.append(e["em"])
+	return c
+
+
+## Como fica quando chega: sentado, digitando ou só parado.
+func _pose() -> String:
+	return rotina[_etapa].get("parada", parada) if _etapa >= 0 and not ocupada else "parado"
+
+
+func _acomodar() -> void:
+	var sem_clipe := _pose() == "sentado" and not (_anim and _anim.has_animation("sentado"))
+	_corpo.position.y = -0.36 if sem_clipe else 0.0
+
+
+## Escondida atrás de uma parede ela continua vivendo, só não é desenhada.
+func desenhar(sim: bool) -> void:
+	_corpo.visible = sim
 
 
 func ir(pontos: Array) -> void:
@@ -91,13 +118,17 @@ func _process(delta: float) -> void:
 			position = _caminho.pop_front()
 			if _caminho.is_empty() and _etapa >= 0 and rotina[_etapa].get("some", false) and not ocupada:
 				visible = false
+			elif _caminho.is_empty():
+				_acomodar()
 		else:
 			position += d.normalized() * passo
 			_virar_para(position + d, 6.0 * delta)
 	elif _etapa >= 0 and not ocupada:
 		_virar_para(rotina[_etapa].get("olha", Vector3.INF), 3.0 * delta)
 	if _anim:
-		var c := "andar" if andando() else parada
+		var c := "andar" if andando() else _pose()
+		if not _anim.has_animation(c):
+			c = "parado"
 		if _anim.current_animation != c and _anim.current_animation != "acenar":
 			_anim.play(c, 0.25)
 		return

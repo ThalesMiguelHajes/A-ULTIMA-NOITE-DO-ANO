@@ -21,6 +21,7 @@ var ui := Interface.new()
 var sons := Sons.new()
 var recepcao: Recepcao
 var exterior: Exterior
+var comodos: Comodos
 var celular: Node
 var itens := {}                      # id -> {ponto: Callable, nome, verbo, usar, alcance, vale: Callable}
 var pessoas := {}
@@ -37,7 +38,8 @@ var _andou_som := 0.0
 var _dedo := Vector3.ZERO            # direção do toque, só enquanto ele é resolvido
 var _ultimo := ""
 var _desde_guardar := 0.0
-var _ultimo_ms := 0
+var _ultimo_t := -9.0
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -46,6 +48,9 @@ func _ready() -> void:
 	recepcao = Recepcao.new()
 	recepcao.mundo = self
 	add_child(recepcao)
+	comodos = Comodos.new()
+	comodos.mundo = self
+	add_child(comodos)
 	exterior = Exterior.new()
 	exterior.mundo = self
 	add_child(exterior)
@@ -163,6 +168,7 @@ func situar_tudo() -> void:
 		p.situar(Estado.hora())
 	exterior.situar(Estado.hora())
 	recepcao.situar(Estado.hora())
+	comodos.situar(Estado.hora())
 	_dentro = 1.0 if jogador.global_position.z < 3.0 else 0.0
 	_aplicar_clima(Estado.minuto)
 
@@ -172,6 +178,7 @@ func _minuto(m: int) -> void:
 		p.no_minuto(m)
 	exterior.no_minuto(m)
 	recepcao.no_minuto(m)
+	comodos.no_minuto(m)
 	if m == Estado.FIM - 1:
 		sons.para("chuva_interior")          # 23h58: silêncio absoluto
 
@@ -194,46 +201,111 @@ func _fim_da_noite() -> void:
 # ---------------------------------------------------------------- pessoas
 
 func _montar_pessoas() -> void:
-	var fora := Vector3(-2.2, -0.45, 8.5)
-	var topo := Vector3(-2.2, 0, 5.6)
-	var porta := Vector3(-2.2, 0, 2.2)
 	var c := -0.45
+	var fogo := Vector3(-8.2, 0, -3.6)           # para onde se olha na sala
+	var foto := Vector3(-8.2, 1, 1.7)            # Helena com a câmera
+	var some := {"some": true}
+	var R := func(quem: String, modelo: String, etapas: Array, cor := Color.WHITE) -> Pessoa:
+		var p := _pessoa(quem, modelo, cor)
+		for e: Array in etapas:                  # [minuto, lugar, ponto exato, para onde olha, mais]
+			var d := {"as": e[0], "ate": e[1]}
+			if e[2] != null:
+				d["em"] = e[2]
+			if e[3] != null:
+				d["olha"] = e[3]
+			d.merge(e[4] if e.size() > 4 else {})
+			p.rotina.append(d)
+		return p
 
-	var b := _pessoa("beatriz", "beatriz")
-	b.rotina = [
-		{"as": 1060, "por": [Vector3(1.3, 0, -2.0)], "olha": Vector3(1.25, 0, -1.0)},
-		{"as": 1175, "por": [Vector3(-2.0, 0, -2.2), Vector3(-3.1, 0, -2.4), Vector3(-3.1, 0, -4.0)], "some": true},
-		{"as": 1260, "por": [Vector3(-3.1, 0, -4.0), Vector3(-3.1, 0, -2.4), Vector3(-2.0, 0, -2.2), Vector3(1.3, 0, -2.0)], "olha": Vector3(1.25, 0, -1.0)},
-		{"as": 1365, "por": [Vector3(-2.0, 0, -2.2), Vector3(-3.1, 0, -2.4), Vector3(-3.1, 0, -4.0)], "some": true}]
-	b.parada = "digitar"
-	var l := _pessoa("livia", "livia")
-	l.rotina = [
-		{"as": 1060, "por": [Vector3(9, 0, 4.8)], "olha": Vector3(-2, 0, 4.8)},
-		{"as": 1061, "por": [Vector3(-1.2, 0, 4.7)], "olha": Vector3(-2.2, 0, 3.4)},
-		{"as": 1072, "por": [Vector3(-2.2, 0, 4.2), porta, Vector3(-3.0, 0, 0.4), Vector3(-5.0, 0, 0.4)], "some": true}]
-	var o := _pessoa("osvaldo", "osvaldo")
-	o.rotina = [
-		{"as": 1060, "por": [Vector3(3.5, 0, 5.4)], "olha": Vector3(-2, 0, 20)},
-		{"as": 1085, "por": [Vector3(12.6, 0, 5.2)], "some": true}]
-	var m := _pessoa("mauro", "mauro")
-	m.rotina = [
-		{"as": 1100, "por": [Vector3(12.6, 0, 5.2), Vector3(8.6, 0, 4.6)], "olha": Vector3(8.6, 0, 9)},
-		{"as": 1155, "por": [Vector3(12.6, 0, 5.2)], "some": true}]
+	var tela := Vector3(1.25, 0, -1.0)
+	R.call("beatriz", "beatriz", [
+		[1060, "r_balcao", null, tela, {"parada": "digitar"}],
+		[1100, "e_meio", Vector3(-2.3, 0, -6.1), Vector3(-3.6, 0, -6.66)],
+		[1155, "v_fim", null, null, some],
+		[1180, "l_norte", Vector3(10.5, 0, -2.6), Vector3(8.7, 0, -0.6)],
+		[1213, "e_meio", Vector3(-2.3, 0, -6.1), Vector3(-3.6, 0, -6.66)],
+		[1290, "r_balcao", null, tela, {"parada": "digitar"}],
+		[1324, "e_meio", null, Vector3(-1.4, 0, -5.0)],
+		[1363, "r_balcao", null, Vector3(-2.2, 0, 3)],
+		[1386, "v_fim", null, null, some]])
+	R.call("livia", "livia", [
+		[1060, "v_leste", null, Vector3(-2, 0, 4.8)],
+		[1061, "v_porta", Vector3(-1.2, 0, 4.7), Vector3(-2.2, 0, 3.4)],
+		[1070, "r_frente", Vector3(2.7, 0, -0.5), Vector3(0, 0, 1)],
+		[1090, "f_chales", null, null, some],
+		[1106, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
+		[1155, "v_porta", Vector3(-4.2, 0, 5.0), Vector3(-4, 0, 12)],
+		[1178, "x_cozinha", null, null, some],
+		[1230, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
+		[1267, "e_meio", Vector3(-2.3, 0, -5.6), Vector3(-1.4, 0, -5.0)],
+		[1290, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
+		[1363, "v_fim", null, null, some]])
+	R.call("osvaldo", "osvaldo", [
+		[1060, "v_leste", Vector3(3.5, 0, 5.4), Vector3(-2, 0, 20)],
+		[1080, "r_leste", Vector3(2.9, 0, 1.2), Vector3(0, 0, 0)],
+		[1110, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo],
+		[1129, "s_noroeste", Vector3(-10.1, 0, -2.7), foto],
+		[1133, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo],
+		[1178, "l_norte", Vector3(8.0, 0, -3.0), Vector3(8.7, 0, -0.6)],
+		[1230, "v_leste", Vector3(3.5, 0, 5.4), Vector3(3, 0, 20)],
+		[1290, "r_leste", Vector3(2.9, 0, 1.2), Vector3(0, 0, 0)],
+		[1337, "f_portao", null, null, some],
+		[1363, "r_leste", Vector3(2.9, 0, 1.2), Vector3(0, 0, 0)],
+		[1424, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo]])
+	R.call("mauro", "mauro", [
+		[1100, "v_leste", null, Vector3(8.6, 0, 9)],
+		[1178, "x_cozinha", null, null, some],
+		[1212, "v_fim", null, null, some],
+		[1320, "r_frente", null, Vector3(0, 0, -2)],
+		[1327, "v_fim", null, null, some]])
+	R.call("helena", "helena", [
+		[1060, "s_lareira", Vector3(-7.0, 0, -2.6), fogo],
+		[1070, "r_frente", Vector3(1.6, 0, 0.9), Vector3(-1, 0, 0.6)],
+		[1090, "f_chales", null, null, some],
+		[1102, "x_jogos", null, null, some],
+		[1128, "s_sul", Vector3(-8.2, 0, 1.75), fogo],
+		[1155, "x_cozinha", null, null, some],
+		[1178, "l_sul", Vector3(9.14, 0, 0.08), Vector3(9.14, 0, -2), {"parada": "sentado"}],
+		[1229, "s_sul", Vector3(-9.0, 0, 1.7), fogo],
+		[1290, "v_porta", Vector3(-6.0, 0, 5.2), Vector3(-6, 0, 14)],
+		[1363, "s_lareira", Vector3(-7.0, 0, -2.6), fogo]])
+	R.call("gustavo", "gustavo", [
+		[1060, "f_carro", Vector3(6.6, c, 13.5), Vector3(-6, 0, 15)],
+		[1070, "r_frente", Vector3(-1.6, 0, 1.4), Vector3(0.5, 0, -1)],
+		[1090, "f_chales", null, null, some],
+		[1102, "x_jogos", null, null, some],
+		[1129, "s_lareira", Vector3(-8.75, 0, -2.75), foto],
+		[1133, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-7, 0, -2.4)],
+		[1178, "l_sul", Vector3(8.26, 0, 0.08), Vector3(8.26, 0, -2), {"parada": "sentado"}],
+		[1229, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-9, 0, 1.7)],
+		[1290, "v_porta", Vector3(-4.8, 0, 5.2), Vector3(-6, 0, 5.2)],
+		[1363, "f_chales", null, null, some],
+		[1424, "s_lareira", Vector3(-8.6, 0, -2.5), fogo]])
+
 	var cores := ["#c98b5e", "#8e9aa8", "#7d9b6a", "#b07aa0", "#d0c27a"]
 	var nomes := ["kaio", "leroy", "caio", "agnes", "kim"]
+	# na foto; na mesa; na sala depois do jantar
+	var na_foto := [-8.2, -7.72, -7.24, -6.76, -6.28]
+	var cadeiras := [Vector3(7.38, 0, -1.28), Vector3(8.26, 0, -1.28), Vector3(9.14, 0, -1.28), Vector3(10.02, 0, -1.28), Vector3(7.38, 0, 0.08)]
+	var na_sala := [[Vector3(-8.9, 0, 0.35), "sentado"], [Vector3(-7.5, 0, 0.35), "sentado"], [Vector3(-10.9, 0, 0.4), "parado"], [Vector3(-5.5, 0, -0.6), "parado"], [Vector3(-7.2, 0, -2.6), "parado"]]
 	for i in 5:
-		var a := _pessoa(nomes[i], "agente", Color(cores[i]))
-		var lado := -1.5 if i % 2 == 0 else 1.5
-		var saida := CARRO + Vector3(lado, 0, 0.9 - i * 0.55)
+		var saida := CARRO + Vector3(-1.5 if i % 2 == 0 else 1.5, 0, 0.9 - i * 0.55)
 		var no_balcao := Vector3(-0.9 + i * 0.72, 0, 0.15 + (i % 2) * 0.75)
-		a.rotina = [
-			{"as": 1060, "por": [saida], "olha": Vector3(-2, 0, 5)},
-			{"as": 1061 + i / 2, "por": [Vector3(-3.6 + i * 0.4, c, 10.5), fora, topo, porta, no_balcao], "olha": Vector3(0.6, 0, -2)},
-			{"as": 1090 + i, "por": [porta, topo, fora, Vector3(-8, c, 9.4), Vector3(-13, c, 9)], "some": true}]
+		var cad: Vector3 = cadeiras[i]
+		R.call(nomes[i], "agente", [
+			[1060, "f_carro", saida, Vector3(-2, 0, 5)],
+			[1061 + i / 2, "r_frente", no_balcao, Vector3(0.6, 0, -2)],
+			[1091 + i / 2, "f_chales", null, null, some],
+			[1120 + i / 2, "s_lareira", Vector3(na_foto[i], 0, -2.55 - (i % 2) * 0.25), foto],
+			[1174 + i / 2, "l_norte" if i < 4 else "l_sul", cad, cad + Vector3(0, 0, 2 if i < 4 else -2), {"parada": "sentado"}],
+			[1228 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}],
+			[1290 + i / 2, "f_chales", null, null, some],
+			[1420 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}]], Color(cores[i]))
 
 
 func _pessoa(id: String, modelo: String, cor := Color.WHITE) -> Pessoa:
 	var p := Pessoa.nova(self, id, modelo, cor)
+	p.mundo = self
 	pessoas[id] = p
 	return p
 
@@ -305,6 +377,7 @@ func coberto(p: Vector3) -> bool:
 # ---------------------------------------------------------------- a cada quadro
 
 func _process(delta: float) -> void:
+	_t += delta
 	_dentro = move_toward(_dentro, 1.0 if jogador.global_position.z < 3.0 else 0.0, delta * 1.2)
 	_aplicar_clima(Estado.minuto)
 	var p := jogador.global_position
@@ -392,16 +465,18 @@ func _achar_foco() -> void:
 		ui.foco = {"tela": cam.unproject_position(ponto_de(foco_id)), "nome": itens[foco_id]["nome"], "verbo": itens[foco_id]["verbo"]}
 
 
-## Só a parede da frente da casa separa os lugares do trecho 1; o vão da porta passa.
+## Uma parede no caminho? Entre cômodos só passa pelo vão de uma porta aberta.
 func _parede_no_meio(id: String, p: Vector3) -> bool:
 	if id == "porta":
-		return false                             # ela É a parede: abre dos dois lados
+		return not Comodos.de(jogador.camera.global_position) in ["fora", "recepcao"]
 	var a := jogador.camera.global_position
-	if (a.z < 3.07) == (p.z < 3.15):
-		return false
-	var t := (3.07 - a.z) / (p.z - a.z)
-	var x := lerpf(a.x, p.x, t)
-	return x < -2.8 or x > -1.6 or not recepcao.porta_aberta
+	var salas := [Comodos.de(a), Comodos.de(p)]
+	if "fora" in salas and salas[0] != salas[1]:
+		if not "recepcao" in salas or not recepcao.porta_aberta:
+			return true
+		var x := lerpf(a.x, p.x, (3.07 - a.z) / (p.z - a.z))
+		return x < -2.8 or x > -1.6
+	return not comodos.alcanca(id, a, p)
 
 
 func _perto(id: String) -> bool:
@@ -433,10 +508,10 @@ func usar(id: String) -> void:
 	if not jogando or not jogador.livre:
 		return
 	ui.aprendeu("tocar")
-	if ui.falando() and _ultimo == id and Time.get_ticks_msec() - _ultimo_ms < 600:
+	if ui.falando() and _ultimo == id and _t - _ultimo_t < 0.6:
 		return                                   # dedo nervoso: o mesmo toque duas vezes
 	_ultimo = id
-	_ultimo_ms = Time.get_ticks_msec()
+	_ultimo_t = _t
 	sons.toca("examinar")
 	itens[id]["usar"].call()
 
