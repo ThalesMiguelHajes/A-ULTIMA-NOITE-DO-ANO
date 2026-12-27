@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ext_base import *  # noqa: E402,F403
 from ext_relevo import *  # noqa: E402,F403
+from obj_folhagem import SECO, Folhas, salvar, tufo as plantar  # noqa: E402
 from mathutils.geometry import delaunay_2d_cdt  # noqa: E402
 
 CASC, TERRA, GRAMA, POCA, PEDRA = "mat_cascalho", "mat_terra", "mat_grama", "mat_poca", "mat_cor_pedra"
@@ -245,19 +246,11 @@ def estrada():
 
 def detalhes():
     """Capim nas divisas, pedras soltas e lajes do caminho: quebram a linha reta do chao."""
-    g, p = Malha("terreno_capim", semente=61), Malha("terreno_pedras", semente=63)
+    g, p = Folhas("terreno_capim", semente=61), Malha("terreno_pedras", semente=63)
     r = g.rnd
-    def tufo(x, z, h, n=7):
+    def tufo(x, z, h):
         y = altura(x, z)
-        for i in range(n):
-            a = 2 * math.pi * (i + r.random() * 0.7) / n
-            d, l = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
-            hh, w = h * r.uniform(0.6, 1.25), 0.011 + h * 0.035
-            b = Vector((x, y - 0.03, z)) + d * 0.03
-            m1 = b + d * hh * 0.15 + Vector((0, hh * 0.55, 0))
-            v = [b, m1 + l * w, b + d * hh * r.uniform(0.35, 0.7) + Vector((0, hh, 0)), m1 - l * w]
-            t = r.uniform(0.65, 1.0)
-            g.peca(v, [(0, 1, 2), (0, 2, 3)], "mat_planta", tom=t, normais_v=[(d.x * 0.3, 1, d.z * 0.3)] * 4)
+        plantar(g, "capim", (x, y - 0.03, z), h * r.uniform(1.1, 1.5), h * r.uniform(1.0, 1.4), 2, r.uniform(0.8, 1.05), SECO if r.random() < 0.2 else (1, 1, 1))
     evita = lambda x, z: (-3.9 < x < -0.5 and z < 9.4) or (abs(x) < 2.0 and z > 26) or material_em(x, z) == POCA
     bordas = [q for l in (CASCALHO, CAMINHO) for q in l] + [(x / 2, 6.35 + r.random() * 0.4) for x in range(-24, 27)]
     r.shuffle(bordas)
@@ -317,5 +310,4 @@ if __name__ == "__main__":
     for i in range(9):
         z = 34 + i * 9.5
         vazio(f"estrada_{i}", (estrada_x(z), estrada_y(z), z), guia)
-    exportar("terreno.glb")
-    resumo("terreno.glb", (a, b, c, g, p))
+    salvar("terreno.glb", (a, b, c, g, p))
