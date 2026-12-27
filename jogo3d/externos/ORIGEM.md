@@ -79,3 +79,5 @@ Como a UV do guia é 1 UV = 1 m, no Godot use `uv1_scale = 1 / metros`.
 
 A lareira de pedra que melhor combina ([Fieldstone Fireplace](https://opengameart.org/content/fieldstone-fireplace), de ulf) é
 CC-BY-SA 3.0: obriga a manter a mesma licença no que derivar dela. Melhor não usar.
+
+As texturas `mat_madeira_escura`, `mat_madeira_clara`, `mat_piso` e `mat_teto` foram giradas 90° (`ferramentas/girar_veio.py`).

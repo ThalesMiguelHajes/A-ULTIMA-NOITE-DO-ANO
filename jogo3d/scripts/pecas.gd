@@ -6,19 +6,27 @@ const COR := {"mat_piso": "#5a3a24", "mat_teto": "#4a3422", "mat_parede": "#c9b5
 	"mat_madeira_clara": "#7d5836", "mat_cascalho": "#6f6d68", "mat_grama": "#3c4a33", "mat_terra": "#4d3b2b",
 	"mat_metal_escuro": "#2d2f33", "mat_planta": "#33472f", "mat_lampada": "#ffd89a"}
 ## Metros cobertos por uma repetição da textura (a UV dos modelos é em metros).
-static var metros := {}
+const METROS := {"mat_madeira_escura": 2.0, "mat_madeira_clara": 1.0, "mat_piso": 2.0, "mat_parede": 2.0, "mat_teto": 1.89, "mat_tecido": 0.54}
 static var _materiais := {}
 
 
 static func existe(modelo: String) -> bool:
-	return ResourceLoader.exists("res://modelos/%s.glb" % modelo)
+	return ResourceLoader.exists(_caminho(modelo))
+
+
+## "externos/poltrona" aponta para a pasta de modelos livres; o resto, para modelos/.
+static func _caminho(modelo: String) -> String:
+	if modelo.begins_with("externos/"):
+		var n := modelo.get_slice("/", 1)
+		return "res://externos/%s/%s.glb" % [n, n]
+	return "res://modelos/%s.glb" % modelo
 
 
 ## base: true quando a origem do modelo fica no chão (a caixa provisória sobe metade).
 static func por(pai: Node, modelo: String, pos: Vector3, giro := 0.0, tam := Vector3.ONE, base := true, mat := "mat_madeira_escura") -> Node3D:
 	var no: Node3D
 	if existe(modelo):
-		no = load("res://modelos/%s.glb" % modelo).instantiate()
+		no = load(_caminho(modelo)).instantiate()
 		vestir(no)
 	else:
 		no = Node3D.new()
@@ -84,7 +92,7 @@ static func material(nome: String, orig: Material = null) -> Material:
 			m.normal_texture = load(pasta + "normal.jpg")
 		if ResourceLoader.exists(pasta + "rugosidade.jpg"):
 			m.roughness_texture = load(pasta + "rugosidade.jpg")
-		m.uv1_scale = Vector3.ONE / float(metros.get(nome, 1.0))
+		m.uv1_scale = Vector3.ONE / float(METROS.get(nome, 1.0))
 	if orig != null:                 # caixa provisória não define o material do jogo
 		_materiais[nome] = m
 	return m

@@ -79,6 +79,12 @@ func _montar_objetos() -> void:
 	Pecas.por(self, "objetos/mapa_turistico", Vector3(4, 1.55, 0.2), -90, Vector3(0.9, 0.65, 0.03), false)
 	Pecas.por(self, "objetos/tomada", Vector3(4, 0.35, -1.35), -90, Vector3(0.09, 0.12, 0.03), false)
 	_tela_do_computador(computador)
+	# decoração: modelos livres, sem interação
+	for d in [["tapete", Vector3(-0.6, 0.01, 1.3), 0.0], ["poltrona", Vector3(-3.3, 0, 2.2), 125.0], ["mesa_canto", Vector3(-3.45, 0, 1.35), 90.0],
+		["vaso_samambaia", Vector3(3.6, 0, -2.55), 0.0], ["cabideiro", Vector3(-1.1, 0, 2.7), 180.0], ["mala", Vector3(3.0, 0, 2.6), 200.0],
+		["quadro_paisagem", Vector3(-1.5, 1.6, -2.99), 0.0], ["galochas", Vector3(-0.75, 0, 2.7), 170.0]]:
+		if Pecas.existe("externos/" + d[0]):
+			Pecas.por(self, "externos/" + d[0], d[1], d[2])
 
 	_porta = Pecas.por(self, "arquitetura/porta_varanda", Vector3(-1.7, 0, 3.0), 180, Vector3(1.0, 2.15, 0.05))
 	if not Pecas.existe("arquitetura/porta_varanda"):
