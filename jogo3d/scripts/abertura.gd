@@ -37,8 +37,8 @@ var _feitos := {}
 var _cachorro: Node3D
 var _farois := SpotLight3D.new()
 var _luz_dentro := OmniLight3D.new()
-var _limpa_e: Node3D
-var _limpa_d: Node3D
+var _limpadores := []                # [nó, posição de descanso]
+var _varrida: ShaderMaterial
 var _radio: Node3D
 var _tremor := 0.0
 var _saindo := false
@@ -85,8 +85,20 @@ func _montar_carro() -> void:
 			[Vector3(0.9, 0.7, 0), Vector3(0.06, 0.7, 4.6)], [Vector3(0, 0.85, -1.55), Vector3(1.75, 0.3, 0.4)], [Vector3(-0.42, 0.95, -0.35), Vector3(0.5, 0.7, 0.12)],
 			[Vector3(0.42, 0.95, -0.35), Vector3(0.5, 0.7, 0.12)], [Vector3(0, 0.95, 0.75), Vector3(1.5, 0.6, 0.12)]]:
 			Pecas.caixa(no, b[0], b[1], "mat_metal_escuro")
-	_limpa_e = no.find_child("limpador_e", true, false)
-	_limpa_d = no.find_child("limpador_d", true, false)
+	for n in ["limpador_e", "limpador_d"]:
+		var l: Node3D = no.find_child(n, true, false)
+		if l:
+			_limpadores.append([l, l.basis])
+	for c in [["chuva_vidro", -1.0, Vector3(0, -0.55, -0.83)], ["chuva_varrida", 0.0, Vector3.ZERO], ["chuva_lateral", -1.0, Vector3(0, -0.9, 0.5)]]:
+		var g: MeshInstance3D = no.find_child(c[0], true, false)
+		if g:
+			var m := ShaderMaterial.new()
+			m.shader = load("res://scripts/chuva_vidro.gdshader")
+			m.set_shader_parameter("varrido", c[1])
+			m.set_shader_parameter("desce", c[2])
+			g.material_override = m
+			if c[1] == 0.0:
+				_varrida = m
 	_radio = no.find_child("radio_luz", true, false)
 	# os cinco, de costas para você
 	var padrao := [Vector3(-0.42, 0.62, -0.5), Vector3(0.42, 0.62, -0.5), Vector3(-0.5, 0.62, 0.6), Vector3(0, 0.62, 0.6), Vector3(0.5, 0.62, 0.6)]
@@ -154,9 +166,10 @@ func _process(delta: float) -> void:
 		return
 	t += delta
 	_mover()
-	for w in [_limpa_e, _limpa_d]:
-		if w:
-			w.rotation.z = (0.5 - 0.5 * cos(t * 2.6)) * 1.3
+	for w in _limpadores:                        # 0 = deitado; sobe até o fim do arco
+		w[0].basis = w[1] * Basis(Vector3.BACK, (0.5 - 0.5 * cos(t * 2.6)) * 1.3)
+	if _varrida:
+		_varrida.set_shader_parameter("varrido", fposmod(t * 2.6 - PI / 2, PI) / 2.6)
 	for f in FALAS:
 		if _uma_vez(f[0], f[2]) and (completa or f[0] > 60.0):
 			mundo.ui.falar([{"quem": f[1], "texto": f[2]}])

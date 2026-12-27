@@ -30,8 +30,18 @@ func _montar() -> void:
 	Pecas.por(self, "exterior/portao", Vector3.ZERO)
 	Pecas.por(self, "exterior/mata_fundo", Vector3.ZERO)
 
-	Pecas.por(self, "objetos/carro_fora", Mundo.CARRO, 0, Vector3(1.85, 1.6, 4.7), true, "mat_metal_escuro")
-	Pecas.colisao(self, Mundo.CARRO + Vector3(0, 0.8, 0), Vector3(1.85, 1.6, 4.7))
+	# o carro detalhado de perto e o simples de longe; a colisão vem no modelo
+	for v in [["objetos/carro_fora", 0.0, 15.0], ["objetos/carro_fora_longe", 15.0, 0.0]]:
+		var c := Pecas.por(self, v[0], Mundo.CARRO)
+		for g: GeometryInstance3D in c.find_children("*", "GeometryInstance3D", true, false):
+			g.visibility_range_begin = v[1]
+			g.visibility_range_end = v[2]
+		for f in ["farol_e", "farol_d"]:             # parado, de farol apagado
+			var g: MeshInstance3D = c.find_child(f, true, false)
+			g.material_override = Pecas.material("farol_apagado")
+		if v[1] > 0.0:
+			for b in c.find_children("*", "StaticBody3D", true, false):
+				b.free()
 	Pecas.por(self, "objetos/caminhonete", Vector3(10, CHAO, 12), 0, Vector3(1.8, 1.7, 4.6))
 	Pecas.colisao(self, Vector3(10, CHAO + 0.8, 12), Vector3(1.8, 1.7, 4.6))
 	Pecas.por(self, "exterior/banquinho", Vector3(8.6, 0, 4.2), 0, Vector3(0.4, 0.45, 0.4))
