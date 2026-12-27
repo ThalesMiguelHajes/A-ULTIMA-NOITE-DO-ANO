@@ -49,12 +49,14 @@ const CAMINHOS := {
 	"f_chales": [Vector3(-13, -0.45, 9)],
 }
 const SOMBRA := ["sofa", "mesa_centro", "mesa_salao", "cadeira", "escrivaninha", "poltrona", "aparador"]
+const GRANDES := ["porta_simples", "tapete_grande", "estante", "lustre", "abajur", "arquivo_metal", "chave_pequena"]
 const FOTO := "user://foto.png"
 
 var mundo: Mundo
 var portas := {}
 var foto: ImageTexture                # a da Helena, tirada de verdade
 var _salas := {}                      # cômodo -> Node3D
+var _miudos := {}                     # cômodo -> o que não se vê do outro lado da porta
 var _grafo := AStar3D.new()
 var _nomes := []
 var _fogo := OmniLight3D.new()
@@ -110,6 +112,12 @@ func rota(origem: Vector3, destino: String) -> Array:
 	return Array(_grafo.get_point_path(maxi(perto, 0), _nomes.find(destino)))
 
 
+## Estou junto de uma porta aberta que dá para `sala`?
+func perto_do_vao(sala: String) -> bool:
+	var j := mundo.jogador.global_position
+	return portas.keys().any(func(id): return sala in PORTAS[id][6] and portas[id]["abertura"] > 0.0 and j.distance_to(PORTAS[id][4]) < 2.2)
+
+
 ## Dá para ver e tocar em `p` de onde a câmera está?
 func alcanca(id: String, cam: Vector3, p: Vector3) -> bool:
 	var a := de(cam)
@@ -137,6 +145,7 @@ func _montar_salas() -> void:
 		no.name = sala
 		add_child(no)
 		_salas[sala] = no
+		_miudos[sala] = []
 		_sem_sombra(Pecas.por(no, PASTA + sala, Vector3.ZERO))
 		for modelo: String in d[sala]:
 			var nome := modelo.get_slice("/", 1)
@@ -146,6 +155,8 @@ func _montar_salas() -> void:
 				p.name = nome
 				if not nome in SOMBRA:
 					_sem_sombra(p)
+					if not nome in GRANDES:
+						_miudos[sala].append(p)
 				if nome == "porta_simples":
 					portas["porta_jogos" if sala == "sala_estar" else "porta_cozinha"] = {"folhas": [p.find_child("porta_simples", true, false)]}
 				elif nome == "chave_pequena":
@@ -592,6 +603,10 @@ func _process(delta: float) -> void:
 				vistos[s] = true
 	for s: String in _salas:
 		_salas[s].visible = vistos.has(s)
+		var perto := aqui == s or perto_do_vao(s)
+		if _miudos[s][0].visible != perto:
+			for n: Node3D in _miudos[s]:
+				n.visible = perto
 	var na_frente := aqui == "fora" and j.z < 40.0
 	mundo.recepcao.visible = vistos.has("recepcao") or na_frente
 	for q: Pessoa in mundo.pessoas.values():

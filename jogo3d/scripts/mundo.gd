@@ -242,15 +242,15 @@ func _montar_pessoas() -> void:
 		[1363, "v_fim", null, null, some]])
 	R.call("osvaldo", "osvaldo", [
 		[1060, "v_leste", Vector3(3.5, 0, 5.4), Vector3(-2, 0, 20)],
-		[1080, "r_leste", Vector3(2.9, 0, 1.2), Vector3(0, 0, 0)],
+		[1080, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
 		[1110, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo],
 		[1129, "s_noroeste", Vector3(-10.1, 0, -2.7), foto],
 		[1133, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo],
 		[1178, "l_norte", Vector3(8.0, 0, -3.0), Vector3(8.7, 0, -0.6)],
 		[1230, "v_leste", Vector3(3.5, 0, 5.4), Vector3(3, 0, 20)],
-		[1290, "r_leste", Vector3(2.9, 0, 1.2), Vector3(0, 0, 0)],
+		[1290, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
 		[1337, "f_portao", null, null, some],
-		[1363, "r_leste", Vector3(2.9, 0, 1.2), Vector3(0, 0, 0)],
+		[1363, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
 		[1424, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo]])
 	R.call("mauro", "mauro", [
 		[1100, "v_leste", null, Vector3(8.6, 0, 9)],
@@ -382,7 +382,7 @@ func _process(delta: float) -> void:
 	_aplicar_clima(Estado.minuto)
 	var p := jogador.global_position
 	exterior.zona(p.z < 2.9, p.z > 60.0)
-	recepcao.zona(p.z < 9.0)
+	recepcao.zona(p.z < 9.0 and (Comodos.de(p) in ["recepcao", "fora"] or comodos.perto_do_vao("recepcao")))
 	var dentro := coberto(p)
 	_chuva.global_position = p + Vector3(0, 7.5, 0)
 	if dentro:                                   # de dentro, a chuva cai lá fora
