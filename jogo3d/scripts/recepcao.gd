@@ -155,10 +155,10 @@ func _montar_objetos() -> void:
 		m.ui.salvou())
 	m.registrar("beatriz", func(): return m.pessoas["beatriz"].olhos() - Vector3(0, 0.1, 0), "Moça do balcão", "Falar", func():
 		m.pensa("Ela continua digitando. Nem levantou a cabeça.", "p-invisivel"), 2.3, func(): return m.pessoas["beatriz"].visible)
-	m.registrar("porta", func(): return Vector3(-2.2, 1.05, 3.07), "Porta", "Abrir", func(): _porta_pedida = 4.0, 1.7, func(): return not porta_aberta)
-	m.registrar("porta_sala", Vector3(-3.95, 1.05, 0.4), "Porta dupla", "Abrir", func(): m.pensa("Trancada. Tem luz de lareira por baixo."))
-	m.registrar("porta_escritorio", Vector3(-3.1, 1.05, -2.95), "Porta do escritório", "Abrir", func(): m.pensa("Trancada."))
-	m.registrar("porta_salao", Vector3(3.95, 1.05, 2.0), "Porta do salão", "Abrir", func(): m.pensa("Trancada. Barulho de talheres do outro lado."))
+	m.registrar("porta", func(): return m.ponto_na_porta(Vector3(-2.2, 1.05, 3.07), Vector3.BACK), "Porta", "Abrir", func(): _porta_pedida = 4.0, 1.7, func(): return not porta_aberta)
+	m.registrar("porta_sala", func(): return m.ponto_na_porta(Vector3(-3.95, 1.05, 0.4), Vector3.RIGHT, 0.6), "Porta dupla", "Abrir", func(): m.pensa("Trancada. Tem luz de lareira por baixo."))
+	m.registrar("porta_escritorio", func(): return m.ponto_na_porta(Vector3(-3.1, 1.05, -2.95), Vector3.BACK), "Porta do escritório", "Abrir", func(): m.pensa("Trancada."))
+	m.registrar("porta_salao", func(): return m.ponto_na_porta(Vector3(3.95, 1.05, 2.0), Vector3.RIGHT), "Porta do salão", "Abrir", func(): m.pensa("Trancada. Barulho de talheres do outro lado."))
 
 
 func _montar_luz() -> void:

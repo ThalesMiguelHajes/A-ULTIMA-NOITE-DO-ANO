@@ -34,6 +34,7 @@ var _lanterna := SpotLight3D.new()
 var _lugar := ""
 var _dentro := 0.0                   # 0 fora, 1 dentro da casa: menos luz do céu e neblina
 var _andou_som := 0.0
+var _dedo := Vector3.ZERO            # direção do toque, só enquanto ele é resolvido
 var _ultimo := ""
 var _ultimo_ms := 0
 
@@ -319,6 +320,19 @@ func registrar(id: String, ponto: Variant, nome: String, verbo: String, ao_usar:
 	itens[id] = {"ponto": ponto, "nome": nome, "verbo": verbo, "usar": ao_usar, "alcance": alcance, "vale": vale}
 
 
+## Uma porta inteira é a porta: o ponto dela é onde você olha (ou põe o dedo), dentro da folha.
+func ponto_na_porta(centro: Vector3, normal: Vector3, meia_largura := 0.4) -> Vector3:
+	var cam := jogador.camera
+	var frente := _dedo if _dedo != Vector3.ZERO else -cam.global_basis.z
+	var p := centro
+	var fundo := frente.dot(normal)
+	var t := (centro - cam.global_position).dot(normal) / fundo if absf(fundo) > 0.05 else -1.0
+	if t > 0.0:
+		p = cam.global_position + frente * t
+	var lado := normal.cross(Vector3.UP)
+	return centro + lado * clampf((p - centro).dot(lado), -meia_largura, meia_largura) + Vector3(0, clampf(p.y - centro.y, -0.3, 0.75), 0)
+
+
 func ponto_de(id: String) -> Vector3:
 	var p: Variant = itens[id]["ponto"]
 	return p.call() if p is Callable else p
@@ -332,18 +346,19 @@ func _vale(id: String) -> bool:
 func _achar_foco() -> void:
 	var cam := jogador.camera
 	var frente := -cam.global_basis.z
-	var melhor := CONE
+	var melhor := INF
 	foco_id = ""
 	var pontos := []
 	for id in itens:
 		var p := ponto_de(id)
 		var d := p - cam.global_position
-		if d.length() > LONGE or cam.is_position_behind(p) or not _vale(id) or _parede_no_meio(p):
+		if d.length() > LONGE or cam.is_position_behind(p) or not _vale(id) or _parede_no_meio(id, p):
 			continue
 		if d.length() < 3.0:
 			pontos.append({"tela": cam.unproject_position(p), "id": id})
 		var ang := frente.angle_to(d.normalized())
-		if ang < melhor and _perto(id):
+		# bem de perto, a mira é mais larga: ninguém precisa olhar para a maçaneta
+		if ang < melhor and ang < maxf(CONE, atan(0.42 / d.length())) and _perto(id):
 			melhor = ang
 			foco_id = id
 	ui.pontos = pontos.filter(func(x): return x["id"] != foco_id)
@@ -353,7 +368,9 @@ func _achar_foco() -> void:
 
 
 ## Só a parede da frente da casa separa os lugares do trecho 1; o vão da porta passa.
-func _parede_no_meio(p: Vector3) -> bool:
+func _parede_no_meio(id: String, p: Vector3) -> bool:
+	if id == "porta":
+		return false                             # ela É a parede: abre dos dois lados
 	var a := jogador.camera.global_position
 	if (a.z < 3.07) == (p.z < 3.15):
 		return false
@@ -371,16 +388,18 @@ func _toque(pos: Vector2) -> void:
 	if not jogando or not jogador.livre:
 		return
 	var cam := jogador.camera
+	_dedo = cam.project_ray_normal(pos)
 	var melhor := 100.0
 	var id := ""
 	for k in itens:
 		var p := ponto_de(k)
-		if cam.is_position_behind(p) or not _vale(k) or not _perto(k) or _parede_no_meio(p):
+		if cam.is_position_behind(p) or not _vale(k) or not _perto(k) or _parede_no_meio(k, p):
 			continue
 		var d := cam.unproject_position(p).distance_to(pos)
 		if d < melhor:
 			melhor = d
 			id = k
+	_dedo = Vector3.ZERO
 	if id != "":
 		usar(id)
 
