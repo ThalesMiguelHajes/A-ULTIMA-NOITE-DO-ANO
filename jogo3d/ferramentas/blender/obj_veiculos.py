@@ -1,4 +1,4 @@
-"""Veículos vistos de fora: o carro dos agentes (carro_fora) e a caminhonete velha de Osvaldo.
+"""Caminhonete velha de Osvaldo. O carro dos agentes está em obj_carro_fora.py e obj_carro_interior.py.
 
 Origem no chão, no centro. A FRENTE DOS VEÍCULOS OLHA PARA -Z (como o interior do carro).
 """
@@ -68,116 +68,6 @@ def faixa(p, s, zs, y0, y1, mat, larg, desloca=.0025):
     p._juntar(v, f if s > 0 else [tuple(reversed(q)) for q in f], mat, recalcular=False)
 
 
-def carro_fora():
-    nova_cena()
-    pint = material('mat_cor_carro', '#28424a', .35, .3)
-    vid = material('mat_cor_vidro_escuro', '#10171b', .08)
-    plast = material('mat_cor_plastico_carro', '#37353a', .75)
-    lant = material('mat_cor_lanterna', '#8e1712', .25)
-    aro = material('mat_cor_aro', '#8f9498', .35, .8)
-    p = Peca('carro_fora')
-    L = M.largura
-    n = 10
-    zf = lambda t, y: M.FRENTE + (M.LADO_F - M.FRENTE) * abs(t) ** 3.2 + (.05 * max(0, (y - .6) / .36)) * (1 - abs(t) ** 3.2)
-    zt = lambda t, y: M.TRAS + (M.LADO_T - M.TRAS) * abs(t) ** 3.5 - (.05 * max(0, (y - .62) / .44)) * (1 - abs(t) ** 3.5)
-    for s in (1, -1):
-        dobra = lambda q: (s * (L(q.x, q.y) + q.z), q.y, q.x)
-        p.forma([lateral_com_arcos(M.LADO_F, M.LADO_T, .30, .82, (M.EIXO_F, M.EIXO_T), M.R_ARCO, M.Y_RODA)], 0, pint, funcao=dobra, inverter=s > 0)
-        zs = [M.LADO_F + (M.LADO_T - M.LADO_F) * i / 14 for i in range(15)]
-        zs = sorted(set(zs + [M.CAPO_Z]))
-        faixa(p, s, zs, .82, M.y_cintura, pint, L, 0)
-        # cabine com janelas escuras embutidas
-        cab = lambda q: (s * (M.vidro_x(q.y) + q.z - .02), q.y, q.x)
-        p.forma([M.moldura_lateral()] + [M.cantos(j) for j in M.JANELAS], .02, pint, funcao=cab, inverter=s > 0)
-        v = [(s * (M.vidro_x(y) - .016), y, z) for z, y in ((-1.05, 1.07), (2.06, 1.07), (1.92, 1.61), (-.36, 1.61))]
-        p._juntar(v, [(0, 3, 2, 1) if s > 0 else (0, 1, 2, 3)], vid, recalcular=False)
-        # soleira das janelas: fecha o degrau entre a lataria e a cabine
-        zb = [M.CAPO_Z + (M.LADO_T - M.CAPO_Z) * i / 8 for i in range(9)]
-        v = [(s * x, M.CINTURA, z) for z in zb for x in (L(z, M.CINTURA), M.vidro_x(M.CINTURA) - .03)]
-        ff = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(8)]
-        p._juntar(v, ff if s < 0 else [tuple(reversed(q)) for q in ff], pint, recalcular=False)
-        # pontas dos para-choques abraçando a lateral
-        for zz, alto in (([M.LADO_F - .026, M.LADO_F + .08, M.LADO_F + .22], .541), ([M.LADO_T - .22, M.LADO_T - .08, M.LADO_T + .026], .561)):
-            faixa(p, s, zz, .28, alto, plast, L, .005)
-        # vincos das portas, friso, soleira, arcos plásticos
-        for z in (-1.13, -.03, 1.055):
-            if z < 1:
-                faixa(p, s, [z - .004, z + .004], .36, .82, PRE, L)
-            faixa(p, s, [z - .004, z + .004], .82, 1.058, PRE, L)
-        faixa(p, s, [-.97 + i * .32 for i in range(7)], .30, .43, plast, L, .012)
-        for z in (-.17, .92):
-            p.caixa((s * (L(z, .93) + .012), .935, z), (.024, .024, .17), pint, .006)
-        for ez in (M.EIXO_F, M.EIXO_T):
-            poco(p, s * .55, s * .915, M.Y_RODA, ez, M.R_ARCO + .006, .30)
-            r0, r1 = M.R_ARCO - .004, M.R_ARCO + .055
-            vv, k = [], 12
-            for i in range(k + 1):
-                a = math.radians(-8) + math.radians(196) * i / k
-                for r in (r0, r1):
-                    z, y = ez - r * math.cos(a), M.Y_RODA + r * math.sin(a)
-                    vv.append((s * (L(z, y) + (.022 if r == r0 else .010)), y, z))
-            ff = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(k)]
-            p._juntar(vv, ff if s < 0 else [tuple(reversed(q)) for q in ff], plast, liso=True, recalcular=False)
-            roda(p, s * .925, M.Y_RODA, ez, M.Y_RODA, .22, aro)
-        # retrovisores
-        p.caixa((s * 1.00, 1.13, -.93), (.17, .12, .09), pint, .035)
-        p.caixa((s * .91, 1.10, -.93), (.08, .035, .05), PRE)
-        # rack
-        p.tubo([(s * .60, 1.700, -.30), (s * .60, 1.738, -.22), (s * .60, 1.744, .8), (s * .60, 1.738, 1.78), (s * .60, 1.695, 1.88)], .011, plast, 6)
-        # lanterna traseira subindo pela coluna
-        t0 = .70
-        p.grade(lambda u, v: (lambda t, y: (s * t * L(M.LADO_T, y), y, zt(t, y) + .008))(t0 + .29 * u, .80 + .25 * v), 3, 1, lant, inverter=s < 0)
-        faixa(p, s, [M.LADO_T - .16, M.LADO_T - .08, M.LADO_T], .82, 1.045, lant, L, .006)
-    # frente, traseira
-    p.grade(lambda u, v: (lambda t, y: (t * L(M.LADO_F, y), y + (.045 * (1 - t * t) * v), zf(t, y)))(2 * u - 1, .30 + .66 * v), n, 5, pint, inverter=True)
-    p.grade(lambda u, v: (lambda t, y: (t * L(M.LADO_T, y), y, zt(t, y)))(2 * u - 1, .30 + .76 * v), n, 4, pint)
-    def beiral(u, v):                     # junta a tampa traseira ao vidro de trás
-        t = 2 * u - 1
-        a, b = (t * L(M.LADO_T, M.CINTURA), M.CINTURA, zt(t, M.CINTURA)), M.vidro_tras(u, 0)
-        return tuple(i + (j - i) * v for i, j in zip(a, b))
-    p.grade(beiral, n, 1, pint)
-    # capô: sobe até a base do para-brisa
-    def capo(u, v):
-        t = 2 * u - 1
-        z = zf(t, .96) + v * (M.CAPO_Z - zf(t, .96))
-        y = M.y_cintura(max(z, M.LADO_F))
-        return (t * L(max(z, M.LADO_F), y), y + (.045 - .01 * v) * (1 - t * t), z)
-    p.grade(capo, n, 5, pint, inverter=True)
-    for s in (-1, 1):                     # vincos do capô
-        p.grade(lambda u, v: (lambda q: (q[0] + s * .006 * u, q[1] + .0025, q[2]))(capo(.5 + s * .34, .04 + .92 * v)), 1, 5, PRE, inverter=s > 0)
-    p.grade(lambda u, v: (lambda q: (q[0], q[1] + .004, q[2] - .10 * (1 - v)))(M.para_brisa(u, 0)), n, 1, PRE, inverter=True)
-    p.grade(M.para_brisa, n, 3, vid, inverter=True)
-    p.grade(lambda u, v: M.vidro_tras(u, .10 + .80 * v), n, 2, vid)
-    p.grade(lambda u, v: M.vidro_tras(u, .12 * v), n, 1, pint)
-    p.grade(lambda u, v: M.vidro_tras(u, .90 + .10 * v), n, 1, pint)
-    p.grade(lambda u, v: M.teto(u, v), n, 4, pint, inverter=True)
-    # para-choques, grade, placa, faróis de neblina
-    p.grade(lambda u, v: (lambda t, y: (t * (L(M.LADO_F, y) + .004), y, zf(t, y) - .025))(2 * u - 1, .28 + .26 * v), n, 2, plast, inverter=True)
-    p.grade(lambda u, v: (lambda t, y: (t * (L(M.LADO_F, .54) + .004), .54 + .001 * v, zf(t, .54) - .025 + .03 * v))(2 * u - 1, v), n, 1, plast, inverter=True)
-    p.grade(lambda u, v: (lambda t, y: (t * (L(M.LADO_T, y) + .004), y, zt(t, y) + .025))(2 * u - 1, .28 + .28 * v), n, 2, plast)
-    p.grade(lambda u, v: (lambda t: (t * (L(M.LADO_T, .56) + .004), .56, zt(t, .56) + .025 - .03 * v))(2 * u - 1), n, 1, plast)
-    p.grade(lambda u, v: (lambda t, y: (t * L(M.LADO_F, y), y, zf(t, y) - .006))(1.04 * u - .52, .70 + .16 * v), 6, 1, PRE, inverter=True)
-    for y in (.735, .78, .825):
-        p.grade(lambda u, v, y=y: (lambda t: (t * L(M.LADO_F, y), y + .014 * v, zf(t, y) - .012))(1.0 * u - .5), 6, 1, aro, inverter=True)
-    for z, y, g in ((M.FRENTE - .030, .42, 180), (zt(0, .74) + .008, .72, 0)):
-        p.caixa((0, 0, 0), (.40, .13, .008), 'mat_ceramica', .002, mover(0, y, z) @ rot(y=g))
-    for s in (-1, 1):
-        t = .70
-        p.torno([(.050, 0), (.046, .008), (0, .010)], 'mat_ceramica', 12, mover(s * t * .8, .40, zf(t, .40) - .022) @ rot(x=-90))
-    p.grade(lambda u, v: ((2 * u - 1) * .86, .29, -2.1 + 4.3 * v), 1, 1, PRE)
-    p.objeto()
-    # faróis: envolvem o canto da frente; origem no centro, para o jogo prender a luz
-    for nome, s in (('farol_e', -1), ('farol_d', 1)):
-        f = Peca(nome)
-        f.grade(lambda u, v: (lambda t, y: (s * t * L(M.LADO_F, y), y, zf(t, y) - .008))(.58 + .41 * u, .72 + .035 * u + (.15 - .02 * u) * v), 4, 1, LAM, inverter=s > 0)
-        t = .78
-        f.objeto(origem=(s * t * .82, .80, zf(t, .8) - .01))
-    colisao('corpo', (0, .66, 0), (1.86, .80, 4.68))
-    colisao('cabine', (0, 1.38, .45), (1.62, .72, 3.3))
-    exportar('carro_fora.glb')
-
-
-# ------------------------------------------------------------------ caminhonete
 def caminhonete():
     """Picape velha, quadrada, anos 80, de duas portas, caçamba coberta por lona. Sem marca."""
     nova_cena()
@@ -292,5 +182,5 @@ def caminhonete():
 
 
 if __name__ == '__main__':
-    for q in sys.argv[1:] or ['carro_fora', 'caminhonete']:
+    for q in sys.argv[1:] or ['caminhonete']:
         globals()[q]()
