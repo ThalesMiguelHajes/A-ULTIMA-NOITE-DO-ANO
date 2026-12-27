@@ -109,6 +109,8 @@ func _arrasto(ev: InputEventScreenDrag) -> void:
 		dir_ponta = ev.position
 		var v := (ev.position - dir_origem) / RAIO_DIRECIONAL
 		direcional = v.limit_length(1.0) if v.length() > 0.14 else Vector2.ZERO
+		if direcional != Vector2.ZERO:
+			d["andou"] = TOQUE_PARADO     # andou: soltar não conta como toque
 	else:
 		_girar(ev.relative * 0.0042)
 

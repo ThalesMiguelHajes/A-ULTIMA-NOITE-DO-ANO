@@ -338,6 +338,7 @@ var _andou_som := 0.0
 func _process(delta: float) -> void:
 	_t += delta
 	_relogio_vivo()
+	itens["beatriz"]["ponto"] = itens["beatriz"]["no"].position + Vector3(0, OBJETOS["beatriz"][4], 0)
 	if jogador.andou - _andou_som > 0.85:
 		_andou_som = jogador.andou
 		_toca("passos_madeira_%d" % (randi() % 4 + 1))

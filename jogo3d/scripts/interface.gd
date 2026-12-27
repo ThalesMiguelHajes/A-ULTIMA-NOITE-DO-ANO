@@ -39,6 +39,8 @@ func _ready() -> void:
 
 	_rotulo(_intencao, 31, CLARO)
 	_faixa(_intencao, 0.0, 0.0, 30, 80)
+	_intencao.offset_left = 100
+	_intencao.offset_right = -100
 	_rotulo(_quem, 20, AMBAR)
 	_faixa(_quem, 0.76, 0.76, -34, 0)
 	_rotulo(_legenda, 30, CLARO)
