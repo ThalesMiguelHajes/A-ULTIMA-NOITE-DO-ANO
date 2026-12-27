@@ -27,7 +27,7 @@ def araucaria(nome, alto, coroas, raio, semente, tortura):
         c, k, f = Vector(c), 5, r.random() * 6
         tom, cor = r.uniform(.8, 1.0), (.92, 1.0, .92)
         q = t * 1.18
-        v, uvs, ns = [c + CIMA * t * .42], [(.5, .5)], [CIMA]
+        v, uvs, ns = [c + CIMA * t * .26], [(.5, .5)], [CIMA]
         for i in range(k):
             a = f + 6.283 * i / k
             d = Vector((math.cos(a), 0, math.sin(a)))
@@ -37,7 +37,7 @@ def araucaria(nome, alto, coroas, raio, semente, tortura):
         cp.folha(v, [(0, 1 + (i + 1) % k, 1 + i) for i in range(k)], "roseta", uvs, ns, [tom * .95] + [tom * .8] * k, cor)
         for i in range(2):
             a = f + .6 + i * math.pi / 2
-            cartao(cp, "grimpa", c - CIMA * t * .20, t * 2.5, t * 1.12, (math.cos(a), math.sin(a)), 0, 1, 0, tom, .62, cor, i == 1)
+            cartao(cp, "grimpa", c + CIMA * t * .02, t * 2.3, t * .95, (math.cos(a), math.sin(a)), 0, 1, 0, tom, .5, cor, i == 1)
 
     for y, q, alc, sobe, t in coroas:
         fase = r.random() * 6
@@ -83,8 +83,8 @@ def vaso_hortensia():
     r = m.rnd
     v.torno((0, 0, 0), [(0.0, 0.27), (0.165, 0.27), (0.175, 0.31), (0.205, 0.315), (0.205, 0.27), (0.18, 0.262), (0.13, 0.02), (0.135, 0.0)], "mat_ceramica", 12, liso=40)
     flores = [(0, 0.80, 0, .125), (.21, .68, .06, .115), (-.18, .71, .12, .12), (.05, .66, .23, .115), (-.12, .68, -.19, .115), (.15, .72, -.16, .11), (-.29, .56, -.03, .1), (.27, .54, .2, .095)]
-    for i in range(20):                                # folhas dobradas na nervura
-        a, ni = i * 2.4 + r.uniform(-.3, .3), i / 20
+    for i in range(14):                                # folhas dobradas na nervura
+        a, ni = i * 2.4 + r.uniform(-.3, .3), i / 14
         y, l = 0.34 + 0.32 * ni, r.uniform(0.21, 0.29) * (1.08 - 0.3 * ni)
         d, w = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
         b, cai = d * (.05 + .05 * (1 - ni)) + CIMA * y, .06 + .12 * (1 - ni)

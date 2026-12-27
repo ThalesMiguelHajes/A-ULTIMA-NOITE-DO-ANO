@@ -71,12 +71,12 @@ def estrada():
             for i in range(n):
                 z = 40 + (fim - 40) * (i + .5 + r.uniform(-folga, folga)) / n
                 x = estrada_x(z) + s * (d + r.uniform(-solto, solto))
-                yield s, x, z, Vector((x, altura(x, z), z)), (-s, .55)
+                yield s, x, z, Vector((x, altura(x, z), z)), (-s, .55 * suave(60, 75, z))    # perto do portao se olha dos dois lados
     for s, x, z, p, o in fila(8.9, 3.7, .9, .3):
         arbusto(m, p - CIMA * .25, r.uniform(4.4, 5.8), r.uniform(1.8, 3.0), o, r.uniform(.8, 1.0), 2)
     for s, x, z, p, o in fila(14.8, 5.2, 1, .3):
         cartao(m, r.choice(("massa_a", "massa_b")), p - CIMA * .5, r.uniform(7.5, 9.5), r.uniform(4.2, 6.4), o, 1.2, 2, .05, r.uniform(.7, .85), .6, (.9, 1, .95), r.random() < .5)
-        pinheiro(m, x + s * r.uniform(1, 3), z + r.uniform(-1.5, 1.5), r.uniform(12, 18), (-s, 1.0), r.uniform(.75, .95))
+        pinheiro(m, x + s * r.uniform(1, 3), z + r.uniform(-1.5, 1.5), r.uniform(12, 18), (-s, 1.0 * suave(66, 80, z)), r.uniform(.75, .95))
     for s, x, z, p, o in fila(5.6, 1.9, 1.7, .4):      # beira: samambaia, capim, xaxim e hortensia
         k = r.random()
         p = p - CIMA * .05

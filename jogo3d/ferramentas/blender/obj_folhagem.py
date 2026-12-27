@@ -1,7 +1,7 @@
 """Plantas de cartoes com recorte, todas no material mat_folhagem (atlas texturas/folhagem.png).
 
 As normais apontam para fora do volume da planta, nao da folha, e a cor varia por vertice.
-Coordenadas do Godot, como em ext_base.py. depois de exportar, ligar_atlas(arquivo) aponta o GLB para o atlas
+Coordenadas do Godot, como em ext_base.py. Depois de exportar, ligar_atlas(arquivo) aponta o GLB para o atlas
 em texturas/ (uma textura so para o jogo inteiro, em vez de uma copia dentro de cada GLB).
 """
 import json
@@ -114,7 +114,7 @@ def samambaia(m, pe, tam, n=7, tom=1.0, cor=(1, 1, 1)):
     f, r = m.rnd.random() * 6, m.rnd
     for i in range(n):
         alto = r.uniform(.55, 1.0)
-        fronde(m, r.choice(("fronde_a", "fronde_b")), Vector(pe) - CIMA * .04, f + 6.283 * (i + r.uniform(-.25, .25)) / n, tam * r.uniform(.8, 1.15), tam * .27, alto, .42, tom * r.uniform(.8, 1.1), cor)
+        fronde(m, r.choice(("fronde_a", "fronde_b")), Vector(pe) - CIMA * .04, f + 6.283 * (i + r.uniform(-.25, .25)) / n, tam * r.uniform(.8, 1.15), tam * .27, alto, .42, tom * r.uniform(.8, 1.1), cor, 3)
 
 
 def xaxim(m, pe, alt, tam, n=9, tom=1.0):
