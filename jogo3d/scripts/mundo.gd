@@ -229,11 +229,11 @@ func _montar_pessoas() -> void:
 		[1363, "r_balcao", null, Vector3(-2.2, 0, 3)],
 		[1386, "v_fim", null, null, some]])
 	R.call("livia", "livia", [
-		[1060, "v_leste", null, Vector3(-2, 0, 4.8)],
+		[1060, "v_leste", null, Vector3(-2, 0, 4.8), {"modelo": "livia"}],
 		[1061, "v_porta", Vector3(-1.2, 0, 4.7), Vector3(-2.2, 0, 3.4)],
 		[1070, "r_frente", Vector3(2.7, 0, -0.5), Vector3(0, 0, 1)],
 		[1090, "f_chales", null, null, some],
-		[1106, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
+		[1106, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), {"modelo": "livia_trabalho"}],
 		[1155, "v_porta", Vector3(-4.2, 0, 5.0), Vector3(-4, 0, 12)],
 		[1178, "x_cozinha", null, null, some],
 		[1230, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
@@ -292,7 +292,7 @@ func _montar_pessoas() -> void:
 		var saida := CARRO + Vector3(-1.5 if i % 2 == 0 else 1.5, 0, 0.9 - i * 0.55)
 		var no_balcao := Vector3(-0.9 + i * 0.72, 0, 0.15 + (i % 2) * 0.75)
 		var cad: Vector3 = cadeiras[i]
-		R.call(nomes[i], "agente", [
+		R.call(nomes[i], nomes[i] if Pecas.existe("personagens/" + nomes[i]) else "agente", [
 			[1060, "f_carro", saida, Vector3(-2, 0, 5)],
 			[1061 + i / 2, "r_frente", no_balcao, Vector3(0.6, 0, -2)],
 			[1091 + i / 2, "f_chales", null, null, some],
@@ -300,7 +300,7 @@ func _montar_pessoas() -> void:
 			[1174 + i / 2, "l_norte" if i < 4 else "l_sul", cad, cad + Vector3(0, 0, 2 if i < 4 else -2), {"parada": "sentado"}],
 			[1228 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}],
 			[1290 + i / 2, "f_chales", null, null, some],
-			[1420 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}]], Color(cores[i]))
+			[1420 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}]], Color.WHITE if Pecas.existe("personagens/" + nomes[i]) else Color(cores[i]))
 
 
 func _pessoa(id: String, modelo: String, cor := Color.WHITE) -> Pessoa:
@@ -414,7 +414,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- tocar nas coisas
 
 ## ponto: Vector3 fixo ou Callable. usar: o que acontece. vale: quando aparece.
-func registrar(id: String, ponto: Variant, nome: String, verbo: String, ao_usar: Callable, alcance := 1.75, vale := Callable()) -> void:
+func registrar(id: String, ponto: Variant, nome: Variant, verbo: String, ao_usar: Callable, alcance := 1.75, vale := Callable()) -> void:
 	itens[id] = {"ponto": ponto, "nome": nome, "verbo": verbo, "usar": ao_usar, "alcance": alcance, "vale": vale}
 
 
@@ -462,7 +462,7 @@ func _achar_foco() -> void:
 	ui.pontos = pontos.filter(func(x): return x["id"] != foco_id)
 	ui.foco = {}
 	if foco_id != "":
-		ui.foco = {"tela": cam.unproject_position(ponto_de(foco_id)), "nome": itens[foco_id]["nome"], "verbo": itens[foco_id]["verbo"]}
+		ui.foco = {"tela": cam.unproject_position(ponto_de(foco_id)), "nome": itens[foco_id]["nome"].call() if itens[foco_id]["nome"] is Callable else itens[foco_id]["nome"], "verbo": itens[foco_id]["verbo"]}
 
 
 ## Uma parede no caminho? Entre cômodos só passa pelo vão de uma porta aberta.

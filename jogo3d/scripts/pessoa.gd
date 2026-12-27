@@ -18,6 +18,9 @@ var _giro := Quaternion.IDENTITY
 var parada := "parado"
 var mundo: Mundo
 var _corpo: Node3D
+var _modelo := ""
+var _cor := Color.WHITE
+var _ritmo := 1.0
 var _t := randf() * 10.0
 var _base_y := 0.0
 
@@ -26,26 +29,41 @@ static func nova(pai: Node, quem: String, modelo: String, cor := Color.WHITE) ->
 	var p := Pessoa.new()
 	p.id = quem
 	pai.add_child(p)
-	var no := Pecas.por(p, "personagens/" + modelo, Vector3.ZERO, 0, Vector3(0.45, 1.65, 0.35))
-	p._corpo = no
-	p._cabeca = no.find_child("cabeca", true, false)
-	p._anim = no.find_child("AnimationPlayer", true, false)
-	p._osso = no.find_child("Skeleton3D", true, false)
-	if p._anim:
+	p._cor = cor
+	p._montar_corpo(modelo)
+	return p
+
+
+## Também serve para trocar de roupa: outro modelo, a mesma pessoa.
+func _montar_corpo(modelo: String) -> void:
+	if modelo == _modelo:
+		return
+	_modelo = modelo
+	if _corpo:
+		_corpo.queue_free()
+	_corpo = Pecas.por(self, "personagens/" + modelo, Vector3.ZERO, 0, Vector3(0.45, 1.65, 0.35))
+	_cabeca = _corpo.find_child("cabeca", true, false)
+	_osso = _corpo.find_child("Skeleton3D", true, false)
+	_anim = _corpo.find_child("AnimationPlayer", true, false)
+	_ritmo = 1.0
+	if _osso and not _anim and Elenco.PESSOAS.has(modelo):
+		_anim = Elenco.animar(_corpo, modelo)    # os clipes são de todos, num arquivo só
+		_ritmo = Elenco.ritmo(modelo, PASSO)
+	if _anim:
 		for c in ["parado", "andar", "falar", "digitar", "sentado", "dirigindo"]:
-			if p._anim.has_animation(c):
-				p._anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
-		p._anim.play("parado")
-		p._anim.mixer_applied.connect(p._olhar_osso)
-	if cor != Color.WHITE:
-		for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+			if _anim.has_animation(c):
+				_anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+		_anim.play("parado")
+		_anim.seek(randf() * _anim.current_animation_length)      # ninguém respira junto
+		_anim.mixer_applied.connect(_olhar_osso)
+	if _cor != Color.WHITE:
+		for m: MeshInstance3D in _corpo.find_children("*", "MeshInstance3D", true, false):
 			for i in m.mesh.get_surface_count():
 				var o := m.mesh.surface_get_material(i)
 				if o and o.resource_name == "mat_cor_agente":
 					var c: StandardMaterial3D = o.duplicate()
-					c.albedo_color = cor
+					c.albedo_color = _cor
 					m.set_surface_override_material(i, c)
-	return p
 
 
 func olhos() -> Vector3:
@@ -63,6 +81,7 @@ func situar(minuto: int) -> void:
 	alvo_olhar = Vector3.INF
 	visible = _etapa >= 0 and not rotina[_etapa].get("some", false)
 	if _etapa >= 0:
+		_vestir_da_hora()
 		position = _caminho_da(rotina[_etapa])[-1]
 		_acomodar()
 		_virar_para(rotina[_etapa].get("olha", Vector3.INF), 1.0)
@@ -72,6 +91,7 @@ func no_minuto(minuto: int) -> void:
 	if _etapa + 1 < rotina.size() and rotina[_etapa + 1]["as"] <= minuto:
 		_etapa += 1
 		visible = true
+		_vestir_da_hora()
 		_caminho = _caminho_da(rotina[_etapa])
 		_corpo.position.y = 0.0
 
@@ -84,9 +104,21 @@ func _caminho_da(e: Dictionary) -> Array:
 	return c
 
 
+func roupa() -> String:
+	return _modelo
+
+
+## A roupa é a da última etapa que falou nela.
+func _vestir_da_hora() -> void:
+	for i in range(_etapa, -1, -1):
+		if rotina[i].has("modelo"):
+			_montar_corpo(rotina[i]["modelo"])
+			return
+
+
 ## Como fica quando chega: sentado, digitando ou só parado.
 func _pose() -> String:
-	return rotina[_etapa].get("parada", parada) if _etapa >= 0 and not ocupada else "parado"
+	return rotina[_etapa].get("parada", parada) if _etapa >= 0 and not ocupada else (parada if rotina.is_empty() else "parado")
 
 
 func _acomodar() -> void:
@@ -130,7 +162,7 @@ func _process(delta: float) -> void:
 		if not _anim.has_animation(c):
 			c = "parado"
 		if _anim.current_animation != c and _anim.current_animation != "acenar":
-			_anim.play(c, 0.25)
+			_anim.play(c, 0.25, _ritmo if c == "andar" else 1.0)
 		return
 	# respira parada, balança andando
 	scale.y = 1.0 + sin(_t * (9.0 if andando() else 1.6)) * (0.012 if andando() else 0.005)
