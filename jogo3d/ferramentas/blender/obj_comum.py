@@ -380,7 +380,8 @@ def exportar(arquivo, pasta=SAIDA_OBJETOS):
     caminho = os.path.join(pasta, arquivo)
     bpy.ops.export_scene.gltf(filepath=caminho, export_format='GLB', export_yup=True,
                               export_apply=True, export_animations=False,
-                              export_image_format='JPEG', export_image_quality=88)
+                              export_image_format='JPEG', export_image_quality=88,
+                              export_vertex_color='ACTIVE', export_all_vertex_colors=False)
     tri = 0
     for ob in bpy.data.objects:
         if ob.type != 'MESH' or 'colonly' in ob.name:
