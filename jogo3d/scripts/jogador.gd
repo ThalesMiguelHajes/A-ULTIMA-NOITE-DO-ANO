@@ -24,6 +24,7 @@ var direcional := Vector2.ZERO       # -1..1
 var dir_origem := Vector2.INF        # para a interface desenhar
 var dir_ponta := Vector2.ZERO
 
+var em_botao := Callable()            # (Vector2) -> bool, dado pela interface
 var _dedos := {}                     # indice -> {papel, inicio, tempo, andou}
 var _pitch := 0.0
 var _balanco := 0.0
@@ -63,6 +64,10 @@ func campo_normal() -> float:
 # ---------------------------------------------------------------- entrada
 
 func _unhandled_input(ev: InputEvent) -> void:
+	# o Godot cria um clique de mouse para cada toque, para os botões funcionarem no
+	# celular; aqui o toque já é tratado, então esse clique falso não conta
+	if ev is InputEventMouse and ev.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if ev is InputEventScreenTouch:
 		no_pc = false
 		_dedo(ev)
@@ -83,6 +88,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func _dedo(ev: InputEventScreenTouch) -> void:
+	if ev.pressed and em_botao.is_valid() and em_botao.call(ev.position):
+		return                               # o dedo está num botão da tela
 	if ev.pressed:
 		var s := get_viewport().get_visible_rect().size
 		var papel := "olhar"

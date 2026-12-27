@@ -5,3 +5,4 @@ export/
 *.keystore
 *.blend1
 sons/pixabay/
+__pycache__/

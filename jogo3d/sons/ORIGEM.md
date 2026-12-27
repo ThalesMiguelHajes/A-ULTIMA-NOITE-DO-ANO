@@ -56,3 +56,5 @@ Depois, troque a linha da tabela pelo link da página, autor e licença do Pixab
 
 O laço não vem ligado do arquivo. Ligue no código, `stream.loop = true`, em `ambiente_sala`,
 `chuva_interior`, `corrente_zumbido` e `telefone_chiado`.
+
+`mensagem`, `digitar`, `ligar_ok` e `ligar_erro`: sintetizados por `ferramentas/som/celular.py`.

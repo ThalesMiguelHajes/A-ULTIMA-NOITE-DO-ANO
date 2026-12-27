@@ -34,6 +34,8 @@ var _lanterna := SpotLight3D.new()
 var _lugar := ""
 var _dentro := 0.0                   # 0 fora, 1 dentro da casa: menos luz do céu e neblina
 var _andou_som := 0.0
+var _ultimo := ""
+var _ultimo_ms := 0
 
 
 func _ready() -> void:
@@ -56,6 +58,7 @@ func _ready() -> void:
 	jogador.camera.add_child(_lanterna)
 	ui.mundo = self
 	ui.jogador = jogador
+	jogador.em_botao = ui.em_botao
 	add_child(ui)
 	_montar_celular()
 
@@ -384,6 +387,10 @@ func usar(id: String) -> void:
 	if not jogando or not jogador.livre:
 		return
 	ui.aprendeu("tocar")
+	if ui.falando() and _ultimo == id and Time.get_ticks_msec() - _ultimo_ms < 600:
+		return                                   # dedo nervoso: o mesmo toque duas vezes
+	_ultimo = id
+	_ultimo_ms = Time.get_ticks_msec()
 	sons.toca("examinar")
 	itens[id]["usar"].call()
 
@@ -407,4 +414,7 @@ func _montar_celular() -> void:
 	celular.connect("abriu", func():
 		jogador.livre = false
 		jogador.soltar_dedos())
+	for n in ["mensagem", "digitar", "ligar_ok", "ligar_erro"]:
+		sons.por(n)
+	celular.connect("som_pedido", sons.toca)
 	celular.connect("fechou", func(): jogador.livre = jogando or jogador.sentado)

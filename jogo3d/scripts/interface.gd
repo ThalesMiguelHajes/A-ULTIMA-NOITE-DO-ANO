@@ -86,6 +86,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## O dedo caiu em cima de um botão visível?
+func em_botao(p: Vector2) -> bool:
+	return _menu != null or [_botao, _pular, _pausa].any(func(b): return b.visible and b.get_global_rect().has_point(p))
+
+
 func _canto(b: Button, texto: String, larg: float) -> void:
 	b.text = texto
 	b.focus_mode = Control.FOCUS_NONE
@@ -313,6 +318,11 @@ func _process(delta: float) -> void:
 	if jogador == null or mundo == null:
 		return
 	_ensinar(delta)
+	# com o celular na mão, a fala vai para o lado livre da tela
+	var na_mao: bool = mundo.celular != null and mundo.celular.aberto()
+	for l: Label in [_legenda, _quem]:
+		l.offset_left = 60 if na_mao else 300
+		l.offset_right = -(_tela.size.x * 0.42) if na_mao else -300.0
 	_pausa.visible = mundo.jogando and jogador.livre
 	_botao.visible = not foco.is_empty() and jogador.livre and not jogador.no_pc
 	if not foco.is_empty():
