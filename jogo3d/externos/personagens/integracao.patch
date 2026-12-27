@@ -1,0 +1,74 @@
+--- a/jogo3d/scripts/pessoa.gd
++++ b/jogo3d/scripts/pessoa.gd
+@@ -12,6 +12,10 @@
+ var _caminho: Array = []
+ var _etapa := -1
+ var _cabeca: Node3D
++var _anim: AnimationPlayer            # modelos com esqueleto
++var _osso: Skeleton3D
++var _giro := Quaternion.IDENTITY
++var parada := "parado"
+ var _t := randf() * 10.0
+ var _base_y := 0.0
+ 
+@@ -22,6 +26,14 @@
+ 	pai.add_child(p)
+ 	var no := Pecas.por(p, "personagens/" + modelo, Vector3.ZERO, 0, Vector3(0.45, 1.65, 0.35))
+ 	p._cabeca = no.find_child("cabeca", true, false)
++	p._anim = no.find_child("AnimationPlayer", true, false)
++	p._osso = no.find_child("Skeleton3D", true, false)
++	if p._anim:
++		for c in ["parado", "andar", "falar", "digitar"]:
++			if p._anim.has_animation(c):
++				p._anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
++		p._anim.play("parado")
++		p._anim.mixer_applied.connect(p._olhar_osso)
+ 	if cor != Color.WHITE:
+ 		for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+ 			for i in m.mesh.get_surface_count():
+@@ -84,6 +96,11 @@
+ 			_virar_para(position + d, 6.0 * delta)
+ 	elif _etapa >= 0 and not ocupada:
+ 		_virar_para(rotina[_etapa].get("olha", Vector3.INF), 3.0 * delta)
++	if _anim:
++		var c := "andar" if andando() else parada
++		if _anim.current_animation != c and _anim.current_animation != "acenar":
++			_anim.play(c, 0.25)
++		return
+ 	# respira parada, balança andando
+ 	scale.y = 1.0 + sin(_t * (9.0 if andando() else 1.6)) * (0.012 if andando() else 0.005)
+ 	if _cabeca:
+@@ -107,3 +124,20 @@
+ 	await get_tree().create_timer(seg).timeout
+ 	if alvo_olhar == p:
+ 		alvo_olhar = Vector3.INF
++
++
++## Vira a cabeça depois que o clipe foi aplicado (o osso "cabeca" gira em torno do eixo vertical do corpo).
++func _olhar_osso() -> void:
++	var i := _osso.find_bone("cabeca")
++	var g := Quaternion.IDENTITY
++	if alvo_olhar != Vector3.INF:
++		var l := to_local(alvo_olhar) - _osso.get_bone_global_pose(i).origin
++		g = Quaternion(Vector3.UP, clampf(atan2(l.x, l.z), -1.1, 1.1)) * Quaternion(Vector3.RIGHT, clampf(-atan2(l.y, Vector2(l.x, l.z).length()), -0.5, 0.5))
++	_giro = _giro.slerp(g, 0.12)
++	var pai := _osso.get_bone_global_pose(_osso.get_bone_parent(i)).basis.get_rotation_quaternion()
++	_osso.set_bone_pose_rotation(i, pai.inverse() * _giro * pai * _osso.get_bone_pose_rotation(i))
++
++
++func acenar() -> void:
++	if _anim and _anim.has_animation("acenar"):
++		_anim.play("acenar", 0.2)
+--- a/jogo3d/scripts/abertura.gd
++++ b/jogo3d/scripts/abertura.gd
+@@ -172,6 +172,10 @@
+ 		_cachorro.visible = false
+ 	# Osvaldo acena duas vezes
+ 	var braco: Node3D = mundo.pessoas["osvaldo"].find_child("braco", true, false)
++	if not braco:
++		for k in 2:
++			if _uma_vez(56.6 + k * 2.8, "aceno%d" % k):
++				mundo.pessoas["osvaldo"].acenar()
+ 	if braco:
+ 		var a := t - 57.0
+ 		braco.rotation.z = (2.3 + 0.3 * sin(t * 9.0)) if (a > 0 and a < 1.6) or (a > 2.8 and a < 4.4) else 0.0
