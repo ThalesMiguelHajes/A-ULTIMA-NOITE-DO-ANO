@@ -227,18 +227,48 @@ func escurecer(ate: float, seg: float) -> Tween:
 func menu_inicial(continuar: Callable, do_zero: Callable) -> void:
 	_preto.color.a = 1.0
 	_abrir_menu("A Última Noite do Ano", [["Continuar", continuar], ["Começar do zero", func(): _confirmar(do_zero, func(): menu_inicial(continuar, do_zero))]])
+	if Estado.queda != "":
+		var l := Label.new()
+		_rotulo(l, 20, CLARO)
+		l.text = "Da última vez o jogo fechou sozinho.\n%s" % Estado.queda
+		l.reparent(_menu.get_child(0))
 
 
 func pausar() -> void:
-	if _menu or mundo == null:
+	if (_menu and not _menu.is_queued_for_deletion()) or mundo == null:
 		return
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var voltar := func(): get_tree().paused = false
-	_abrir_menu("Pausa", [["Voltar", voltar], ["Começar do zero", func(): _confirmar(func():
+	mundo.guardar()
+	_abrir_menu("Pausa", [["Voltar", voltar], ["Salvar e sair", _sair], ["Créditos", _creditos], ["Começar do zero", func(): _confirmar(func():
 		get_tree().paused = false
 		Estado.recomecar_do_zero()
 		get_tree().reload_current_scene(), pausar)]])
+
+
+func _creditos() -> void:
+	_abrir_menu("Créditos", [["Voltar", pausar]])
+	var r := ScrollContainer.new()
+	r.custom_minimum_size = Vector2(0, 400)
+	r.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var l := Label.new()
+	l.text = FileAccess.get_file_as_string("res://dados/creditos.txt")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_font_size_override("font_size", 18)
+	r.add_child(l)
+	var col: Control = _menu.get_child(0)
+	col.offset_left = 240
+	col.offset_right = -240
+	col.add_child(r)
+	col.move_child(r, 1)
+
+
+func _sair() -> void:
+	mundo.guardar()
+	Estado.anotar_sessao(false)
+	get_tree().quit()
 
 
 func _confirmar(sim: Callable, nao: Callable) -> void:
@@ -282,8 +312,20 @@ func _fechar_menu() -> void:
 
 func _notification(o: int) -> void:
 	# saiu do app: a noite espera
-	if o == NOTIFICATION_APPLICATION_PAUSED and mundo and mundo.jogando:
-		pausar()
+	if o == NOTIFICATION_APPLICATION_PAUSED and mundo:
+		mundo.guardar()
+		Estado.anotar_sessao(false)
+		if mundo.jogando:
+			pausar.call_deferred()               # durante o aviso a cena não aceita filhos novos
+	elif o == NOTIFICATION_APPLICATION_RESUMED and mundo:
+		Estado.anotar_sessao(true, "voltou de outro app")
+	elif o == NOTIFICATION_WM_CLOSE_REQUEST and mundo:
+		mundo.guardar()
+		Estado.anotar_sessao(false)
+	elif o == NOTIFICATION_WM_GO_BACK_REQUEST:
+		# "voltar" do Android (também é deslizar da beirada): nunca fecha o jogo
+		if _menu == null and mundo and mundo.jogando and not (mundo.celular and mundo.celular.aberto()):
+			pausar.call_deferred()               # durante o aviso a cena não aceita filhos novos
 
 
 # ---------------------------------------------------------------- controles, uma vez só

@@ -19,6 +19,7 @@ var _tela_vp := SubViewport.new()
 var _tela_hora: Label
 var _t := 0.0
 var _seg := -1
+var _portas: Array[Dictionary] = []   # as de dentro: abrem para quem passa
 var _porta_pedida := 0.0             # segundos que a porta ainda fica aberta
 var _em_cena := false
 var _lampadas: Array = []
@@ -117,11 +118,25 @@ func _montar_objetos() -> void:
 	for c in _porta.find_children("*", "StaticBody3D", true, false):
 		c.queue_free()                           # a folha girando não pode empurrar ninguém
 	_porta_col = Pecas.colisao(self, Vector3(-2.2, 1.05, 3.07), Vector3(1.0, 2.1, 0.12))
-	for p in [["porta_simples", Vector3(-3.55, 0, -3), 0.0, Vector3(0.9, 2.1, 0.06)], ["porta_simples", Vector3(4, 0, 1.55), -90.0, Vector3(0.9, 2.1, 0.06)],
-		["porta_dupla", Vector3(-4, 0, 0.4), 90.0, Vector3(1.4, 2.2, 0.06)]]:
+	# [modelo, posição, giro, tamanho, meio do vão, para dentro do outro cômodo]
+	for p in [["porta_simples", Vector3(-3.55, 0, -3), 0.0, Vector3(0.9, 2.1, 0.06), Vector3(-3.1, 0, -3)], ["porta_simples", Vector3(4, 0, 1.55), -90.0, Vector3(0.9, 2.1, 0.06), Vector3(4, 0, 2.0)],
+		["porta_dupla", Vector3(-4, 0, 0.4), 90.0, Vector3(1.4, 2.2, 0.06), Vector3(-4, 0, 0.4)]]:
 		var no := Pecas.por(self, "arquitetura/" + p[0], p[1], p[2], p[3])
-		if p[0] == "porta_simples" and not Pecas.existe("arquitetura/porta_simples"):
-			(no.get_child(0) as Node3D).position.x = 0.45
+		var folhas := [no.find_child("porta_simples", true, false)] if p[0] == "porta_simples" else [no.find_child("folha_e", true, false), no.find_child("folha_d", true, false)]
+		# o cômodo do outro lado ainda não existe: um vão escuro, por trás da folha
+		var vao := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(p[3].x - 0.02, p[3].y - 0.02)
+		var preto := StandardMaterial3D.new()
+		preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		preto.albedo_color = Color("#120b07")
+		q.material = preto
+		vao.mesh = q
+		vao.position = Vector3(p[4].x, q.size.y / 2, p[4].z) + Vector3(0, 0, 0.004).rotated(Vector3.UP, deg_to_rad(p[2]))
+		vao.rotation_degrees.y = p[2]
+		vao.visible = false
+		add_child(vao)
+		_portas.append({"folhas": folhas, "vao": vao, "meio": p[4], "abertura": 0.0, "aberta": false})
 
 	var m := mundo
 	m.registrar("relogio", Vector3(0.4, 2.15, -2.8), "Relógio", "Olhar", func():
@@ -295,6 +310,15 @@ func _process(delta: float) -> void:
 		_porta_col.process_mode = Node.PROCESS_MODE_DISABLED if quer else Node.PROCESS_MODE_INHERIT
 		_porta_col.collision_layer = 0 if quer else 1
 	_porta.rotation_degrees.y = move_toward(_porta.rotation_degrees.y, 92.0 if porta_aberta else 180.0, 130.0 * delta)
+	for p in _portas:
+		var passa: bool = mundo.pessoas.values().any(func(x): return x.visible and x.andando() and x.global_position.distance_to(p["meio"]) < 1.25)
+		if passa != p["aberta"]:
+			p["aberta"] = passa
+			mundo.sons.toca("porta_abre")
+		p["abertura"] = move_toward(p["abertura"], 1.0 if passa else 0.0, 1.8 * delta)
+		p["vao"].visible = p["abertura"] > 0.0
+		for i in p["folhas"].size():
+			p["folhas"][i].rotation.y = p["abertura"] * deg_to_rad(95.0) * (-1.0 if i == 1 else 1.0)
 
 
 # ---------------------------------------------------------------- corrente
