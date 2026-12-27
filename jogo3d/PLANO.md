@@ -18,7 +18,7 @@ O protótipo 2D em `jogo/` fica só como referência de textos.
 | Lá | Aqui |
 |---|---|
 | Mapa em branco; só preenche o que se explorou | O app Mapa mostra só lugares visitados. A planta de cada área é achada no mundo |
-| Bancos salvam | **Tomadas:** carregar o celular salva o jogo |
+| Bancos salvam | **Tomadas:** carregar o celular salva o jogo, com a hora. O recomeço também salva |
 | Habilidades abrem caminhos já vistos | Ver a tabela abaixo |
 | Atalhos abertos pelo outro lado | Portas destrancadas por dentro ficam abertas para sempre |
 | Personagens contam pouco, espalhados | Contatos: para falar com alguém, é preciso **achar o número** |
@@ -33,16 +33,22 @@ O protótipo 2D em `jogo/` fica só como referência de textos.
 
 ## 3. O tempo
 
-O tempo **não corre enquanto você explora**. Ele passa quando **você** decide: numa tomada, além
-de salvar, dá para esperar até a parte seguinte da noite. Gente, luz, clima e portas mudam.
+A noite tem **duração fixa: das 17h40 às 23h59 em 28 minutos reais** (faixa pedida: 25 a 30).
+Um minuto do jogo dura cerca de 4,4 segundos. O relógio **corre sempre**, igual para todos,
+inclusive com o celular aberto. Só para no menu de pausa. Não dá para adiantar nem voltar.
 
-17h40 chegada → 19h40 jantar → 21h30 tempestade → 22h43 sem energia → 23h50 → 23h59, a noite recomeça.
+- As pessoas seguem suas rotinas e os acontecimentos têm hora: estar no lugar certo é escolha sua.
+- Luz e clima mudam aos poucos: entardecer, noite, tempestade (21h30), sem energia (22h43).
+- **Às 23h59 a noite recomeça** e você está de novo no último banco do carro. A partir da segunda
+  vez, a abertura é curta e pode ser pulada.
 
-Quando recomeça, ficam: pistas, contatos, mapa, habilidades e atalhos. As pessoas esquecem.
+| Fica entre as noites | Volta ao início |
+|---|---|
+| pistas, conclusões, contatos, mapa, habilidades, atalhos, seu histórico de mensagens | pessoas, objetos, portas comuns, e o que as pessoas acreditam sobre você |
 
 ## 4. O celular
 
-Abre a qualquer momento, por cima do jogo, sem pausar o som.
+Abre a qualquer momento, por cima do jogo. O tempo continua correndo.
 - **Mensagens:** contatos e grupos. Você escolhe o que mandar entre assuntos que **conhece**;
   pista nova vira assunto novo. Se a pessoa estiver por perto, dá para vê-la ler.
 - **Pistas:** o que você examinou. Ligue duas para tirar uma conclusão; conclusão abre assunto,
@@ -67,8 +73,8 @@ Medidas em `MUNDO.md`. Construção por trechos, e cada trecho entra jogável:
 
 | Trecho | Lugares | Novidade |
 |---|---|---|
-| **1** | carro, portão, estacionamento, varanda, recepção | celular, pistas, primeira tomada |
-| 2 | sala de estar, salão, cozinha, escritório | Eco; tempo passando nas tomadas; as pessoas |
+| **1** | carro, portão, estacionamento, varanda, recepção | celular, pistas, primeira tomada, a noite que recomeça |
+| 2 | sala de estar, salão, cozinha, escritório | Eco; as pessoas e suas rotinas |
 | 3 | área de serviço, depósito, casa de máquinas | Sintonia; Mauro |
 | 4 | área dos chalés, chalés 01 a 06, sala de jogos | histórias pessoais |
 | 5 | trilha, lago, antena, construção interditada | noite fechada; atalhos entre pontas do mapa |

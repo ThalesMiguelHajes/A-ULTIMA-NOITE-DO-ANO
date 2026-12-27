@@ -43,6 +43,20 @@ func _init() -> void:
 	e.enviar("beatriz", "b-oi"); e.dar("p-faisca")
 	ok("b-luz" in e.assuntos("beatriz").map(func(m): return m["id"]), "pista nova vira assunto")
 	ok(e.historico["beatriz"].size() == 4, "histórico guarda a conversa")
+	# tempo: 28 min reais do começo ao fim, e o que sobrevive
+	var fim := [0]
+	var minutos := []
+	e.recomecou.connect(func(): fim[0] += 1)
+	e.minuto_mudou.connect(func(m): minutos.append(m))
+	for i in 28 * 60 - 1:
+		e.avancar(1.0)
+	ok(fim[0] == 0 and e.hora() == 23 * 60 + 58, "a noite ainda não acabou aos 27min59")
+	e.avancar(1.1)
+	ok(fim[0] == 1 and minutos.size() == 379, "23h59 aos 28 min, sem pular nenhum minuto")
+	e.recomecar_noite()
+	ok(e.hora_texto() == "17:40" and e.hora_texto(7) == "17:33", "volta às 17h40")
+	ok(e.tem("c-sete") and e.tem("beatriz") and not e.tem("b-falou"), "pistas ficam, pessoas esquecem")
+	ok(e.assuntos("beatriz").map(func(m): return m["id"]) == ["b-oi"] and e.historico["beatriz"].size() == 5, "conversa recomeça, histórico fica")
 	print("OK (0 falhas)" if falhas == 0 else "%d FALHA(S)" % falhas)
 	e.free()
 	quit(falhas)

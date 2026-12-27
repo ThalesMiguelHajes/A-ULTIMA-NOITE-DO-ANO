@@ -8,17 +8,22 @@ signal contato_novo(id: String)
 signal mensagem_nova(contato: String)
 signal lugar_novo(id: String)
 signal pediu_efeito(nome: String)            # uma mensagem mexe no mundo (ex.: luz_falha)
-signal periodo_mudou(i: int)
+signal minuto_mudou(minuto: int)             # minutos desde a meia-noite
+signal recomecou                             # 23h59: a noite volta às 17h40
 
 const ARQUIVO := "user://jogo.json"
-const PERIODOS := [1060, 1180, 1290, 1363, 1430]     # 17h40, 19h40, 21h30, 22h43, 23h50
+const INICIO := 17 * 60 + 40
+const FIM := 23 * 60 + 59
+const DURACAO_REAL := 28.0 * 60.0            # a noite inteira, em segundos reais
 
 var dados := {}
 var marcas := {}                             # id -> ordem em que veio
-var historico := {}                          # contato -> [{de: "eu"|"outro", texto}]
+var historico := {}                          # contato -> [{de: "eu"|"outro"|"data", texto}]
 var nao_lidas := {}                          # contato -> int
 var lugares := {}
-var periodo := 0
+var minuto := float(INICIO)
+var correndo := false                        # o tempo só corre com o jogador no controle
+var noites := 0
 var ponto := ""                              # última tomada usada
 var salvar_ligado := true
 
@@ -120,12 +125,43 @@ func visitar(id: String) -> void:
 
 
 func hora() -> int:
-	return PERIODOS[periodo]
+	return int(minuto)
 
 
-func esperar() -> void:
-	periodo = (periodo + 1) % PERIODOS.size()
-	periodo_mudou.emit(periodo)
+func hora_texto(atraso := 0) -> String:
+	return "%02d:%02d" % [(hora() - atraso) / 60, (hora() - atraso) % 60]
+
+
+func _process(delta: float) -> void:
+	if correndo:
+		avancar(delta)
+
+
+## Passa `seg` segundos reais. No fim da noite, para e avisa; quem encena o
+## recomeço chama recomecar_noite().
+func avancar(seg: float) -> void:
+	var antes := hora()
+	minuto = minf(minuto + seg * (FIM - INICIO) / DURACAO_REAL, FIM)
+	for m in range(antes + 1, hora() + 1):
+		minuto_mudou.emit(m)
+	if minuto >= FIM:
+		correndo = false
+		recomecou.emit()
+
+
+## As pessoas esquecem: o que veio de conversa some. O que você sabe fica.
+func recomecar_noite() -> void:
+	for c in dados["conversas"]:
+		for m in dados["conversas"][c]:
+			marcas.erase(m["id"])
+			for d in m.get("da", []):
+				if not dados["pistas"].has(d) and not dados["contatos"].has(d):
+					marcas.erase(d)
+		if historico.has(c):
+			_anotar(c, "data", "19 de dezembro, 17h40")
+	minuto = INICIO
+	noites += 1
+	salvar("carro")
 
 
 # ---------------------------------------------------------------- salvar
@@ -139,7 +175,7 @@ func salvar(tomada: String) -> void:
 		push_error("Não consegui salvar: %d" % FileAccess.get_open_error())
 		return
 	f.store_string(JSON.stringify({"marcas": marcas, "historico": historico, "nao_lidas": nao_lidas,
-		"lugares": lugares, "periodo": periodo, "ponto": ponto}))
+		"lugares": lugares, "minuto": minuto, "noites": noites, "ponto": ponto}))
 
 
 func carregar() -> bool:
@@ -152,7 +188,8 @@ func carregar() -> bool:
 	historico = d["historico"]
 	nao_lidas = d["nao_lidas"]
 	lugares = d["lugares"]
-	periodo = int(d["periodo"])
+	minuto = float(d["minuto"])
+	noites = int(d["noites"])
 	ponto = d["ponto"]
 	return true
 
@@ -162,7 +199,8 @@ func recomecar_do_zero() -> void:
 	historico = {}
 	nao_lidas = {}
 	lugares = {}
-	periodo = 0
+	minuto = INICIO
+	noites = 0
 	ponto = ""
 	if salvar_ligado and FileAccess.file_exists(ARQUIVO):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
