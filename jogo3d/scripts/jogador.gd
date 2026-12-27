@@ -15,6 +15,7 @@ const TOQUE_PARADO := 22.0
 
 var camera := Camera3D.new()
 var livre := false                   # false durante cenas
+var sentado := false                 # no carro: olha, mas não anda
 var no_pc := false
 var giro_total := 0.0                # quanto já olhou em volta (radianos)
 var andou := 0.0
@@ -39,7 +40,9 @@ func _ready() -> void:
 	add_child(forma)
 	camera.position.y = ALTURA_OLHOS
 	camera.near = 0.04
-	camera.far = 40.0
+	camera.far = 70.0
+	floor_snap_length = 0.35
+	floor_max_angle = deg_to_rad(50)
 	add_child(camera)
 	camera.make_current()
 	no_pc = not DisplayServer.is_touchscreen_available()
@@ -84,7 +87,7 @@ func _dedo(ev: InputEventScreenTouch) -> void:
 		var s := get_viewport().get_visible_rect().size
 		var papel := "olhar"
 		var ja_anda := _dedos.values().any(func(d): return d["papel"] == "andar")
-		if not ja_anda and ev.position.x < s.x * 0.42 and ev.position.y > s.y * 0.25:
+		if not sentado and not ja_anda and ev.position.x < s.x * 0.42 and ev.position.y > s.y * 0.25:
 			papel = "andar"
 			dir_origem = ev.position
 			dir_ponta = ev.position
@@ -132,16 +135,17 @@ func _physics_process(delta: float) -> void:
 		v = Vector2(
 			float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))).limit_length(1.0)
+	if sentado:
+		return
 	if not livre:
 		v = Vector2.ZERO
 	var alvo := (global_basis * Vector3(v.x, 0, v.y)) * VELOCIDADE
 	velocity.x = move_toward(velocity.x, alvo.x, 12.0 * delta)
 	velocity.z = move_toward(velocity.z, alvo.z, 12.0 * delta)
-	velocity.y = 0.0
+	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	var antes := global_position
 	move_and_slide()
-	global_position.y = 0.0
-	var passo := antes.distance_to(global_position)
+	var passo := Vector2(antes.x - global_position.x, antes.z - global_position.z).length()
 	andou += passo
 	# balanço leve, quase flutuando
 	_balanco += passo * 4.2
@@ -166,6 +170,12 @@ func olhar_de_perto(ponto: Vector3, campo: float, segura: float) -> void:
 	await _foco.finished
 	_pitch = camera.rotation.x
 	livre = true
+
+
+func virar_para(yaw: float, pitch := 0.0) -> void:
+	rotation.y = yaw
+	_pitch = pitch
+	camera.rotation.x = pitch
 
 
 func soltar_dedos() -> void:

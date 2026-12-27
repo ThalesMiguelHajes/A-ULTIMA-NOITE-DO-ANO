@@ -24,8 +24,7 @@ Feitos por `ferramentas/som/provisorios.py PASTA_DAS_FONTES`. Tudo CC0, com a li
 
 | Arquivo | Fonte | Autor | Licença | Alterações |
 |---|---|---|---|---|
-| `relogio_tique.ogg` **provisório, será trocado** | [Ticking clock.](https://opengameart.org/content/ticking-clock), `ticks.zip`, tick1 | bart | CC0 | corte, menos agudos, ressonância de caixa |
-| `relogio_taque.ogg` **provisório, será trocado** | o mesmo arquivo | bart | CC0 | idem, mais lento e grave |
+| `relogio_tique.ogg`, `relogio_taque.ogg`, `relogio_bate.ogg` | sintetizados para o jogo | `ferramentas/som/relogio.py` | próprio | definitivos |
 | `telefone_toque.ogg` **provisório, será trocado** | sintetizado | — | — | toca 1 s e ressoa; repetir a cada 5 s |
 | `telefone_atende.ogg` **provisório, será trocado** | sintetizado | — | — | — |
 | `telefone_desliga.ogg` **provisório, será trocado** | sintetizado | — | — | — |
@@ -43,7 +42,6 @@ Rode em `ferramentas/som/`, com os pacotes de `requisitos.txt`. Mantenha o nome 
 
 | Arquivo | Opções |
 |---|---|
-| `relogio_tique`, `relogio_taque` | `--mono --lufs -30`, uma batida em cada arquivo |
 | `telefone_toque` | `--mono --lufs -18 --fade 250` |
 | `telefone_atende` / `telefone_desliga` | `--mono --lufs -26` / `--mono --lufs -24` |
 | `vidro_quebra` | `--mono --lufs -23 --abafar 1900 --fade 250` |

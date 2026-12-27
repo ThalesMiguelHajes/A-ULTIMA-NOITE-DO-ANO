@@ -1,9 +1,8 @@
 class_name Interface
 extends CanvasLayer
-## Tudo que aparece por cima do 3D. De propósito, quase nada:
-##  topo    a intenção atual do protagonista (sempre visível)
-##  meio    um ponto nas coisas que dá para usar; anel e nome na que está em foco
-##  baixo   legenda curta, ajuda e o direcional sob o polegar
+## O pouco que aparece por cima do mundo: o que está ao alcance da mão, as falas,
+## o nome de um lugar na primeira visita e, só até a pessoa usar, os controles.
+## Nunca diz o que fazer nem para onde ir.
 
 signal botao_usar
 
@@ -12,20 +11,23 @@ const FRIO := Color("#9fd4cf")
 const CLARO := Color("#efe8da")
 
 var jogador: Jogador
-var foco := {}                       # {tela: Vector2, nome, perto, eletrico}
-var pontos: Array = []               # [{tela, eletrico}]
-var seta := Vector2.INF              # alvo da última ajuda, em tela (ou direção)
-var seta_fora := false
-var ensina_andar := false             # mostra onde fica o direcional
+var mundo: Mundo
+var foco := {}                       # {tela: Vector2, nome, verbo}
+var pontos: Array = []               # [{tela, id}]
 
 var _tela := Control.new()
-var _intencao := Label.new()
+var _lugar := Label.new()
 var _legenda := Label.new()
 var _quem := Label.new()
 var _ajuda := Label.new()
 var _botao := Button.new()
 var _preto := ColorRect.new()
-var _final := VBoxContainer.new()
+var _titulo := Label.new()
+var _pular := Button.new()
+var _pausa := Button.new()
+var _menu: Control
+var _salvando := 0.0
+var _sem_andar := 0.0
 var _t := 0.0
 var _fila: Array = []
 var _falando := false
@@ -37,10 +39,9 @@ func _ready() -> void:
 	_tela.draw.connect(_desenhar)
 	add_child(_tela)
 
-	_rotulo(_intencao, 31, CLARO)
-	_faixa(_intencao, 0.0, 0.0, 30, 80)
-	_intencao.offset_left = 100
-	_intencao.offset_right = -100
+	_rotulo(_lugar, 46, CLARO)
+	_faixa(_lugar, 0.0, 0.0, 120, 190)
+	_lugar.modulate.a = 0.0
 	_rotulo(_quem, 20, AMBAR)
 	_faixa(_quem, 0.76, 0.76, -34, 0)
 	_rotulo(_legenda, 30, CLARO)
@@ -52,13 +53,7 @@ func _ready() -> void:
 	_botao.visible = false
 	_botao.focus_mode = Control.FOCUS_NONE
 	_botao.add_theme_font_size_override("font_size", 26)
-	for e in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.05, 0.06, 0.08, 0.82) if e != "pressed" else Color(AMBAR, 0.35)
-		sb.border_color = Color(AMBAR, 0.8)
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(44)
-		_botao.add_theme_stylebox_override(e, sb)
+	_estilo(_botao)
 	_botao.anchor_left = 1.0
 	_botao.anchor_right = 1.0
 	_botao.anchor_top = 1.0
@@ -75,6 +70,42 @@ func _ready() -> void:
 	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_preto)
 	move_child(_preto, 0)
+	_rotulo(_titulo, 58, CLARO)
+	_titulo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_titulo.modulate.a = 0.0
+
+	_canto(_pular, "Pular", 170)
+	_pular.anchor_left = 1.0
+	_pular.anchor_right = 1.0
+	_pular.offset_left = -390
+	_pular.offset_right = -220
+	_pular.visible = false
+	_canto(_pausa, "II", 76)
+	_pausa.pressed.connect(pausar)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _canto(b: Button, texto: String, larg: float) -> void:
+	b.text = texto
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 24)
+	_estilo(b, 0.4)
+	b.offset_left = 44
+	b.offset_right = 44 + larg
+	b.offset_top = 28
+	b.offset_bottom = 104
+	add_child(b)
+
+
+func _estilo(b: Button, forca := 0.82) -> void:
+	for e in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.06, 0.08, forca) if e != "pressed" else Color(AMBAR, 0.35)
+		sb.border_color = Color(AMBAR, forca)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(44)
+		b.add_theme_stylebox_override(e, sb)
 
 
 func _rotulo(l: Label, tam: int, cor: Color) -> void:
@@ -100,13 +131,34 @@ func _faixa(c: Control, a: float, b: float, topo: float, base: float) -> void:
 
 # ---------------------------------------------------------------- textos
 
-func intencao(t: String) -> void:
-	if _intencao.text == t:
-		return
+## Nome do lugar, só na primeira vez que se chega nele.
+func nome_do_lugar(t: String) -> void:
+	_lugar.text = t
 	var tw := create_tween()
-	tw.tween_property(_intencao, "modulate:a", 0.0, 0.25)
-	tw.tween_callback(func(): _intencao.text = t)
-	tw.tween_property(_intencao, "modulate:a", 1.0, 0.5)
+	tw.tween_property(_lugar, "modulate:a", 1.0, 1.0)
+	tw.tween_interval(2.0)
+	tw.tween_property(_lugar, "modulate:a", 0.0, 1.5)
+
+
+func titulo(t: String) -> void:
+	_titulo.text = t
+	var tw := create_tween()
+	tw.tween_property(_titulo, "modulate:a", 1.0, 1.2)
+	tw.tween_interval(2.2)
+	tw.tween_property(_titulo, "modulate:a", 0.0, 1.0)
+	await tw.finished
+
+
+func salvou() -> void:
+	_salvando = 2.2
+
+
+func mostrar_pular(acao: Callable) -> void:
+	for c in _pular.pressed.get_connections():
+		_pular.pressed.disconnect(c["callable"])
+	_pular.visible = acao.is_valid()
+	if acao.is_valid():
+		_pular.pressed.connect(acao)
 
 
 func falar(linhas: Array) -> void:
@@ -151,9 +203,12 @@ func falando() -> bool:
 	return not _fila.is_empty()
 
 
-func ajudar(t: String) -> void:
+func _dica(t: String) -> void:
+	if _ajuda.text == t:
+		return
 	_ajuda.text = t
-	create_tween().tween_property(_ajuda, "modulate:a", 1.0 if t != "" else 0.0, 0.5)
+	_ajuda.modulate.a = 0.0
+	create_tween().tween_property(_ajuda, "modulate:a", 1.0, 0.5)
 
 
 func escurecer(ate: float, seg: float) -> Tween:
@@ -162,36 +217,105 @@ func escurecer(ate: float, seg: float) -> Tween:
 	return tw
 
 
-func tela_final(titulo: String, texto: String, de_novo: Callable) -> void:
-	_intencao.text = ""
-	ajudar("")
-	_final.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_final.offset_left = 280
-	_final.offset_right = -280
-	_final.alignment = BoxContainer.ALIGNMENT_CENTER
-	_final.add_theme_constant_override("separation", 26)
-	add_child(_final)
-	for p in [[titulo, 46, AMBAR], [texto, 27, CLARO]]:
-		var l := Label.new()
-		_rotulo(l, p[1], p[2])
-		l.text = p[0]
-		l.reparent(_final)
-	var b := Button.new()
-	b.text = "Jogar de novo"
-	b.custom_minimum_size = Vector2(0, 92)
-	b.add_theme_font_size_override("font_size", 28)
-	b.pressed.connect(de_novo)
-	_final.add_child(b)
+# ---------------------------------------------------------------- menus
+
+func menu_inicial(continuar: Callable, do_zero: Callable) -> void:
+	_preto.color.a = 1.0
+	_abrir_menu("A Última Noite do Ano", [["Continuar", continuar], ["Começar do zero", func(): _confirmar(do_zero, func(): menu_inicial(continuar, do_zero))]])
+
+
+func pausar() -> void:
+	if _menu or mundo == null:
+		return
+	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var voltar := func(): get_tree().paused = false
+	_abrir_menu("Pausa", [["Voltar", voltar], ["Começar do zero", func(): _confirmar(func():
+		get_tree().paused = false
+		Estado.recomecar_do_zero()
+		get_tree().reload_current_scene(), pausar)]])
+
+
+func _confirmar(sim: Callable, nao: Callable) -> void:
+	_abrir_menu("Apagar tudo que você descobriu?", [["Não", nao], ["Apagar e recomeçar", sim]])
+
+
+func _abrir_menu(cabeca: String, opcoes: Array) -> void:
+	_fechar_menu()
+	_menu = ColorRect.new()
+	_menu.color = Color(0, 0, 0, 0.7)
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_menu)
+	var col := VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.offset_left = 380
+	col.offset_right = -380
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 22)
+	_menu.add_child(col)
+	var l := Label.new()
+	_rotulo(l, 40, CLARO)
+	l.text = cabeca
+	l.reparent(col)
+	for o in opcoes:
+		var b := Button.new()
+		b.text = o[0]
+		b.custom_minimum_size = Vector2(0, 84)
+		b.add_theme_font_size_override("font_size", 28)
+		_estilo(b)
+		b.pressed.connect(func():
+			_fechar_menu()
+			o[1].call())
+		col.add_child(b)
+
+
+func _fechar_menu() -> void:
+	if _menu:
+		_menu.queue_free()
+		_menu = null
+
+
+func _notification(o: int) -> void:
+	# saiu do app: a noite espera
+	if o == NOTIFICATION_APPLICATION_PAUSED and mundo and mundo.jogando:
+		pausar()
+
+
+# ---------------------------------------------------------------- controles, uma vez só
+
+func aprendeu(o: String) -> void:
+	Estado.dar("sabe-" + o)
+
+
+func _ensinar(delta: float) -> void:
+	if jogador.sentado:
+		if jogador.giro_total > 1.2:
+			aprendeu("olhar")
+		_dica("" if Estado.tem("sabe-olhar") or _preto.color.a > 0.3 else ("Mova o mouse para olhar" if jogador.no_pc else "Arraste na metade direita para olhar"))
+		return
+	if not mundo.jogando:
+		_dica("")
+		return
+	if jogador.andou > 1.5:
+		aprendeu("andar")
+	if not Estado.tem("sabe-andar"):
+		_sem_andar += delta
+		_dica("W A S D para andar" if jogador.no_pc else "Polegar esquerdo para andar")
+	else:
+		_dica("")
 
 
 # ---------------------------------------------------------------- desenho
 
 func _process(delta: float) -> void:
 	_t += delta
-	var perto: bool = not foco.is_empty() and foco["perto"]
-	_botao.visible = perto and not falando() and jogador != null and jogador.livre and not jogador.no_pc
-	if perto:
+	_salvando -= delta
+	if jogador == null or mundo == null:
+		return
+	_ensinar(delta)
+	_pausa.visible = mundo.jogando and jogador.livre
+	_botao.visible = not foco.is_empty() and jogador.livre and not jogador.no_pc
+	if not foco.is_empty():
 		_botao.text = foco["verbo"]
 	_tela.queue_redraw()
 
@@ -201,41 +325,29 @@ func _desenhar() -> void:
 		return
 	var fonte := ThemeDB.fallback_font
 	for p in pontos:
-		_tela.draw_circle(p["tela"], 5.0, Color(FRIO if p["eletrico"] else CLARO, 0.55))
-	if not foco.is_empty() and not falando():
+		_tela.draw_circle(p["tela"], 4.0, Color(CLARO, 0.45))
+	if not foco.is_empty():
 		var c: Vector2 = foco["tela"]
-		var cor := FRIO if foco["eletrico"] else AMBAR
-		_tela.draw_arc(c, 24.0 + sin(_t * 4.0) * 2.0, 0, TAU, 32, Color(cor, 0.95), 3.0, true)
-		_tela.draw_circle(c, 5.0, cor)
-		var nome: String = foco["nome"]
-		if not foco["perto"]:
-			nome += " · chegue mais perto"
-		elif jogador.no_pc:
-			nome = "[E]  " + nome
-		var larg := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		var pos := Vector2(clampf(c.x - larg / 2, 16, _tela.size.x - larg - 16), c.y + 62)
-		_tela.draw_string_outline(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 9, Color(0, 0, 0, 0.85))
-		_tela.draw_string(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CLARO)
-	if seta != Vector2.INF:
-		_desenhar_seta()
-	if ensina_andar and jogador.dir_origem == Vector2.INF:
+		_tela.draw_arc(c, 22.0 + sin(_t * 4.0) * 2.0, 0, TAU, 32, Color(AMBAR, 0.9), 2.5, true)
+		_tela.draw_circle(c, 4.0, AMBAR)
+		if not falando():
+			var nome: String = ("[E]  " if jogador.no_pc else "") + str(foco["nome"])
+			var larg := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+			var pos := Vector2(clampf(c.x - larg / 2, 16, _tela.size.x - larg - 16), c.y + 58)
+			_tela.draw_string_outline(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 9, Color(0, 0, 0, 0.85))
+			_tela.draw_string(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CLARO)
+	if _salvando > 0.0:                          # bateria enchendo
+		var o := Vector2(_tela.size.x / 2 - 40, 60)
+		var a := minf(_salvando, 1.0)
+		_tela.draw_rect(Rect2(o, Vector2(74, 34)), Color(CLARO, a), false, 3.0)
+		_tela.draw_rect(Rect2(o + Vector2(76, 10), Vector2(6, 14)), Color(CLARO, a))
+		_tela.draw_rect(Rect2(o + Vector2(5, 5), Vector2(64 * clampf((2.2 - _salvando) / 1.2, 0, 1), 24)), Color(FRIO, a))
+	if mundo.jogando and not Estado.tem("sabe-andar") and not jogador.no_pc and jogador.dir_origem == Vector2.INF:
 		var g := Vector2(210, _tela.size.y - 190)
 		var p := 0.5 + 0.5 * sin(_t * 4.0)
-		_tela.draw_arc(g, Jogador.RAIO_DIRECIONAL, 0, TAU, 48, Color(FRIO, 0.4 + 0.5 * p), 4.0, true)
-		_tela.draw_circle(g + Vector2(0, -34.0 * p), 36.0, Color(FRIO, 0.5))
+		_tela.draw_arc(g, Jogador.RAIO_DIRECIONAL, 0, TAU, 48, Color(FRIO, 0.3 + 0.4 * p), 3.0, true)
+		_tela.draw_circle(g + Vector2(0, -34.0 * p), 36.0, Color(FRIO, 0.4))
 	if jogador.dir_origem != Vector2.INF:
 		var o := jogador.dir_origem
 		_tela.draw_arc(o, Jogador.RAIO_DIRECIONAL, 0, TAU, 48, Color(CLARO, 0.35), 3.0, true)
 		_tela.draw_circle(o + (jogador.dir_ponta - o).limit_length(Jogador.RAIO_DIRECIONAL), 36.0, Color(CLARO, 0.35))
-
-
-func _desenhar_seta() -> void:
-	var c := _tela.size / 2
-	var pulso := 0.6 + 0.4 * sin(_t * 5.0)
-	if not seta_fora:
-		_tela.draw_arc(seta, 44.0 + pulso * 10.0, 0, TAU, 40, Color(FRIO, 0.4 + 0.4 * pulso), 4.0, true)
-		return
-	var d := (seta - c).normalized()
-	var borda := c + Vector2(d.x * (c.x - 56), d.y * (c.y - 150))
-	var lado := d.orthogonal()
-	_tela.draw_colored_polygon(PackedVector2Array([borda + d * 26, borda - d * 14 + lado * 22, borda - d * 14 - lado * 22]), Color(FRIO, 0.4 + 0.5 * pulso))

@@ -11,7 +11,7 @@
     "p-computador": {"titulo": "17h40", "texto": "O computador da recepção marca 17h40, sexta, 19 de dezembro.", "lugar": "recepcao"},
     "p-invisivel": {"titulo": "Ela não me ouviu", "texto": "Falei com a moça do balcão, bem na frente dela. Ela não levantou a cabeça.", "lugar": "recepcao"},
     "p-faisca": {"titulo": "A luz piscou", "texto": "Encostei na luminária e ela falhou. A moça do balcão olhou.", "lugar": "recepcao"},
-    "p-sineta": {"titulo": "Minha mão atravessa", "texto": "A sineta do balcão não toca quando eu bato nela.", "lugar": "recepcao"},
+    "p-sineta": {"titulo": "A sineta muda", "texto": "Bati na sineta do balcão. Ela afunda, mas não sai som nenhum.", "lugar": "recepcao"},
     "p-livro": {"titulo": "A mesma data", "texto": "No livro de hóspedes, página após página, a data é 19 de dezembro.", "lugar": "recepcao"},
     "p-chaves": {"titulo": "Falta a chave 06", "texto": "O quadro tem ganchos de um a seis. O seis está vazio.", "lugar": "recepcao"},
     "p-etiqueta": {"titulo": "Etiqueta no mapa", "texto": "Colaram uma etiqueta em cima de um ponto perto do lago. O papel de baixo é mais novo ali, sem sol.", "lugar": "recepcao"},
@@ -19,8 +19,9 @@
     "p-pneus": {"titulo": "Marcas no cascalho", "texto": "Marcas de pneu saem para o portão e voltam. Muitas. Todas do mesmo carro.", "lugar": "estacionamento"},
     "p-pinha": {"titulo": "A pinha", "texto": "A pinha que bateu no teto do carro. No chão em volta há dezenas de outras, uma em cima da outra.", "lugar": "estacionamento"},
     "p-frequencias": {"titulo": "Duas frequências", "texto": "Um papel esquecido debaixo do banquinho: 96.45 e 101.37, a lápis.", "lugar": "varanda"},
+    "p-atraso": {"titulo": "Mensagens atrasadas", "texto": "Mauro disse que o que eu escrevo chega com sete minutos de atraso.", "lugar": "varanda"},
     "p-taca": {"titulo": "A taça inteira", "texto": "A caixa caiu e tudo quebrou, menos uma. Ela rolou até o meu pé e parou.", "lugar": "varanda"},
-    "c-corrente": {"titulo": "O que tem corrente me sente", "texto": "O que é só matéria me atravessa. O que tem eletricidade, não.", "conclusao": true},
+    "c-corrente": {"titulo": "O que tem corrente me sente", "texto": "Nada do que eu faço chega aos outros. Só passa o que tem eletricidade.", "conclusao": true},
     "c-sete": {"titulo": "O relógio não está errado", "texto": "Ele está no meu tempo. Sou eu que estou sete minutos atrás de todo mundo.", "conclusao": true},
     "c-sexto": {"titulo": "O sexto sou eu", "texto": "Alguém reservou um lugar para mim. E ninguém sentiu falta na hora de contar.", "conclusao": true},
     "c-volta": {"titulo": "Eles já chegaram antes", "texto": "As marcas, as pinhas. Este carro já fez esta mesma chegada muitas vezes.", "conclusao": true}
@@ -28,6 +29,7 @@
   "ligacoes": [
     {"a": "p-sineta", "b": "p-faisca", "da": "c-corrente"},
     {"a": "p-relogio", "b": "p-computador", "da": "c-sete"},
+    {"a": "p-relogio", "b": "p-atraso", "da": "c-sete"},
     {"a": "p-seis", "b": "p-invisivel", "da": "c-sexto"},
     {"a": "p-pneus", "b": "p-pinha", "da": "c-volta"}
   ],
@@ -51,7 +53,7 @@
     ],
     "mauro": [
       {"id": "m-oi", "eu": "Mauro?", "respostas": ["Opa. Quem fala?", "O sinal tá ruim aqui, tá chegando com atraso."], "da": ["m-falou"]},
-      {"id": "m-atraso", "requer": ["m-falou"], "eu": "Atraso de quanto?", "respostas": ["Pelo meu relógio? Uns sete minutos.", "Nunca vi isso."]},
+      {"id": "m-atraso", "requer": ["m-falou"], "eu": "Atraso de quanto?", "respostas": ["Pelo meu relógio? Uns sete minutos.", "Nunca vi isso."], "da": ["p-atraso"]},
       {"id": "m-freq", "requer": ["m-falou", "p-frequencias"], "eu": "O que é 101.37?", "respostas": ["Onde você viu esse número?", "Não escreve isso aqui."], "da": ["m-desconfiado"]}
     ]
   }
