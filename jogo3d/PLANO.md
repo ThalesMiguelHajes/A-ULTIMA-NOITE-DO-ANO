@@ -1,84 +1,99 @@
-# A Última Noite do Ano — plano do jogo 3D em primeira pessoa
+# A Última Noite do Ano — plano do jogo 3D
 
-Investigação em primeira pessoa, Godot 4.5. **Primeiro o celular, depois o PC**, com o
-mesmo projeto. O protótipo 2D continua em `jogo/` só como referência de regras e textos.
+Exploração e investigação em primeira pessoa. Godot 4.5, celular **deitado** primeiro, depois PC.
+O protótipo 2D em `jogo/` fica só como referência de textos.
 
-## 1. O que deu errado no protótipo 2D
+## 1. Os pilares
 
-| Problema | Regra no jogo novo |
+1. **Mundo aberto e conectado, como em Hollow Knight.** Vá para onde quiser, na hora que quiser.
+   Sem missão na tela, sem seta, sem "próximo objetivo", sem ajuda que aparece sozinha.
+2. **O mundo é quem ensina.** Som, luz, portas entreabertas e gente conversando chamam atenção.
+   A tela só mostra os controles, uma vez, até a pessoa usá-los.
+3. **O celular é a sua voz.** Ninguém vê nem ouve você, mas o que é elétrico o sente:
+   as mensagens chegam.
+4. **As pistas são o progresso.** Quem entende a pousada vai mais longe nela.
+
+## 2. O que Hollow Knight empresta
+
+| Lá | Aqui |
 |---|---|
-| Abria com rádio, mapa, mural, espera e 7 locais de uma vez | **Uma novidade por vez.** Ferramenta só aparece na tela depois de encontrada no mundo |
-| Não dizia o que fazer | Sempre há **uma intenção atual**, curta, na voz do protagonista |
-| Tempo gasto em botões, com regras invisíveis | Na Parte 1 o tempo só anda com a história. Pressão de relógio entra depois |
-| Nove personagens em cena no início | Começa com **uma** pessoa: Beatriz |
-| Muito texto | No máximo duas linhas por vez. Mostrar antes de escrever |
+| Mapa em branco; só preenche o que se explorou | O app Mapa mostra só lugares visitados. A planta de cada área é achada no mundo |
+| Bancos salvam | **Tomadas:** carregar o celular salva o jogo |
+| Habilidades abrem caminhos já vistos | Ver a tabela abaixo |
+| Atalhos abertos pelo outro lado | Portas destrancadas por dentro ficam abertas para sempre |
+| Personagens contam pouco, espalhados | Contatos: para falar com alguém, é preciso **achar o número** |
+| Ninguém explica a história | Nem aqui. Ela está nos objetos, nas conversas e nas mensagens |
 
-**Regra de ouro: o mistério é sobre a história, nunca sobre os controles.**
-O jogador pode não saber quem é, onde está nem por que ninguém o vê. Mas sempre sabe
-como andar, no que pode tocar e o que está tentando fazer agora.
-
-## 2. Como se joga
-
-| Ação | Celular (deitado) | PC |
+| Habilidade | Onde se ganha | O que abre |
 |---|---|---|
-| Olhar | polegar direito arrasta | mouse |
-| Andar | polegar esquerdo, direcional que surge onde ele toca | WASD |
-| Tocar/examinar | tocar no objeto, ou no botão que aparece | E ou clique |
+| **Faísca** | primeira coisa elétrica que você toca | luzes, telefones, campainhas; chamar a atenção de alguém |
+| **Lanterna** | bateria nova, na recepção (gaveta de perdidos) | trilha, depósito, subsolo |
+| **Sintonia** | rádio de Mauro | ouvir vozes por frequência; portas com trava de sinal |
+| **Eco** | sala de estar, depois da foto | ver o que aconteceu num lugar em outra noite |
 
-- O que dá para usar ganha contorno e nome quando está no centro da visão e perto.
-- Quem fica parado uns 20 s recebe uma ajuda; ela fica mais direta a cada vez.
-- Mecânicas aprovadas continuam: rotinas (The Sexy Brutale), objetos de perto (Rusty Lake),
-  planta com vozes (Unheard), mural que libera diálogos (Obra Dinn). Entram **uma por parte**.
+## 3. O tempo
 
-## 3. Parte 1 — a recepção (5 a 8 minutos)
+O tempo **não corre enquanto você explora**. Ele passa quando **você** decide: numa tomada, além
+de salvar, dá para esperar até a parte seguinte da noite. Gente, luz, clima e portas mudam.
 
-Objetivo que o jogador entende: **fazer Beatriz notar você.**
+17h40 chegada → 19h40 jantar → 21h30 tempestade → 22h43 sem energia → 23h50 → 23h59, a noite recomeça.
 
-| # | O que acontece | O que ensina |
+Quando recomeça, ficam: pistas, contatos, mapa, habilidades e atalhos. As pessoas esquecem.
+
+## 4. O celular
+
+Abre a qualquer momento, por cima do jogo, sem pausar o som.
+- **Mensagens:** contatos e grupos. Você escolhe o que mandar entre assuntos que **conhece**;
+  pista nova vira assunto novo. Se a pessoa estiver por perto, dá para vê-la ler.
+- **Pistas:** o que você examinou. Ligue duas para tirar uma conclusão; conclusão abre assunto,
+  caminho ou lugar. O app nunca diz quantas faltam.
+- **Mapa:** só o que você já andou.
+- **Lanterna.** Depois: rádio e câmera.
+
+## 5. Abertura: no carro (cerca de 1 minuto e meio)
+
+Você está no **último banco** do carro dos agentes, na chuva. Pode olhar em volta desde o começo.
+1. Cinco pessoas conversam na frente. O celular vibra: "Reserva confirmada: **6 hóspedes**".
+2. O rádio falha três vezes. Uma pinha bate no teto. Um cachorro atravessa a estrada.
+3. O portão com as duas lanternas. Osvaldo acena da varanda. Duas vezes.
+4. O carro para. 17h40. Alguém pergunta: "Desceu todo mundo?" "**Cinco**. Todo mundo."
+5. As portas batem e eles entram. Título. O controle é seu.
+
+Ninguém nunca explica. Quem prestar atenção percebe que nenhum deles falou com você.
+
+## 6. Mapa do mundo
+
+Medidas em `MUNDO.md`. Construção por trechos, e cada trecho entra jogável:
+
+| Trecho | Lugares | Novidade |
 |---|---|---|
-| 1 | Escuro. Um tique-taque. A sala aparece. "Esse relógio…" | olhar |
-| 2 | Chegar perto do relógio atrás do balcão. Ele marca 17h33 | andar |
-| 3 | O computador marca 17h40. "Sete minutos." Faróis passam na janela | examinar e comparar |
-| 4 | Falar com Beatriz. Ela não reage | ninguém vê você |
-| 5 | Tocar na luminária. Ela pisca, e Beatriz levanta os olhos | **só o que é elétrico responde** |
-| 6 | Fazer o telefone tocar. Ela atende e ouve chiado. "…De novo, não." | usar a regra de propósito |
-| 7 | Vidro quebrando lá fora (17h43). A porta destranca | a Parte 2 começa |
+| **1** | carro, portão, estacionamento, varanda, recepção | celular, pistas, primeira tomada |
+| 2 | sala de estar, salão, cozinha, escritório | Eco; tempo passando nas tomadas; as pessoas |
+| 3 | área de serviço, depósito, casa de máquinas | Sintonia; Mauro |
+| 4 | área dos chalés, chalés 01 a 06, sala de jogos | histórias pessoais |
+| 5 | trilha, lago, antena, construção interditada | noite fechada; atalhos entre pontas do mapa |
+| 6+ | subsolo | só depois que a mesa jogar |
 
-Não revela: quem ligou o regulador, o número 1.847, nem o socorro na 107.93 (ciclo 03).
+Lugar ainda não construído fica fechado por algo do mundo (trancado, alagado, escuro), nunca por
+parede invisível com aviso.
 
-## 4. Mapa por partes
+## 7. Regras com a mesa
 
-| Parte | Lugares | Mecânica nova | História |
-|---|---|---|---|
-| **1** | Recepção | olhar, andar, corrente elétrica | Beatriz sente alguém |
-| 2 | Varanda, estacionamento | rotinas e horários | os agentes chegam; as taças |
-| 3 | Sala de estar | mural de pistas | a foto e a silhueta a mais |
-| 4 | Área de serviço, casa de máquinas | rádio, tempo correndo | Mauro, 22h44, primeiro reinício |
-| 5 | Chalé 06 e área dos chalés | planta com vozes | marcas de contagem |
-| 6+ | Subsolo | tudo junto | só depois que a mesa jogar |
+- Não contradizer o que foi narrado (`content-src/master/narrative/`).
+- Não revelar antes de a mesa jogar: quem ligou o regulador, os 1.847, o socorro na 107.93.
 
-Cada parte só começa quando a anterior estiver **jogada no celular e aprovada**.
+## 8. Desempenho (celular)
 
-## 5. Desempenho (celular)
+Renderizador Compatibility. Meta 60 fps em aparelho médio, 30 no mínimo. Até 120 mil triângulos
+e 120 desenhos visíveis. 3 luzes em tempo real por ambiente, uma com sombra. A neblina limita a
+visão a uns 45 m: é clima e é economia.
 
-- Renderizador Compatibility. Meta: 60 fps em aparelho médio, 30 no mínimo.
-- Por ambiente visível: até 120 mil triângulos e 120 chamadas de desenho.
-- No máximo 3 luzes em tempo real por ambiente, uma com sombra.
-- Texturas até 1024 px, materiais compartilhados. Só o ambiente atual e os vizinhos carregados.
+## 9. Quem faz o quê
 
-## 6. Quem faz o quê
+Modelagem do ambiente, modelagem de objetos e personagens, modelagem do exterior, pesquisa de
+modelos livres, celular (código) e Claude principal (mundo, abertura, integração, APK).
+Você: direção, história, teste, gravações do Pixabay (`PEDIDOS-DE-AUDIO.md`).
 
-| Quem | Entrega |
-|---|---|
-| Modelador 1 | casca do ambiente: paredes, piso, portas, janelas, balcão, luminárias fixas |
-| Modelador 2 | objetos que contam a história e personagens provisórios (bola e elipse) |
-| Pesquisador | modelos e texturas prontos com licença livre, com registro de origem |
-| Som | chuva, motor, zumbidos e chiado por código; prepara as gravações |
-| Claude (principal) | controle em 1ª pessoa, interação, roteiro, iluminação, integração, APK |
-| Você | direção, história, teste no celular, gravações do Pixabay (`PEDIDOS-DE-AUDIO.md`) |
+## 10. Em aberto
 
-## 7. Em aberto
-
-1. Nome e passado do protagonista.
-
-Decidido: celular **deitado** (horizontal).
+Nome e passado do protagonista.
