@@ -27,6 +27,10 @@ Como a UV do guia é 1 UV = 1 m, no Godot use `uv1_scale = 1 / metros`.
 | `mat_grama` | [Forrest Ground 01](https://polyhaven.com/a/forrest_ground_01) | Rob Tuytel | 2,6 m | — | cor ajustada |
 | `mat_cor_telha` | [Ceramic Roof 01](https://polyhaven.com/a/ceramic_roof_01) | Rob Tuytel | 3,5 m | — | cor ajustada |
 
+`folhagem.png` (1024 px, com recorte) é o atlas de folhas da mata, das araucárias, do capim e das hortênsias. É montado por
+`ferramentas/blender/obj_folhagem_textura.py` com ramos tirados das texturas CC0 já listadas abaixo em `arbustos` (Yughues),
+`samambaias_chao` (Fern 02) e `araucaria` (Fir Tree 01), recoloridos; capim, flor e folha de hortênsia são desenho nosso.
+
 ## Modelos
 
 | Arquivo | Original | Autor | Alteração específica |
