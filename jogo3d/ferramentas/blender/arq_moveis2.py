@@ -172,6 +172,11 @@ def fogao():
     for k in range(7):
         m.torno((-0.48 + 0.16 * k, 0.795, Z + 0.015), [(0, 0.032), (0.017, 0.030), (0.022, 0.006), (0.026, 0.0)], BRI, 8, (0, 0, 1), tom=cor("#1c1c1c") if k != 3 else cor("#8d2a22"))
     pes_tubo(m, X - 0.05, Z - 0.07, 0.13)
+    q = Quadro((0, 0, Z - 0.0192))            # boca do forno, atras da porta: fundo escuro e duas grelhas
+    m.placa(q, -0.46, 0.46, 0.22, 0.64, 0, BRI, tom=cor("#100d0b"))
+    m.moldura(q, -0.48, 0.48, 0.20, 0.66, [(0, 0.0002), (0.02, 0.0004)], BRI, tom=cor("#3a3836"))
+    for y in (0.36, 0.50):
+        m.placa(q, -0.46, 0.46, y, y + 0.008, 0.0004, BRI, tom=cor("#8a8c8c"))
     f = Malha("forno", (0, 0.16, Z - 0.02), 212)
     f.caixa(G, (-0.52, 0.52), (0.16, 0.68), (Z - 0.018, Z + 0.012), ACO, 0.006, segs=2, tom=1.0)
     f.moldura(Quadro((0, 0, Z + 0.0125)), -0.34, 0.34, 0.26, 0.54, [(0, 0), (0.004, 0.005), (0.016, 0.005), (0.020, 0)], ACO, tom=0.7)

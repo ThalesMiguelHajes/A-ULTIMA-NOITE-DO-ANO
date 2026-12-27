@@ -5,9 +5,9 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 D = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "modelos", "arquitetura"))
-usados = {"sala_estar", "salao", "escritorio", "lugar_posto"} | {k.split("/")[1] for c in json.load(open(D + "/montagem_trecho2.json")).values() for k in c if k.startswith("arquitetura/")}
-CASCAS = {"sala_estar": (-12.3, -4.15, -4, 3), "salao": (4.15, 13.3, -4, 3), "escritorio": (-4, 0, -7, -3.15)}
-for n in sorted(usados):
+usados = {"sala_estar", "salao", "escritorio", "cozinha", "sala_jogos", "lugar_posto"} | {k.split("/")[1] for c in json.load(open(D + "/montagem_trecho2.json")).values() for k in c if k.startswith("arquitetura/")}
+CASCAS = {"sala_estar": (-12.3, -4.15, -4, 3), "salao": (4.15, 13.3, -4, 3), "escritorio": (-4, 0, -7, -3.15), "cozinha": (4.15, 11, -10, -4.15), "sala_jogos": (-12.3, -5, -10, -4.15)}
+for n in sys.argv[1:] or sorted(usados):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=f"{D}/{n}.glb")
     tri = des = deg = 0; vs, fs, donos = [], [], []
