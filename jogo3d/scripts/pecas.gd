@@ -9,7 +9,7 @@ const COR := {"mat_piso": "#5a3a24", "mat_teto": "#4a3422", "mat_parede": "#c9b5
 const METROS := {"mat_madeira_escura": 2.0, "mat_madeira_clara": 1.0, "mat_piso": 2.0, "mat_parede": 2.0, "mat_teto": 1.89, "mat_tecido": 0.54,
 	"mat_cascalho": 2.4, "mat_terra": 2.2, "mat_grama": 2.6, "mat_cor_telha": 3.5}
 ## Luzes ligadas na tomada: apagam quando a energia cai.
-const ELETRICOS := ["mat_lampada", "mat_janela_acesa"]
+const ELETRICOS := ["mat_lampada", "mat_janela_acesa", "mat_cor_tubo_frio"]
 static var _materiais := {}
 
 

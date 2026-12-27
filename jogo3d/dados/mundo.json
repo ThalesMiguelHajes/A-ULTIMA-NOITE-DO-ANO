@@ -6,7 +6,9 @@
     "recepcao": {"nome": "Recepção", "area": [-4, -3, 4, 3]},
     "sala_estar": {"nome": "Sala de estar", "area": [-12.3, -4, -4.15, 3]},
     "salao": {"nome": "Salão", "area": [4.15, -4, 13.3, 3]},
-    "escritorio": {"nome": "Escritório", "area": [-4, -7, 0, -3.15]}
+    "escritorio": {"nome": "Escritório", "area": [-4, -7, 0, -3.15]},
+    "cozinha": {"nome": "Cozinha", "area": [4.15, -10, 11, -4.15]},
+    "jogos": {"nome": "Sala de jogos", "area": [-12.3, -10, -5, -4.15]}
   },
   "pistas": {
     "p-seis": {"titulo": "Seis hóspedes", "texto": "A reserva é para seis. No carro contaram cinco.", "lugar": "estacionamento"},
@@ -44,6 +46,16 @@
     "p-meninas": {"titulo": "As duas no lago", "texto": "Uma foto antiga na mesa: duas garotas na beira do lago. Uma é a moça do balcão.", "lugar": "escritorio"},
     "p-terreno": {"titulo": "Sem uso desde 1991", "texto": "O terreno da pousada era do governo até 1998.", "lugar": "escritorio"},
     "p-cameras": {"titulo": "20 de dezembro", "texto": "O monitor do escritório mostra a recepção ao vivo, com a data de amanhã.", "lugar": "escritorio"},
+    "p-escala": {"titulo": "Jantar para oito", "texto": "Na escala da cozinha, o jantar de sexta é para oito pessoas.", "lugar": "cozinha"},
+    "p-turnos": {"titulo": "Turnos repetidos", "texto": "A escala tem os mesmos turnos várias vezes, na mesma data, cada um com uma letra.", "lugar": "cozinha"},
+    "p-potes": {"titulo": "Dois potes", "texto": "Mesma compra, mesma prateleira da geladeira. Um está fresco e o outro apodreceu há muito tempo.", "lugar": "cozinha"},
+    "p-gotas": {"titulo": "As gotas sobem", "texto": "Na pia da cozinha, a água sai do ralo e volta para dentro da torneira.", "lugar": "cozinha"},
+    "p-radio-branco": {"titulo": "O rádio que não apagou", "texto": "Acabou a luz na pousada inteira e o rádio branco da cozinha continuou falando.", "lugar": "cozinha"},
+    "p-bolas": {"titulo": "As bolas voltaram", "texto": "Depois da tacada, as bolas rolaram de volta para onde estavam.", "lugar": "jogos"},
+    "p-placar": {"titulo": "Partidas que não houve", "texto": "O placar da sinuca tem os cinco nomes, com pontos de partidas que eles ainda não jogaram. Embaixo há uma linha em branco.", "lugar": "jogos"},
+    "p-cabos": {"titulo": "Cabos atrás do alvo", "texto": "O alvo de dardos esconde um buraco na parede. Os cabos descem, e a planta da pousada não tem porão.", "lugar": "jogos"},
+    "p-cartas": {"titulo": "Cartas a mais", "texto": "O jogo da memória tem fotos da pousada. Uma delas mostra por dentro um quarto com o chaveiro 06.", "lugar": "jogos"},
+    "p-gravacao": {"titulo": "Depois do Ano-Novo", "texto": "Na caixa de som, Gustavo ensaia como contar aos amigos que vai embora.", "lugar": "jogos"},
     "c-corrente": {"titulo": "O que tem corrente me sente", "texto": "Nada do que eu faço chega aos outros. Só passa o que tem eletricidade.", "conclusao": true},
     "c-sete": {"titulo": "O relógio não está errado", "texto": "Ele está no meu tempo. Sou eu que estou sete minutos atrás de todo mundo.", "conclusao": true},
     "c-sexto": {"titulo": "O sexto sou eu", "texto": "Alguém reservou um lugar para mim. E ninguém sentiu falta na hora de contar.", "conclusao": true},
@@ -51,7 +63,9 @@
     "c-embaixo": {"titulo": "Tem algo embaixo da pousada", "texto": "A energia vai para algum lugar que não aparece na planta.", "conclusao": true},
     "c-antes": {"titulo": "Aqui era outra coisa", "texto": "Antes dos chalés havia uma torre, uma porta no barranco e um dono: o governo.", "conclusao": true},
     "c-pendulo": {"titulo": "Alguém quer apagar o Pêndulo", "texto": "Queimaram um papel na lareira e trancaram o resto na gaveta.", "conclusao": true},
-    "c-intervalo": {"titulo": "Seis horas e dezenove", "texto": "É o tempo exato entre 17h40 e 23h59.", "conclusao": true}
+    "c-intervalo": {"titulo": "Seis horas e dezenove", "texto": "É o tempo exato entre 17h40 e 23h59.", "conclusao": true},
+    "c-desfaz": {"titulo": "A noite puxa de volta", "texto": "As gotas, as bolas. As coisas pequenas já estão voltando para o começo antes da hora.", "conclusao": true},
+    "c-chale": {"titulo": "O chalé que ninguém cita", "texto": "Falta a chave 06, e alguém já fotografou aquele quarto por dentro.", "conclusao": true}
   },
   "ligacoes": [
     {"a": "p-sineta", "b": "p-faisca", "da": "c-corrente"},
@@ -69,7 +83,21 @@
     {"a": "p-molduras", "b": "p-terreno", "da": "c-antes"},
     {"a": "p-torre", "b": "p-molduras", "da": "c-antes"},
     {"a": "p-lareira", "b": "p-pendulo", "da": "c-pendulo"},
-    {"a": "p-10137", "b": "p-computador", "da": "c-intervalo"}
+    {"a": "p-10137", "b": "p-computador", "da": "c-intervalo"},
+    {"a": "p-escala", "b": "p-seis", "da": "c-sexto"},
+    {"a": "p-escala", "b": "p-foto", "da": "c-sexto"},
+    {"a": "p-placar", "b": "p-seis", "da": "c-sexto"},
+    {"a": "p-turnos", "b": "p-livro", "da": "c-volta"},
+    {"a": "p-placar", "b": "p-pinha", "da": "c-volta"},
+    {"a": "p-potes", "b": "p-pinha", "da": "c-volta"},
+    {"a": "p-gotas", "b": "p-bolas", "da": "c-desfaz"},
+    {"a": "p-gotas", "b": "p-potes", "da": "c-desfaz"},
+    {"a": "p-cabos", "b": "p-9645", "da": "c-embaixo"},
+    {"a": "p-cabos", "b": "p-contas", "da": "c-embaixo"},
+    {"a": "p-cabos", "b": "p-molduras", "da": "c-embaixo"},
+    {"a": "p-radio-branco", "b": "p-contas", "da": "c-embaixo"},
+    {"a": "p-radio-branco", "b": "p-cabos", "da": "c-embaixo"},
+    {"a": "p-cartas", "b": "p-chaves", "da": "c-chale"}
   ],
   "contatos": {
     "pousada": {"nome": "Pousada Vale do Cedro", "sobre": "Mensagem automática"},
@@ -97,7 +125,9 @@
       {"id": "m-atraso", "requer": ["m-falou"], "eu": "Atraso de quanto?", "respostas": ["Pelo meu relógio? Uns sete minutos.", "Nunca vi isso."], "da": ["p-atraso"]},
       {"id": "m-freq", "requer": ["m-falou", "p-frequencias"], "eu": "O que é 101.37?", "respostas": ["Onde você viu esse número?", "Não escreve isso aqui."], "da": ["m-desconfiado"]},
       {"id": "m-manual", "requer": ["m-falou", "p-manual"], "eu": "Achei seu livro de eletrônica.", "respostas": ["Na sala? Deixa lá.", "Aqueles horários eu anotei antes de acontecer."]},
-      {"id": "m-embaixo", "requer": ["m-falou", "c-embaixo"], "eu": "O que tem embaixo da pousada?", "respostas": ["Também queria saber.", "O medidor roda com tudo desligado."]}
+      {"id": "m-embaixo", "requer": ["m-falou", "c-embaixo"], "eu": "O que tem embaixo da pousada?", "respostas": ["Também queria saber.", "O medidor roda com tudo desligado."]},
+      {"id": "m-cabos", "requer": ["m-falou", "p-cabos"], "eu": "Tem cabos descendo atrás do alvo de dardos.", "respostas": ["Fiação antiga.", "Não fui eu que passei aquilo."]},
+      {"id": "m-radio", "requer": ["m-falou", "p-radio-branco"], "eu": "O rádio da cozinha fala mesmo sem luz.", "respostas": ["Aquele rádio não tem pilha.", "Sai de perto dele."]}
     ],
     "helena": [
       {"id": "h-oi", "eu": "Helena?", "respostas": ["Oi! Quem é?", "Você tá no grupo da confraternização?"], "da": ["h-falou"]},
@@ -110,6 +140,9 @@
   "cenas": [
     {"as": 1072, "onde": "recepcao", "falas": [{"quem": "Lívia", "texto": "Vocês trabalham juntos, né?"}, {"quem": "Lívia", "texto": "Eu tava tentando descobrir com o que vocês trabalham desde que a Helena fez a reserva."}]},
     {"as": 1129, "onde": "sala_estar", "falas": [{"quem": "Helena", "texto": "Vamos tirar uma foto. Todo mundo junto."}, {"quem": "Helena", "texto": "Vai que ano que vem a gente não consegue reunir todo mundo de novo."}]},
+    {"as": 1111, "onde": "jogos", "falas": [{"quem": "Gustavo", "texto": "Quem perder vai ter que lavar a louça do jantar."}, {"quem": "Gustavo", "texto": "E eu já aviso que tô invicto desde que cheguei."}]},
+    {"as": 1116, "onde": "jogos", "desde": 1, "falas": [{"quem": "Helena", "texto": "Estranho. Parece que a gente já jogou essa."}, {"quem": "Gustavo", "texto": "Parece que você já perdeu essa."}]},
+    {"as": 1190, "onde": "cozinha", "falas": [{"quem": "Lívia", "texto": "Come alguma coisa, Mauro. Tem pinhão."}, {"quem": "Mauro", "texto": "Depois. A luz tá oscilando de novo."}]},
     {"as": 1184, "onde": "salao", "falas": [{"quem": "Helena", "texto": "Rodada obrigatória: cada um conta a melhor lembrança do ano."}, {"quem": "Helena", "texto": "Sem trabalho. Sem missão. Lembrança de gente."}]},
     {"as": 1213, "onde": "salao", "falas": [{"quem": "Mauro", "texto": "Essa instalação elétrica ainda vai matar alguém."}]},
     {"as": 1234, "onde": "sala_estar", "falas": [{"quem": "Helena", "texto": "Antes de abrir qualquer coisa: discurso."}, {"quem": "Helena", "texto": "Não adianta revirar os olhos, é tradição."}]},

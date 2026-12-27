@@ -1,6 +1,6 @@
 class_name Comodos
 extends Node3D
-## Sala de estar, salão e escritório: portas, móveis, luzes, o que dá para examinar
+## Os cômodos além da recepção: portas, móveis, luzes, o que dá para examinar
 ## e por onde as pessoas andam. Só se desenha o cômodo que dá para ver.
 
 const PASTA := "arquitetura/"
@@ -9,7 +9,7 @@ const PORTAS := {
 	"porta_sala": ["porta_dupla", Vector3(-4, 0, 0.4), 90.0, 1.4, Vector3(-4, 0, 0.4), Vector3.RIGHT, ["recepcao", "sala_estar"], "Porta dupla"],
 	"porta_salao": ["porta_simples", Vector3(4, 0, 1.55), -90.0, 0.9, Vector3(4, 0, 2.0), Vector3.RIGHT, ["recepcao", "salao"], "Porta do salão"],
 	"porta_escritorio": ["porta_simples", Vector3(-3.55, 0, -3), 0.0, 0.9, Vector3(-3.1, 0, -3.07), Vector3.BACK, ["recepcao", "escritorio"], "Porta do escritório"],
-	"porta_jogos": ["", Vector3.ZERO, 0.0, 0.9, Vector3(-5.85, 0, -4.07), Vector3.BACK, ["sala_estar", "jogos"], "Porta"],
+	"porta_jogos": ["", Vector3.ZERO, 0.0, 0.9, Vector3(-5.85, 0, -4.07), Vector3.BACK, ["sala_estar", "jogos"], "Porta da sala de jogos"],
 	"porta_cozinha": ["", Vector3.ZERO, 0.0, 0.9, Vector3(5.65, 0, -4.07), Vector3.BACK, ["salao", "cozinha"], "Porta da cozinha"],
 }
 ## Por onde as pessoas andam. nome: [ponto, vizinhos…]
@@ -28,14 +28,21 @@ const CAMINHOS := {
 	"s_oeste": [Vector3(-11.2, 0, 0.6), "s_sul"],
 	"s_sul": [Vector3(-8.2, 0, 1.75)],
 	"s_jogos": [Vector3(-5.85, 0, -3.4), "x_jogos"],
-	"x_jogos": [Vector3(-5.85, 0, -5.2)],
+	"x_jogos": [Vector3(-5.85, 0, -5.2), "j_sul", "j_leste"],
+	"j_leste": [Vector3(-6.6, 0, -7.3)],
+	"j_sul": [Vector3(-8.9, 0, -5.6), "j_oeste"],
+	"j_oeste": [Vector3(-11.1, 0, -6.0)],
 	"l_porta": [Vector3(5.0, 0, 2.0), "l_sul", "l_oeste"],
 	"l_sul": [Vector3(8.7, 0, 1.25), "l_leste"],
 	"l_leste": [Vector3(11.2, 0, 0.2), "l_norte"],
 	"l_norte": [Vector3(8.7, 0, -2.4), "l_oeste"],
 	"l_oeste": [Vector3(5.7, 0, -1.6), "l_cozinha"],
 	"l_cozinha": [Vector3(5.65, 0, -3.4), "x_cozinha"],
-	"x_cozinha": [Vector3(5.65, 0, -5.2)],
+	"x_cozinha": [Vector3(5.65, 0, -5.2), "k_oeste", "k_sul"],
+	"k_oeste": [Vector3(5.7, 0, -7.2), "k_norte"],
+	"k_norte": [Vector3(7.7, 0, -8.5)],
+	"k_sul": [Vector3(7.7, 0, -5.8), "k_leste"],
+	"k_leste": [Vector3(9.5, 0, -6.0)],
 	"e_porta": [Vector3(-3.1, 0, -3.9), "e_meio"],
 	"e_meio": [Vector3(-2.75, 0, -5.3)],
 	"v_porta": [Vector3(-2.2, 0, 4.3), "r_porta", "v_topo", "v_leste"],
@@ -48,8 +55,11 @@ const CAMINHOS := {
 	"f_patio": [Vector3(-8, -0.45, 9.4), "f_chales"],
 	"f_chales": [Vector3(-13, -0.45, 9)],
 }
-const SOMBRA := ["sofa", "mesa_centro", "mesa_salao", "cadeira", "escrivaninha", "poltrona", "aparador"]
-const GRANDES := ["porta_simples", "tapete_grande", "estante", "lustre", "abajur", "arquivo_metal", "chave_pequena"]
+const SOMBRA := ["sofa", "mesa_centro", "mesa_salao", "cadeira", "escrivaninha", "poltrona", "aparador", "mesa_sinuca", "mesa_preparo", "mesa_bistro"]
+const GRANDES := ["porta_simples", "tapete_grande", "estante", "lustre", "abajur", "arquivo_metal", "chave_pequena", "luminaria_sinuca", "luminaria_fluorescente", "panelas_penduradas", "bolas_sinuca", "geladeira"]
+const APELIDO := {"sala_jogos": "jogos"}      # nome no arquivo de montagem -> cômodo
+const TACADA := {"bola_branca": Vector2(0.10, 0.10), "bola_8": Vector2(1.04, 0.0)}   # onde as bolas param
+const QUEDA := 1363                          # 22h43
 const FOTO := "user://foto.png"
 
 var mundo: Mundo
@@ -69,6 +79,11 @@ var _chave: Node3D
 var _gaveta: Node3D
 var _taca_extra: Node3D
 var _radio := 0
+var _branco := 87.9                   # onde está o ponteiro do rádio da cozinha
+var _casas := {}                      # peça que se mexe -> transformação de quando está quieta
+var _gota := MeshInstance3D.new()
+var _luz_geladeira: OmniLight3D
+var _placar_novo := Node3D.new()
 var _t := 0.0
 var _desde_camera := 9.0
 
@@ -140,16 +155,17 @@ func alcanca(id: String, cam: Vector3, p: Vector3) -> bool:
 
 func _montar_salas() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modelos/arquitetura/montagem_trecho2.json"))
-	for sala: String in d:
+	for chave: String in d:
+		var sala: String = APELIDO.get(chave, chave)
 		var no := Node3D.new()
 		no.name = sala
 		add_child(no)
 		_salas[sala] = no
 		_miudos[sala] = []
-		_sem_sombra(Pecas.por(no, PASTA + sala, Vector3.ZERO))
-		for modelo: String in d[sala]:
+		_sem_sombra(Pecas.por(no, PASTA + chave, Vector3.ZERO))
+		for modelo: String in d[chave]:
 			var nome := modelo.get_slice("/", 1)
-			for l: Array in d[sala][modelo]:
+			for l: Array in d[chave][modelo]:
 				var p := Pecas.por(no, modelo, Vector3(l[0], l[1], l[2]), l[3])
 				p.scale = Vector3.ONE * float(l[4])
 				p.name = nome
@@ -164,6 +180,7 @@ func _montar_salas() -> void:
 				elif nome == "escrivaninha":
 					_gaveta = p.find_child("gaveta_trancada", true, false)
 	_montar_chamas()
+	_montar_cozinha_e_jogos()
 	# o lugar a mais, que ninguém pôs
 	_taca_extra = Pecas.por(_salas["salao"], PASTA + "lugar_posto", Vector3(10.52, 0.7605, -0.6), 90)
 	_sem_sombra(_taca_extra)
@@ -235,20 +252,7 @@ func _montar_portas() -> void:
 		d["aberta"] = false
 		d["pedida"] = 0.0
 		portas[id] = d
-		if c[0] != "":
-			d["fresta"] = _tapar_frestas(d["folhas"], c, ao_longo_x)
-		if id in ["porta_jogos", "porta_cozinha"]:      # do outro lado ainda não há nada: escuro
-			var vao := MeshInstance3D.new()
-			var q := QuadMesh.new()
-			q.size = Vector2(c[3], 2.1)
-			var preto := StandardMaterial3D.new()
-			preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			preto.albedo_color = Color("#0d0805")
-			q.material = preto
-			vao.mesh = q
-			vao.position = c[4] + Vector3(0, 1.05, -0.10)
-			d["folhas"][0].get_parent().get_parent().add_child(vao)
-			vao.global_position = c[4] + Vector3(0, 1.05, -0.10)
+		d["fresta"] = _tapar_frestas(d["folhas"], c, ao_longo_x)
 
 
 ## Porta fechada não deixa ver o vazio pelas frestas: um miolo escuro dentro da folha.
@@ -285,6 +289,10 @@ func _montar_luz() -> void:
 	_luz("salao", Vector3(8.7, 2.15, -0.5), "#ffc37c", 0.95, 8.0, true)
 	_luz("salao", Vector3(8.74, 1.25, -3.35), "#ff9a4a", 0.35, 2.6, false, false)
 	_luz("escritorio", Vector3(-1.5, 1.3, -4.45), "#ffd08a", 0.75, 4.8, true)
+	_luz("cozinha", Vector3(6.02, 2.55, -7.4), "#eaf3ff", 0.85, 6.0, true)
+	_luz("cozinha", Vector3(9.78, 2.55, -7.4), "#eaf3ff", 0.75, 5.5)
+	_luz_geladeira = _luz("cozinha", Vector3(4.86, 1.5, -9.0), "#f2f8ff", 0.0, 2.6, false, false)
+	_luz("jogos", Vector3(-8.9, 1.62, -7.3), "#ffd59a", 1.25, 5.8, true)
 	_luz("escritorio", Vector3(-3.3, 1.5, -6.2), "#7fb4d8", 0.35, 2.6, false, false)
 
 
@@ -295,6 +303,10 @@ func _montar_sons() -> void:
 	s.por("radio_chiado", Vector3(-8.55, 0.7, 2.6), 0, false, 2.0)
 	s.por("camera_flash", Vector3(-8.2, 1.4, 1.7), 2, false, 4.0)
 	s.por("gaveta", Vector3(-1.12, 0.55, -5.66), 0, false, 2.0)
+	s.por("viola", Vector3(10.42, 1.0, -9.6), -4, true, 1.1)
+	s.por("geladeira", Vector3(4.86, 0.8, -9.6), 0, true, 0.9)
+	s.por("pingo", Vector3(6.62, 0.75, -9.7), -2, false, 1.6)
+	s.por("bolas", Vector3(-8.6, 0.8, -7.2), 0, false, 2.6)
 
 
 # ---------------------------------------------------------------- câmeras de verdade
@@ -446,16 +458,42 @@ func _registrar() -> void:
 		m.pensa("A câmera da recepção, ao vivo. A data no canto é 20 de dezembro.", "p-cameras"), 2.0)
 	m.registrar("arquivo_e", Vector3(-3.62, 0.8, -6.35), "Arquivo de metal", "Abrir", func(): m.pensa("Reservas antigas, por ano. As de dezembro foram arrancadas."))
 
+	# cozinha
+	m.registrar("geladeira", Vector3(4.86, 1.15, -9.25), "Geladeira", "Abrir", _abrir_geladeira)
+	m.registrar("radio_b", Vector3(10.42, 1.0, -9.65), "Rádio branco", "Tocar", _mexer_radio_branco)
+	m.registrar("utensilios", Vector3(9.63, 0.77, -9.32), "Gaveta", "Abrir", _abrir_utensilios)
+	m.registrar("limpeza", Vector3(6.62, 0.5, -9.33), "Armário da pia", "Abrir", _abrir_limpeza)
+	m.registrar("torneira", Vector3(6.62, 1.05, -9.74), "Torneira", "Olhar", _olhar_torneira)
+	m.registrar("escala", Vector3(4.17, 1.64, -7.3), "Escala de funcionários", "Ler", _olhar_quadro_funcionarios, 2.0)
+	m.registrar("panela", Vector3(8.76, 1.0, -9.47), "Panela", "Olhar", func(): m.pensa("Entrevero, no fogo baixo. A colher ficou dentro." if Estado.noites == 0 else "A mesma colher, esquecida na mesma panela."))
+	m.registrar("porta_servico", func(): return m.ponto_na_porta(Vector3(10.96, 1.05, -6.05), Vector3.LEFT, 0.38), "Porta de serviço", "Abrir", func(): m.pensa("Trancada por fora. Dá para ouvir a chuva."))
+	m.registrar("tomada_cozinha", Vector3(9.75, 1.18, -9.97), "Tomada", "Carregar", _carregar.bind("cozinha"))
+
+	# sala de jogos
+	m.registrar("sinuca", Vector3(-8.9, 0.8, -6.75), "Mesa de sinuca", "Olhar", func():
+		m.pensa("O pano está gasto no meio. A bola 8 está na mesa." if Estado.noites < 2 else "Eu já vi esta mesa. Bola por bola."), 1.9)
+	m.registrar("placar", Vector3(-12.25, 1.68, -7.3), "Placar", "Ler", func():
+		m.jogador.olhar_de_perto(Vector3(-12.3, 1.68, -7.3), 34.0, 3.2)
+		if Estado.noites > 1:
+			m.pensa("Os nomes deles, com pontos. Eles ainda não jogaram. A última linha está em branco.", "p-placar")
+		else:
+			m.pensa("Neusa, Seu Ivo, Cláudio, Tânia. Gente que passou por aqui."), 2.0)
+	m.registrar("alvo", Vector3(-12.25, 1.73, -5.35), func(): return "Alvo de dardos" if _peca("jogos", "alvo").visible else "Buraco na parede", "Mexer", _tirar_alvo, 1.9)
+	m.registrar("memoria", Vector3(-10.73, 1.2, -9.55), "Jogo da memória", "Abrir", func(): m.pensa("Tem cartas a mais. São fotos da pousada. Uma é de dentro de um quarto, e o chaveiro na cama diz 06.", "p-cartas"))
+	m.registrar("armario_j", Vector3(-10.95, 0.45, -9.54), "Armário", "Abrir", _abrir_armario_jogos)
+	m.registrar("caixa_som", Vector3(-6.06, 1.1, -9.04), "Caixa de som", "Tocar", func():
+		# tem bateria: me sente mesmo sem luz
+		m.sons.toca("luminaria_falha")
+		m.ui.falar([{"quem": "Gravação", "texto": "Tá gravando? …Tá."}, {"quem": "Gravação", "texto": "Depois do Ano-Novo eu saio. Ainda não sei como contar pra eles."},
+			{"quem": "Gravação", "texto": "Não é medo. É que eu não quero perder mais ninguém."}])
+		_achar("p-gravacao"))
+	m.registrar("vitorias", Vector3(-8.3, 1.7, -9.95), "Fotografias", "Olhar", func(): m.pensa("Hóspedes comemorando. Troféus de plástico."), 2.0)
+	m.registrar("tomada_jogos", Vector3(-5.03, 0.35, -6.2), "Tomada", "Carregar", _carregar.bind("jogos"))
+
 
 func _abrir(id: String) -> void:
 	var aqui := de(mundo.jogador.position)
 	match id:
-		"porta_jogos":
-			mundo.pensa("Trancada. Bolas de sinuca batendo do outro lado." if Estado.hora() >= 1109 and Estado.hora() < 1129 else "Trancada.")
-			return
-		"porta_cozinha":
-			mundo.pensa("Trancada. Cheiro de pinhão cozido.")
-			return
 		"porta_escritorio":
 			if aqui == "recepcao" and not Estado.tem("atalho-escritorio"):
 				mundo.pensa("Trancada. Só abre por dentro.")
@@ -535,6 +573,205 @@ func _ver_foto() -> void:
 	mundo.pensa("Sete pessoas na frente da lareira. Eu conto oito.", "p-foto")
 
 
+# ---------------------------------------------------------------- cozinha e sala de jogos
+
+func _peca(sala: String, nome: String) -> Node3D:
+	return _salas[sala].find_child(nome, true, false)
+
+
+func _montar_cozinha_e_jogos() -> void:
+	for x in [["cozinha", ["porta_limpeza", "gaveta_utensilios", "ponteiro"]], ["jogos", ["bola_branca", "bola_8"]]]:
+		for n: String in x[1]:
+			var no := _peca(x[0], n)
+			_casas[no] = no.transform
+	for x in [["cozinha", "geladeira"], ["jogos", "estante_jogos"]]:
+		for lado in ["porta_e", "porta_d"]:
+			var no: Node3D = _peca(x[0], x[1]).find_child(lado, true, false)
+			_casas[no] = no.transform
+	var e := SphereMesh.new()
+	e.radius = 0.006
+	e.height = 0.016
+	e.radial_segments = 6
+	e.rings = 3
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("#cfe2ee")
+	m.roughness = 0.1
+	e.material = m
+	_gota.mesh = e
+	_gota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_salas["cozinha"].add_child(_gota)
+	# a lousa de quem ainda não jogou
+	_salas["jogos"].add_child(_placar_novo)
+	_placar_novo.position = Vector3(-12.232, 1.68, -7.3)
+	_placar_novo.rotation_degrees.y = 90
+	var fundo := _quadro(_placar_novo, Vector2(0.94, 0.35), Color("#26332c"), 0.0)
+	fundo.rotation_degrees.x = 90
+	var l := Label3D.new()
+	l.font = load("res://scripts/celular/fontes/PatrickHand-Regular.ttf")
+	l.text = "Kaio  2      Agnes  5\nLeroy  1     Kim  4\nCaio  3      ______"
+	l.font_size = 48
+	l.outline_size = 0
+	l.shaded = true
+	l.pixel_size = 0.0019
+	l.modulate = Color("#dfe6df")
+	l.position.z = 0.004
+	_placar_novo.add_child(l)
+
+
+## Portas de móvel: abrem juntas e fecham sozinhas.
+func _abre_portas(movel: Node3D, seg: float) -> void:
+	for x in [["porta_e", -100.0], ["porta_d", 100.0]]:
+		var no: Node3D = movel.find_child(x[0], true, false)
+		var tw := create_tween().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(no, "rotation:y", deg_to_rad(x[1]), 0.6)
+		tw.tween_interval(seg)
+		tw.tween_property(no, "rotation:y", 0.0, 0.7)
+
+
+func _abrir_geladeira() -> void:
+	var g := _peca("cozinha", "geladeira")
+	if g.has_meta("aberta"):
+		return
+	g.set_meta("aberta", true)
+	var dentro := _peca("cozinha", "interior")
+	dentro.visible = true
+	_luz_geladeira.light_energy = 0.22 if mundo.recepcao.energia else 0.0
+	_abre_portas(g, 4.5)
+	if Estado.noites > 1:
+		mundo.pensa("Dois potes da mesma compra. Um está fresco. O outro apodreceu há muito tempo.", "p-potes")
+	else:
+		mundo.pensa("Comida, gelo, sobremesas. Dá para uma semana.")
+	await get_tree().create_timer(5.9).timeout
+	g.remove_meta("aberta")
+	dentro.visible = false
+	_luz_geladeira.light_energy = 0.0
+
+
+func _abrir_limpeza() -> void:
+	var dentro := _peca("cozinha", "limpeza")
+	var porta := _peca("cozinha", "porta_limpeza")
+	if dentro.visible:
+		return
+	dentro.visible = true
+	mundo.pensa("Produtos, panos, luvas de borracha.")
+	var tw := create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(porta, "rotation:y", deg_to_rad(-100), 0.6)
+	tw.tween_interval(3.5)
+	tw.tween_property(porta, "rotation:y", 0.0, 0.6)
+	tw.tween_callback(func(): dentro.visible = false)
+
+
+func _abrir_utensilios() -> void:
+	var g := _peca("cozinha", "gaveta_utensilios")
+	var aberta: bool = g.position.z > _casas[g].origin.z + 0.1
+	mundo.sons.toca("gaveta")
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(g, "position:z", _casas[g].origin.z + (0.0 if aberta else 0.34), 0.6)
+	if not aberta:
+		mundo.pensa("Facas, tesouras, abridores.")
+
+
+func _olhar_quadro_funcionarios() -> void:
+	mundo.jogador.olhar_de_perto(Vector3(4.17, 1.64, -7.3), 36.0, 3.4)
+	if Estado.noites > 2:
+		mundo.pensa("Os mesmos turnos, na mesma data, escritos por mãos diferentes.", "p-turnos")
+	else:
+		mundo.pensa("Os horários de Lívia, Mauro e Beatriz. Sexta: jantar às 19h40, oito pessoas.", "p-escala")
+
+
+func _mexer_radio_branco() -> void:
+	if not mundo.recepcao.energia:
+		_branco = 101.37
+		mundo.sons.toca("radio_chiado")
+		mundo.ui.falar([{"quem": "101.37", "texto": "…interferência nos aparelhos próximos à linha da antena."},
+			{"quem": "", "texto": "Acabou a luz. Este rádio não percebeu."}])
+		_achar("p-radio-branco")
+		return
+	if not Estado.tem("p-frequencias"):
+		mundo.pensa("87.90. Uma viola, baixinho.")
+		return
+	mundo.sons.toca("radio_chiado")
+	if _branco < 90.0:
+		_branco = 101.37
+		mundo.sons.para("viola")
+		mundo.ui.falar([{"quem": "101.37", "texto": "…dezessete. O intervalo entre as repetições permanece estável."},
+			{"quem": "101.37", "texto": "Seis horas e dezenove minutos."}])
+		_achar("p-10137")
+	else:
+		_branco = 87.9
+		mundo.sons.toca("viola")
+		mundo.pensa("87.90. A viola continua do ponto onde estava.")
+
+
+func _olhar_torneira() -> void:
+	if Estado.noites > 1:
+		mundo.pensa("As gotas sobem. Saem da pia e entram na torneira.", "p-gotas")
+	else:
+		mundo.pensa("Pinga sempre no mesmo intervalo.")
+
+
+func _pingar(delta: float) -> void:
+	const CICLO := 2.4
+	var antes := fmod(_t - delta, CICLO)
+	var agora := fmod(_t, CICLO)
+	var volta := Estado.noites > 1
+	var t := agora if not volta else 0.286 - agora         # 40 cm de queda
+	_gota.visible = agora < 0.286
+	_gota.position = Vector3(6.62, 1.10 - 4.9 * t * t, -9.735)
+	if antes < 0.286 and agora >= 0.286:
+		mundo.sons.toca("pingo")
+
+
+## 0 = bola no lugar de antes, 1 = onde ela parou depois da tacada
+func _por_bola(nome: String, f: float) -> void:
+	var no := _peca("jogos", nome)
+	var casa: Vector3 = _casas[no].origin
+	var p := casa.lerp(Vector3(TACADA[nome].x, casa.y, TACADA[nome].y), f)
+	no.position = p
+	no.basis = _casas[no].basis
+	var rumo := Vector3(p.x - casa.x, 0, p.z - casa.z)
+	if rumo.length() > 0.001:
+		no.basis = Basis(Vector3.UP.cross(rumo).normalized(), rumo.length() / 0.0286) * no.basis
+
+
+## A partida das 18h30. Da terceira noite em diante, as bolas voltam sozinhas.
+func _tacada(primeira: bool) -> void:
+	var aqui := de(mundo.jogador.position)
+	if aqui in ["jogos", "sala_estar"]:
+		mundo.sons.toca("bolas")
+	if not primeira:
+		for n: String in TACADA:                      # alguém arrumou a mesa e jogou de novo
+			_por_bola(n, 0.0)
+		return
+	var tw := create_tween()
+	tw.tween_method(func(f: float): _por_bola("bola_branca", f), 0.0, 1.0, 0.42)
+	tw.tween_method(func(f: float): _por_bola("bola_8", f), 0.0, 1.0, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if Estado.noites > 1:
+		tw.tween_interval(2.5)
+		tw.tween_method(func(f: float):
+			_por_bola("bola_8", f)
+			_por_bola("bola_branca", f), 1.0, 0.0, 4.0).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(func():
+			if de(mundo.jogador.position) == "jogos":
+				mundo.pensa("As bolas voltaram. Sozinhas, devagar, cada uma para onde estava.", "p-bolas"))
+
+
+func _tirar_alvo() -> void:
+	var alvo := _peca("jogos", "alvo")
+	if alvo.visible:
+		alvo.visible = false
+		mundo.pensa("Atrás do alvo há um buraco na parede. Cabos velhos, grossos. Todos descem.", "p-cabos")
+	else:
+		alvo.visible = true
+		mundo.pensa("De volta no prego.")
+
+
+func _abrir_armario_jogos() -> void:
+	var g := _peca("jogos", "estante_jogos")
+	if absf((g.find_child("porta_e", true, false) as Node3D).rotation.y) < 0.01:
+		_abre_portas(g, 3.5)
+		mundo.pensa("Uma lanterna e pilhas.")
+
+
 # ---------------------------------------------------------------- a noite passa
 
 func situar(minuto: int) -> void:
@@ -553,7 +790,18 @@ func situar(minuto: int) -> void:
 		portas[id]["pedida"] = 0.0
 		portas[id]["aberta"] = false
 		portas[id]["abertura"] = 0.0
-	_energia(minuto < 1363)
+	for no: Node3D in _casas:
+		no.transform = _casas[no]
+	for n in ["interior", "limpeza"]:
+		_peca("cozinha", n).visible = false
+	_peca("jogos", "alvo").visible = true
+	_luz_geladeira.light_energy = 0.0
+	_branco = 87.9
+	for n: String in TACADA:
+		if minuto >= 1112 and minuto < 1119:
+			_por_bola(n, 1.0)
+	_placar_novo.visible = Estado.noites > 1
+	_energia(minuto < QUEDA)
 
 
 func no_minuto(minuto: int) -> void:
@@ -562,17 +810,25 @@ func no_minuto(minuto: int) -> void:
 			_tirar_foto()
 		1131:
 			_polaroide.visible = true
-		1363:
+		1112, 1119:
+			_tacada(minuto == 1112)
+		QUEDA:
 			_energia(false)
 	for c: Dictionary in Estado.dados["cenas"]:
-		if int(c["as"]) == minuto and de(mundo.jogador.position) == c["onde"]:
+		if int(c["as"]) == minuto and Estado.noites >= int(c.get("desde", 0)) and Estado.noites <= int(c.get("ultima", 999)) and de(mundo.jogador.position) == c["onde"]:
 			mundo.ui.falar(c["falas"])
 
 
 func _energia(ligada: bool) -> void:
 	for l: OmniLight3D in _luzes:
 		l.light_energy = l.get_meta("base") if ligada else 0.0
+	for n in ["viola", "geladeira"]:
+		if ligada:
+			mundo.sons.toca(n)
+		else:
+			mundo.sons.para(n)
 	if not ligada:
+		_luz_geladeira.light_energy = 0.0
 		_telas[0].set_shader_parameter("ligada", 0.0)
 
 
@@ -587,18 +843,16 @@ func _process(delta: float) -> void:
 		var meio: Vector3 = PORTAS[id][4]
 		var passa: bool = mundo.pessoas.values().any(func(x): return x.visible and x.andando() and x.global_position.distance_to(meio) < 1.25)
 		d["pedida"] -= delta
-		var quer: bool = passa or d["pedida"] > 0.0 or (d["aberta"] and Vector2(j.x - meio.x, j.z - meio.z).length() < 1.0 and not id in ["porta_jogos", "porta_cozinha"])
+		var quer: bool = passa or d["pedida"] > 0.0 or (d["aberta"] and Vector2(j.x - meio.x, j.z - meio.z).length() < 1.0)
 		if quer != d["aberta"]:
 			d["aberta"] = quer
 			mundo.sons.toca("porta_abre")
-			if not id in ["porta_jogos", "porta_cozinha"]:
-				d["col"].collision_layer = 0 if quer else 1
+			d["col"].collision_layer = 0 if quer else 1
 		if d["abertura"] != (1.0 if quer else 0.0):
 			d["abertura"] = move_toward(d["abertura"], 1.0 if quer else 0.0, 1.8 * delta)
 			for i in d["folhas"].size():
 				d["folhas"][i].rotation.y = d["abertura"] * deg_to_rad(95.0) * (-1.0 if i == 1 else 1.0)
-		if d.has("fresta"):
-			d["fresta"].visible = d["abertura"] == 0.0
+		d["fresta"].visible = d["abertura"] == 0.0
 		if d["abertura"] > 0.0 and aqui in PORTAS[id][6]:
 			for s in PORTAS[id][6]:
 				vistos[s] = true
@@ -616,6 +870,8 @@ func _process(delta: float) -> void:
 	if vistos.has("sala_estar"):
 		_fogo.light_energy = 1.45 + sin(_t * 9.0) * 0.10 + sin(_t * 23.0 + 1.0) * 0.08 + sin(_t * 3.1) * 0.10
 	_ponteiros()
+	if _salas["cozinha"].visible:
+		_pingar(delta)
 	# a câmera grava uma vez por segundo, e só com alguém olhando para a tela
 	_desde_camera += delta
 	if _desde_camera > 1.0 and ((aqui == "sala_estar" and _telas[0].get_shader_parameter("ligada") > 0.5) or aqui == "escritorio"):
@@ -624,6 +880,9 @@ func _process(delta: float) -> void:
 
 
 func _ponteiros() -> void:
+	if _salas["cozinha"].visible:
+		var pr := _peca("cozinha", "ponteiro")
+		pr.position.x = move_toward(pr.position.x, 0.128 * (_branco - 87.5) / 20.5, 0.002)
 	var r: Node = _salas["salao"]
 	if not r.visible:
 		return

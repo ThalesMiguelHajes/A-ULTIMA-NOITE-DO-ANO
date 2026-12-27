@@ -237,7 +237,7 @@ func _montar_pessoas() -> void:
 		[1090, "f_chales", null, null, some],
 		[1106, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), {"modelo": "livia_trabalho"}],
 		[1155, "v_porta", Vector3(-4.2, 0, 5.0), Vector3(-4, 0, 12)],
-		[1178, "x_cozinha", null, null, some],
+		[1178, "k_norte", Vector3(6.5, 0, -8.8), Vector3(6.6, 0, -10)],
 		[1230, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
 		[1267, "e_meio", Vector3(-2.3, 0, -5.6), Vector3(-1.4, 0, -5.0)],
 		[1290, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
@@ -256,7 +256,7 @@ func _montar_pessoas() -> void:
 		[1424, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo]])
 	R.call("mauro", "mauro", [
 		[1100, "v_leste", null, Vector3(8.6, 0, 9)],
-		[1178, "x_cozinha", null, null, some],
+		[1178, "k_leste", Vector3(9.3, 0, -6.6), Vector3(7.7, 0, -7.6)],
 		[1212, "v_fim", null, null, some],
 		[1320, "r_frente", null, Vector3(0, 0, -2)],
 		[1327, "v_fim", null, null, some]])
@@ -264,9 +264,9 @@ func _montar_pessoas() -> void:
 		[1060, "s_lareira", Vector3(-7.0, 0, -2.6), fogo],
 		[1070, "r_frente", Vector3(1.6, 0, 0.9), Vector3(-1, 0, 0.6)],
 		[1090, "f_chales", null, null, some],
-		[1102, "x_jogos", null, null, some],
-		[1128, "s_sul", Vector3(-8.2, 0, 1.75), fogo],
-		[1155, "x_cozinha", null, null, some],
+		[1102, "j_sul", Vector3(-8.7, 0, -5.8), Vector3(-9.4, 0, -7.3)],
+		[1126, "s_sul", Vector3(-8.2, 0, 1.75), fogo],
+		[1155, "k_norte", Vector3(8.7, 0, -8.85), Vector3(8.6, 0, -10)],
 		[1178, "l_sul", Vector3(9.14, 0, 0.08), Vector3(9.14, 0, -2), {"parada": "sentado"}],
 		[1229, "s_sul", Vector3(-9.0, 0, 1.7), fogo],
 		[1290, "v_porta", Vector3(-6.0, 0, 5.2), Vector3(-6, 0, 14)],
@@ -275,8 +275,8 @@ func _montar_pessoas() -> void:
 		[1060, "f_carro", Vector3(6.6, c, 13.5), Vector3(-6, 0, 15)],
 		[1070, "r_frente", Vector3(-1.6, 0, 1.4), Vector3(0.5, 0, -1)],
 		[1090, "f_chales", null, null, some],
-		[1102, "x_jogos", null, null, some],
-		[1129, "s_lareira", Vector3(-8.75, 0, -2.75), foto],
+		[1102, "j_oeste", Vector3(-10.85, 0, -7.0), Vector3(-8.9, 0, -7.2)],
+		[1125, "s_lareira", Vector3(-8.75, 0, -2.75), foto],
 		[1133, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-7, 0, -2.4)],
 		[1178, "l_sul", Vector3(8.26, 0, 0.08), Vector3(8.26, 0, -2), {"parada": "sentado"}],
 		[1229, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-9, 0, 1.7)],
@@ -303,6 +303,8 @@ func _montar_pessoas() -> void:
 			[1228 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}],
 			[1290 + i / 2, "f_chales", null, null, some],
 			[1420 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}]], Color.WHITE if Pecas.existe("personagens/" + nomes[i]) else Color(cores[i]))
+	# Agnes joga sinuca com os dois antes da foto
+	pessoas["agnes"].rotina.insert(3, {"as": 1103, "ate": "j_leste", "em": Vector3(-7.0, 0, -7.0), "olha": Vector3(-9, 0, -7.3)})
 
 
 func _pessoa(id: String, modelo: String, cor := Color.WHITE) -> Pessoa:

@@ -20,7 +20,7 @@ func _ready() -> void:
 	mundo.jogador.position = Vector3(1.5, 0.02, 1.9)
 	# [quem, minuto antes de sair, porta, eixo e valor da parede]
 	var casos := [["beatriz", 1099.6, "porta_escritorio", "z", -3.07], ["beatriz", 1289.6, "porta_escritorio", "z", -3.07],
-		["kim", 1121.6, "porta_sala", "x", -4.0], ["osvaldo", 1177.6, "porta_salao", "x", 4.0], ["helena", 1127.6, "porta_jogos", "z", -4.07], ["mauro", 1211.6, "porta_cozinha", "z", -4.07]]
+		["kim", 1121.6, "porta_sala", "x", -4.0], ["osvaldo", 1177.6, "porta_salao", "x", 4.0], ["helena", 1125.6, "porta_jogos", "z", -4.07], ["mauro", 1211.6, "porta_cozinha", "z", -4.07]]
 	for caso in casos:
 		Estado.minuto = caso[1]
 		mundo.situar_tudo()
