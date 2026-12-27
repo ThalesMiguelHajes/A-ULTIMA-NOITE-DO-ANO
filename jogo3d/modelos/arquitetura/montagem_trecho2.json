@@ -53,5 +53,42 @@
   "externos/quadro_paisagem": [[-4, 1.62, -5.05, 90, 1.25, 0]],
   "externos/caixa_papelao": [[-0.38, 0, -6.55, 8, 1.0, 0]],
   "externos/cabideiro": [[-0.42, 0, -3.62, 0, 1.0, 0]]
+},
+"cozinha": {
+  "arquitetura/porta_servico": [[11, 0, -6.5, -90, 1.0, 0]],
+  "arquitetura/geladeira": [[4.86, 0, -9.615, 0, 1.0, 0]],
+  "arquitetura/bancada_pia": [[6.62, 0, -9.65, 0, 1.0, 0]],
+  "arquitetura/prateleira_temperos": [[6.62, 1.6, -10, 0, 1.0, 0]],
+  "arquitetura/fogao": [[8.38, 0, -9.625, 0, 1.0, 0]],
+  "arquitetura/panelas_fogao": [[8.38, 0.891, -9.625, 0, 1.0, 0]],
+  "arquitetura/coifa": [[8.38, 0, -9.985, 0, 1.0, 0]],
+  "arquitetura/bancada_gaveta": [[9.94, 0, -9.65, 0, 1.0, 0]],
+  "arquitetura/radio_branco": [[10.42, 0.9, -9.7, -14, 1.0, 0]],
+  "arquitetura/mesa_preparo": [[7.7, 0, -7.1, 0, 1.0, 0]],
+  "arquitetura/preparo": [[7.7, 0.9, -7.1, 0, 1.0, 0]],
+  "arquitetura/panelas_penduradas": [[7.7, 2.9, -7.1, 0, 1.0, 0]],
+  "arquitetura/quadro_funcionarios": [[4.167, 1.64, -7.3, 90, 1.0, 0]],
+  "arquitetura/estante_mantimentos": [[9.9, 0, -4.4, 180, 1.0, 0]],
+  "arquitetura/limpeza_canto": [[10.8, 0, -7.35, -90, 1.0, 0]],
+  "arquitetura/luminaria_fluorescente": [[6.02, 2.9, -7.4, 90, 1.0, 0], [9.78, 2.9, -7.4, 90, 1.0, 0]],
+  "objetos/tomada": [[9.75, 1.18, -9.989, 0, 1.0, 0]]
+},
+"sala_jogos": {
+  "arquitetura/mesa_sinuca": [[-8.9, 0, -7.3, 0, 1.0, 0]],
+  "arquitetura/bolas_sinuca": [[-8.9, 0.765, -7.3, 0, 1.0, 0]],
+  "arquitetura/taco": [[-9.62, 0.805, -7.15, -45, 1.0, 0]],
+  "arquitetura/giz": [[-8.48, 0.805, -6.6, 25, 1.0, 0]],
+  "arquitetura/luminaria_sinuca": [[-8.9, 2.9, -7.3, 0, 1.0, 0]],
+  "arquitetura/alvo_dardos": [[-12.299, 1.73, -5.35, 90, 1.0, 0]],
+  "arquitetura/placar": [[-12.3, 1.68, -7.3, 90, 1.0, 0]],
+  "arquitetura/taqueira": [[-5.053, 0, -7.4, -90, 1.0, 0]],
+  "arquitetura/estante_jogos": [[-10.95, 0, -9.745, 0, 1.0, 0]],
+  "arquitetura/fotos_vitoria": [[-8.3, 1.7, -10, 0, 1.0, 0]],
+  "arquitetura/banco": [[-8.3, 0, -9.69, 0, 1.0, 0]],
+  "arquitetura/mesa_bistro": [[-5.95, 0, -9.15, 0, 1.0, 0]],
+  "arquitetura/banqueta": [[-6.6, 0, -8.98, 20, 1.0, 0], [-5.72, 0, -8.5, 65, 1.0, 0]],
+  "arquitetura/cervejas": [[-5.95, 1.05, -9.15, 0, 1.0, 0]],
+  "arquitetura/caixa_som": [[-6.06, 1.05, -9.04, 40, 1.0, 0]],
+  "objetos/tomada": [[-5, 0.35, -6.2, -90, 1.0, 0]]
 }
 }

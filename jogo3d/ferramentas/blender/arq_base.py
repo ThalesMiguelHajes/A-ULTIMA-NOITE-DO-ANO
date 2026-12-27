@@ -44,8 +44,22 @@ MATERIAIS = {
     "mat_cor_tela_apagada": ((0.055, 0.065, 0.06), 0.15, 0.0, None),
     "mat_tela": ((0.35, 0.62, 0.75), 0.3, 0.0, "luz"),
     "mat_ext_avisos": ((1.0, 1.0, 1.0), 0.9, 0.0, "avisos.jpg"),
+    # cozinha e sala de jogos. Metal quase sem metalico: sem reflexo de ceu no celular, metal puro fica preto
+    "mat_cor_aco": ((0.74, 0.75, 0.75), 0.32, 0.15, None),
+    "mat_cor_feltro": ((0.13, 0.36, 0.22), 0.95, 0.0, None),
+    "mat_cor_tubo_frio": ((0.90, 0.97, 1.0), 0.4, 0.0, "tubo"),     # apaga na queda de energia: por em ELETRICOS
+    "mat_cor_gas": ((0.25, 0.50, 1.0), 0.5, 0.0, "fogo"),            # chama do fogao
+    "mat_cor_led": ((0.15, 0.45, 1.0), 0.4, 0.0, "luz"),             # LED da caixa de som (bateria)
+    "mat_ext_azulejo": ((1.0, 1.0, 1.0), 0.30, 0.0, "azulejo.jpg"),
+    "mat_ext_ladrilho": ((1.0, 1.0, 1.0), 0.42, 0.0, "ladrilho.jpg"),
+    "mat_ext_jogos": ((1.0, 1.0, 1.0), 0.7, 0.0, "jogos.jpg"),
+    "mat_ext_escala": ((1.0, 1.0, 1.0), 0.35, 0.0, "escala.jpg"),
     "mat_ext_fotos": ((1.0, 1.0, 1.0), 0.45, 0.0, "fotos.jpg"),
 }
+
+
+# metros cobertos por uma repeticao das texturas que vao dentro do GLB
+ESCALA_UV = {"mat_ext_azulejo": 1.2, "mat_ext_ladrilho": 1.6}
 
 
 def linear(c):
@@ -81,6 +95,9 @@ def material(nome):
     if extra == "fogo":
         p.inputs["Emission Color"].default_value = c
         p.inputs["Emission Strength"].default_value = 0.85
+    if extra == "tubo":
+        p.inputs["Emission Color"].default_value = c
+        p.inputs["Emission Strength"].default_value = 1.0
     if extra == "luz":
         p.inputs["Emission Color"].default_value = c
         p.inputs["Emission Strength"].default_value = 3.0
@@ -165,6 +182,7 @@ class Malha:
             for i in fc:
                 viz.setdefault(i, []).append(k)
         lim = math.cos(math.radians(liso))
+        es = ESCALA_UV.get(mat, 1.0)
         base = len(self.v)
         self.v += verts
         for k, fc in enumerate(ok):
@@ -180,7 +198,7 @@ class Malha:
                     if normais[j].dot(nf) >= lim:
                         s += normais[j] * areas[j]  # face grande manda: chanfro fica macio
                 ns.append(s.normalized())
-                uvs.append(uv[i] if uv else (verts[i].dot(u), verts[i].dot(g) + desl))
+                uvs.append(uv[i] if uv else ((verts[i].dot(u)) / es, (verts[i].dot(g) + desl) / es))
             self.f.append(tuple(base + i for i in fc))
             self.n.append(ns)
             self.uv.append(uvs)
