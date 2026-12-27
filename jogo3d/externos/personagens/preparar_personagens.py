@@ -56,15 +56,15 @@ ELENCO = {
         clipes=dict(parado='parado_m1', andar='andar_m1', falar='falar_m1', acenar='acenar')),
     'livia': dict(
         corpo='Medical_Female_02', tex='f153', altura=.97, tri=dict(corpo=2350, cabeca=1900),
-        tintas=[(CORPO_F + [(.66, .5, 1, .64)], (172, 122, 34), dict(s=(0, .16), v=(50, 255), forca=1.25)),
+        tintas=[(CORPO_F + [(.66, .5, 1, .64)], (160, 112, 34), dict(s=(0, .16), v=(50, 255), forca=1.25)),
                 (CORPO_F + [(0, .49, .34, .64)], (176, 166, 148), dict(s=(.12, 1), matiz=(190, 260))),
                 (PERNAS_F, (46, 54, 72), dict(s=(0, 1), v=(8, 90), fora=[(0, .5, .34, .64), (.66, .5, 1, .64)]))],
         pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2')),
     'livia_trabalho': dict(
         corpo='Business_Female_04', tex='f020', altura=.97, tri=dict(corpo=2300, cabeca=1900),
-        tintas=[(CORPO_F, (64, 74, 40), dict(s=(0, .30), v=(6, 90), liso=True, fora=PES_F)),
+        tintas=[(CORPO_F, (58, 66, 38), dict(s=(0, .30), v=(6, 90), liso=True, fora=PES_F)),
                 (PERNAS_F, (40, 45, 32), dict(s=(0, .30), v=(6, 90), liso=True))],
-        pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2')),
+        pinturas=['sem_colar'], pecas=LIVIA_PECAS, clipes=dict(parado='parado_f2', andar='andar_f2', falar='falar_f2')),
     'mauro': dict(
         corpo='Construction_Male_02', tex='m101', cabeca_de=('Gardener_Male_01', 'm106'), altura=.97, tri=dict(corpo=2150, cabeca=1800),
         tintas=[(CORPO_M, (92, 112, 136), dict(s=(.45, 1), v=(20, 255), liso=True, fora=[(.452, .60, .556, .84)])),
@@ -75,7 +75,7 @@ ELENCO = {
     'helena': dict(
         corpo='Female_Adult_07', tex='f007', altura=.99, tri=dict(corpo=2200, cabeca=1850),
         tintas=[(CORPO_F, (112, 70, 48), dict(s=(.1, .62), v=(14, 120), fora=[(.45, .48, .56, .56), (0, .53, .31, 1), (.69, .53, 1, 1)] + PES_F))],
-        pinturas=['cicatriz_sobrancelha'], pecas=[('camera', {})],
+        pinturas=['sem_colar', 'cicatriz_sobrancelha'], pecas=[('camera', {})],
         clipes=dict(parado='parado_f3', andar='andar_f1', falar='falar_f1')),
     'gustavo': dict(
         corpo='Male_Adult_07', tex='m013', altura=1.05, tri=dict(corpo=2100, cabeca=1700),
@@ -95,7 +95,7 @@ ELENCO = {
     # os quatro abaixo são PROVISÓRIOS: o dono ainda vai descrever. Cor de roupa para reconhecer de longe.
     'kaio': dict(
         provisorio=True, corpo='Male_Adult_20', tex='m027', altura=.99, tri=dict(corpo=2500, cabeca=2150),
-        tintas=[(CORPO_M + [(.325, .76, .675, .97)], (160, 80, 42), dict(s=(0, 1), v=(8, 120))),
+        tintas=[(CORPO_M + [(.33, .76, .67, .795), (.41, .76, .59, .97)], (160, 80, 42), dict(s=(0, 1), v=(8, 120))),
                 ([(0, .69, .27, .86), (.73, .69, 1, .86)], (70, 70, 74), dict(s=(0, 1), v=(8, 255), liso=True))],
         pecas=[('anel', {})],
         clipes=dict(parado='parado_m5', andar='andar_m3', falar='falar_m2', sentado='sentado_m1', dirigindo='dirigindo')),
@@ -106,9 +106,10 @@ ELENCO = {
         clipes=dict(parado='parado_m3', andar='andar_m2', falar='falar_m3', sentado='sentado_m2')),
     'caio': dict(
         provisorio=True, corpo='Male_Adult_04', tex='m006', altura=.96, tri=dict(corpo=2250, cabeca=1800),
-        tintas=[(PEITO_M + [(.29, .78, .71, .87), (.29, 0, .36, .17), (.64, 0, .71, .17)], (60, 62, 66), dict(s=(0, 1), v=(62, 255), chapado=True)),
-                (CORPO_M, (70, 94, 60), dict(s=(0, .35), v=(8, 75), fora=PEITO_M)),
-                (PES_M, (70, 62, 54), dict(s=(0, 1), v=(8, 255), liso=True))],
+        tintas=[(CORPO_M, (62, 84, 54), dict(s=(0, .35), v=(8, 75))),
+                (PEITO_M + [(.29, .78, .71, .87), (.29, 0, .36, .17), (.64, 0, .71, .17)], (60, 62, 66), dict(s=(.2, 1), v=(62, 255), chapado=True)),
+                ([(.25, .80, .42, 1), (.58, .80, .75, 1)], (70, 62, 54), dict(s=(0, 1), v=(8, 255), liso=True)),
+                ([(.23, .64, .31, .82), (.67, .64, .77, .82)], (52, 48, 44), dict(s=(0, .25), v=(105, 255)))],
         pecas=[], clipes=dict(parado='parado_m2', andar='andar_m3', falar='falar_m2', sentado='sentado_m1')),
     'agnes': dict(
         provisorio=True, corpo='Female_Adult_15', tex='f018', altura=.95, tri=dict(corpo=2100, cabeca=1700),
@@ -134,7 +135,7 @@ CLIPES = {
     'falar_m3': ('m_gestic_talk_relaxed_01', dict(laco=(120, 210), quieto='d', base='parado_m3', fala=True)),
     'acenar': ('m_wave_01', {}),
     'sentado_m1': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), carro=True)),
-    'sentado_m2': ('m_sit_chair_breathe_01', dict(carro=True, abre=.03)),
+    'sentado_m2': ('m_sit_chair_breathe_01', dict(laco=(120, 210), carro=True, abre=.03)),
     'sentado_f1': ('f_sit_chair_idle_neutral_01', dict(laco=(120, 210), carro=True, abre=-.03)),
     'dirigindo': ('m_sit_chair_idle_neutral_01', dict(laco=(120, 210), carro=True, volante=True)),
     'digitar': ('f_idle_breathe_01', dict(teclado=True)),
@@ -340,6 +341,7 @@ def fk(quadro, ordem, repouso, pais):
 
 
 def gravar(arm, nm, quadros, ordem, repouso, pais, passo=2):
+    base = {n: arm.data.bones[n].matrix_local for n in ordem}          # repouso do esqueleto que guarda os clipes
     ac = bpy.data.actions.new(nm)
     arm.animation_data_create()
     arm.animation_data.action = ac
@@ -353,9 +355,9 @@ def gravar(arm, nm, quadros, ordem, repouso, pais, passo=2):
             pb = arm.pose.bones[n]
             pb.rotation_mode = 'QUATERNION'
             if pais[n]:
-                b = (repouso[pais[n]].inverted() @ repouso[n]).inverted() @ (M[pais[n]].inverted() @ M[n])
+                b = (base[pais[n]].inverted() @ base[n]).inverted() @ (M[pais[n]].inverted() @ M[n])
             else:
-                b = repouso[n].inverted() @ M[n]
+                b = base[n].inverted() @ M[n]
                 pb.location = b.translation
                 pb.keyframe_insert('location', frame=f)
             qt = b.to_quaternion()
@@ -478,13 +480,18 @@ def no_carro(q, op, E):
                 tang = (U * math.cos(th) - Vector((x * math.sin(th), 0, 0)))
                 dedos = (-N * .75 + tang * .55).normalized()
                 costas = (fora * .8 + N * .45)
-                quad = ik(quad, f'braco_{s}', f'antebraco_{s}', f'mao_{s}', aro + fora * .030 + N * .012 - dedos * .085, (x * .8, .1, -1), E)
+                quad = ik(quad, f'braco_{s}', f'antebraco_{s}', f'mao_{s}', aro + fora * .030 + N * .012 - dedos * .085, (x * .35, .1, -1), E)
                 quad = orientar_mao(quad, s, dedos, costas, E)
                 quad = fechar_dedos(quad, s, (38, 52, 40), E)
             else:
-                c = M[f'coxa_{s}'].translation.lerp(M[f'perna_{s}'].translation, .72 if s == 'e' else .60)
-                quad = ik(quad, f'braco_{s}', f'antebraco_{s}', f'mao_{s}', c + Vector((x * .005, .045, .108 + .002 * math.sin(k))), (x, .7, -.4), E)
-                quad = orientar_mao(quad, s, (-x * .25, -1, .30), (0, .3, 1), E)
+                M = fk(quad, *E)
+                a, b = M[f'coxa_{s}'].translation, M[f'perna_{s}'].translation
+                L = (b - a).normalized()
+                N = Vector((1, 0, 0)).cross(L)
+                N = N if N.z > 0 else -N
+                pulso = a.lerp(b, .58 if s == 'e' else .48) + N * (.100 + .002 * math.sin(k)) + Vector((-x * .015, 0, 0))
+                quad = ik(quad, f'braco_{s}', f'antebraco_{s}', f'mao_{s}', pulso, (x * .5, .8, -.5), E)
+                quad = orientar_mao(quad, s, L + Vector((-x * .30, 0, 0)) - N * .12, N, E)
         r.append(quad)
     return r
 
@@ -670,7 +677,8 @@ def tinta(im, areas, rgb, s=(0, 1), v=(0, 255), matiz=None, liso=False, fora=(),
     sat = (mx - mn) / np.maximum(mx, 1)
     m = zona(areas, h, w) & ~zona(fora, h, w)
     if chapado:
-        q = m & (mx >= v[0])
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        q = m & (mx >= v[0]) & (sat >= s[0]) & ((b > g * 1.12) | (r > g * 1.25))      # azul e rosa da estampa
     elif liso:
         q = m & (mx > v[0])                    # a área toda, menos o fundo preto
     else:
@@ -828,9 +836,9 @@ def jeans(cor, cab, ob):
 
 
 def graxa(cor, cab, ob):
-    m = manchas(512, 1024, 46, 7, 4) * zona(CORPO_M + PERNAS_M, 512, 1024)
+    m = manchas(512, 1024, 90, 9, 4) * zona(CORPO_M + PERNAS_M, 512, 1024)
     maos = manchas(512, 1024, 60, 4, 9) * zona(MAOS_M, 512, 1024) * .55
-    k = np.maximum(m * .72, maos)[..., None]
+    k = np.maximum(m * .85, maos)[..., None]
     cor[..., :3] = cor[..., :3] * (1 - k) + np.array([26, 24, 24]) * k
     return cor, cab
 
@@ -850,6 +858,16 @@ def ziper(cor, cab, ob):
     return cor, cab
 
 
+def sem_colar(cor, cab, ob):
+    """Apaga o colar pintado no colo."""
+    im = Image.fromarray(cab.clip(0, 255).astype('uint8'), 'RGBA').convert('RGB')
+    liso = np.asarray(im.filter(ImageFilter.MedianFilter(21))).astype(float)
+    m = (np.abs(cab[..., :3] - liso).max(-1) > 7) & zona([(.20, .56, .80, .84)], 512, 512) & (liso.max(-1) > 90)
+    k = np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)))[..., None] / 255.
+    cab[..., :3] = cab[..., :3] * (1 - k) + liso * k
+    return cor, cab
+
+
 def cicatriz_sobrancelha(cor, cab, ob):
     risco = Image.new('L', (512, 512), 0)
     d = ImageDraw.Draw(risco)
@@ -860,7 +878,7 @@ def cicatriz_sobrancelha(cor, cab, ob):
 
 
 PINTURAS = {'olheiras': olheiras, 'gola': gola, 'cardigan': cardigan, 'paleto_la': paleto_la, 'gomos': gomos, 'jeans': jeans, 'graxa': graxa,
-            'zíper': ziper, 'cicatriz_sobrancelha': cicatriz_sobrancelha}
+            'zíper': ziper, 'sem_colar': sem_colar, 'cicatriz_sobrancelha': cicatriz_sobrancelha}
 
 
 def pano_poncho(w, h):
@@ -1256,12 +1274,6 @@ def cachecol(C):
         ls.append(linha(o, u, v, w, r, f, dz))
     pw = C.pesos_perto([p for l in ls for p in l], evita=('ombro', 'braco', 'queixo', 'cabeca'))
     r = [aneis('cachecol', ls, pw, C.S, MAT2, ['la1b', 'la1', 'la1', 'la1b', 'la1', 'la1', 'la1b'], repete=20)]
-    pts = []
-    for z in (1.45, 1.38, 1.30, 1.21, 1.11):                   # ponta caída na frente
-        p, n = C.frente(.055, z)
-        pts.append(p + Vector((0, -.018, 0)))
-    lin = [[tuple(p + Vector((x, abs(x) * .12 - (.006 if abs(x) < .02 else 0), 0))) for p in pts] for x in (-.034, -.012, .012, .034)]
-    r.append(aneis('ponta', lin, C.pesos_perto([p for l in lin for p in l], evita=('ombro', 'braco')), C.S, MAT2, 'la1', fechado=False, repete=6))
     return r
 
 
