@@ -210,13 +210,145 @@ def avisos():
     return im
 
 
+def azulejo():
+    """Azulejo branco 15 x 15 cm, 8 x 8 pecas (1,2 m). Emenda sem marca."""
+    n, t = 512, 64
+    r = random.Random(11)
+    im = Image.new("RGB", (n, n), (168, 162, 150))
+    d = ImageDraw.Draw(im)
+    for j in range(8):
+        for i in range(8):
+            k = r.uniform(0.93, 1.0)
+            c = tuple(int(v * k) for v in (238, 236, 226))
+            x, y = i * t, j * t
+            d.rectangle((x + 2, y + 2, x + t - 3, y + t - 3), fill=c)
+            d.line((x + 3, y + 3, x + t - 4, y + 3), fill=(250, 249, 244))
+            d.line((x + 3, y + t - 4, x + t - 4, y + t - 4), fill=tuple(int(v * .90) for v in c))
+            if r.random() < 0.05:           # trinca de cabelo
+                a, b = x + r.randint(8, 56), y + 4
+                for _ in range(5):
+                    e, f = a + r.randint(-7, 7), b + 11
+                    d.line((a, b, e, f), fill=(196, 190, 178))
+                    a, b = e, f
+    return im
+
+
+def ladrilho():
+    """Ladrilho hidraulico em xadrez, 20 cm, 8 x 8 pecas (1,6 m)."""
+    n, t = 512, 64
+    r = random.Random(12)
+    im = Image.new("RGB", (n, n), (98, 92, 84))
+    d = ImageDraw.Draw(im)
+    for j in range(8):
+        for i in range(8):
+            k = r.uniform(0.90, 1.0)
+            c = tuple(int(v * k) for v in ((190, 180, 160) if (i + j) % 2 else (92, 104, 100)))
+            x, y = i * t, j * t
+            d.rectangle((x + 1, y + 1, x + t - 2, y + t - 2), fill=c)
+            for _ in range(70):
+                a, b = x + r.randint(3, t - 5), y + r.randint(3, t - 5)
+                d.point((a, b), fill=tuple(int(v * r.choice((.86, .93, 1.07))) for v in c))
+    return im.filter(ImageFilter.GaussianBlur(0.5))
+
+
+def escala():
+    """Quadro branco da cozinha: os horarios de Livia, Mauro e Beatriz. 1024 x 704."""
+    w, h = 1024, 704
+    im = Image.new("RGB", (w, h), (232, 234, 230))
+    d = ImageDraw.Draw(im)
+    r = random.Random(13)
+    for _ in range(14):                 # restos de apagador
+        x, y = r.randrange(w), r.randrange(h)
+        d.line((x, y, x + r.randint(-160, 160), y + r.randint(-30, 30)), fill=(222, 225, 223), width=26)
+    im = im.filter(ImageFilter.GaussianBlur(5))
+    d = ImageDraw.Draw(im)
+    azul, verm, pret = (34, 52, 120), (160, 38, 34), (40, 42, 46)
+    d.text((40, 22), "ESCALA  15 a 21 de dezembro", font=letra(MAO, 62), fill=azul)
+    cols = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+    x0, dx, y0, dy = 206, 114, 128, 132
+    for i, c in enumerate(cols):
+        d.text((x0 + dx * i + 22, y0), c, font=letra(MAO, 44), fill=verm if i == 4 else pret)
+    gente = (("Lívia", ("14-22", "14-22", "folga", "14-22", "14-24", "14-22", "folga")), ("Mauro", ("8-17", "8-17", "8-17", "folga", "8-24", "8-17", "8-12")),
+             ("Beatriz", ("9-18", "9-18", "9-18", "9-18", "9-24", "folga", "folga")))
+    for j, (n, hs) in enumerate(gente):
+        y = y0 + 66 + j * dy
+        d.line((34, y + r.randint(-2, 2), w - 34, y + r.randint(-3, 3)), fill=(120, 126, 134), width=3)
+        d.text((36, y + 34), n, font=letra(MAO, 54), fill=azul)
+        for i, t in enumerate(hs):
+            d.text((x0 + dx * i + 8 + r.randint(-3, 5), y + 42 + r.randint(-4, 4)), t, font=letra(MAO, 40), fill=(110, 116, 122) if t == "folga" else pret)
+    for i in range(7):
+        d.line((x0 + dx * i - 4, y0 + 8, x0 + dx * i - 4 + r.randint(-2, 2), y0 + 66 + 3 * dy), fill=(170, 176, 182), width=2)
+    y = y0 + 66 + 3 * dy
+    d.line((34, y, w - 34, y), fill=(120, 126, 134), width=3)
+    d.text((40, y + 22), "sexta: jantar às 19h40, oito pessoas", font=letra(MAO, 46), fill=verm)
+    return im
+
+
+def jogos():
+    """Folha 2 x 2 da sala de jogos: lousa do placar (em cima, inteira) | duas fotos de vitoria (embaixo)."""
+    w, h = 512, 384
+    folha = Image.new("RGB", (w * 2, h * 2))
+    im = Image.new("RGB", (w * 2, h), (38, 46, 42))
+    d = ImageDraw.Draw(im)
+    r = random.Random(14)
+    for _ in range(26):
+        x, y = r.randrange(w * 2), r.randrange(h)
+        d.line((x, y, x + r.randint(-200, 200), y + r.randint(-24, 24)), fill=(50, 59, 54), width=r.randint(14, 40))
+    im = im.filter(ImageFilter.GaussianBlur(9))
+    d = ImageDraw.Draw(im)
+    giz = (214, 214, 200)
+    d.text((56, 20), "SINUCA", font=letra(CAL, 62), fill=giz)
+    d.text((560, 32), "melhores do ano", font=letra(MAO, 48), fill=(196, 178, 120))
+    d.line((50, 100, 974, 96), fill=giz, width=4)
+    for i, (n, p) in enumerate((("Neusa", 11), ("Seu Ivo", 9), ("Cláudio", 9), ("Tânia", 4))):
+        y = 112 + i * 64
+        d.text((70, y), n, font=letra(MAO, 54), fill=giz)
+        x = 400
+        for k in range(p):               # risquinhos de cinco em cinco
+            if k % 5 == 4:
+                d.line((x - 92, y + 50, x - 10, y + 16), fill=giz, width=5)
+                x += 26
+            else:
+                d.line((x + r.randint(-2, 2), y + 12, x + r.randint(-2, 2), y + 54), fill=giz, width=5)
+                x += 22
+        d.text((880, y), str(p), font=letra(MAO, 54), fill=giz)
+    ru = Image.new("L", (w, h // 2))
+    ru.putdata([max(0, min(255, int(210 + r.gauss(0, 34)))) for _ in range(w * h // 2)])
+    im = Image.composite(im, Image.new("RGB", im.size, (44, 52, 48)), ru.resize(im.size))
+    folha.paste(im, (0, 0))
+    for k, (gente, sem) in enumerate(((((150, 210), (236, 226), (330, 200)), 21), (((200, 214), (300, 224)), 22))):
+        im = Image.new("L", (w, h), 120)
+        d = ImageDraw.Draw(im)
+        ceu(d, w, h, 92, 150, h)
+        for x in range(0, w, 34):
+            d.line((x, 170, x, h), fill=112, width=2)
+        d.line((0, 170, w, 170), fill=70, width=7)
+        for i, (x, t) in enumerate(gente):
+            pessoa(d, x, 330, t, 44 + 18 * i)
+            s = -1 if i % 2 else 1            # braco para cima com o taco ou a taca
+            d.line((x + s * t * .08, 330 - t * .78, x + s * t * .20, 330 - t * 1.06), fill=60 + 18 * i, width=15)
+            if i == 0:
+                d.line((x + t * .20 - 60, 330 - t * 1.02, x + t * .20 + 120, 330 - t * 1.12), fill=226, width=6)
+            elif i == 1:
+                a, b = x + s * t * .20, 330 - t * 1.08
+                d.polygon([(a - 15, b - 34), (a + 15, b - 34), (a + 5, b), (a - 5, b)], fill=232)
+                d.rectangle((a - 11, b, a + 11, b + 6), fill=210)
+        d.polygon([(40, 318), (470, 318), (512, 384), (0, 384)], fill=84)
+        d.polygon([(40, 318), (470, 318), (474, 326), (36, 326)], fill=44)
+        for x in (120, 260, 372, 410):
+            d.ellipse((x, 338, x + 18, 354), fill=r.choice((230, 60, 160)))
+        folha.paste(graos(im, 10, sem, (1.0, 0.92, 0.78)), (k * w, h))
+    return folha
+
+
 def arquivo(nome):
     os.makedirs(PASTA, exist_ok=True)
     c = os.path.join(PASTA, nome)
     if not os.path.exists(c) or os.path.getmtime(c) < os.path.getmtime(os.path.abspath(__file__)):
-        {"fotos.jpg": fotos, "avisos.jpg": avisos}[nome]().save(c, quality=88)
+        {"fotos.jpg": fotos, "avisos.jpg": avisos, "azulejo.jpg": azulejo, "ladrilho.jpg": ladrilho, "jogos.jpg": jogos, "escala.jpg": escala}[nome]().save(c, quality=88)
     return c
 
 
 if __name__ == "__main__":
-    print(arquivo("fotos.jpg"), arquivo("avisos.jpg"))
+    for n in ("fotos", "avisos", "azulejo", "ladrilho", "escala", "jogos"):
+        print(arquivo(n + ".jpg"))

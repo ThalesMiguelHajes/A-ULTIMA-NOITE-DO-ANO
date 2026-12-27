@@ -1,6 +1,6 @@
 """sala_estar.glb, salao.glb e escritorio.glb: as cascas do trecho 2, nas coordenadas do mundo (MUNDO.md).
 
-Uso: python arq_comodos.py [sala_estar] [salao] [escritorio]
+Uso: python arq_comodos.py [sala_estar] [salao] [escritorio] [cozinha] [sala_jogos]
 Tudo que tem o mesmo material vira um objeto so (um desenho). Paredes divididas com a recepcao ficam 5 mm
 para dentro das faces de `paredes_fora`, para nenhuma face coincidir.
 """
@@ -41,6 +41,7 @@ class Comodo:
         self.lambri, self.vigas = Malha("lambri", semente=semente + 3), Malha("vigas", semente=semente + 4)
         self.vidro = Malha("janela_vidro")
         self.extras = []
+        self.y_parede, self.mat_forro = 0.93, "mat_teto"
 
     def loc(self, p, m0, m1):
         """medida do mundo (X ou Z) -> medida ao longo da parede"""
@@ -64,7 +65,7 @@ class Comodo:
         for p in "nsol":
             q, larg = self.q[p]
             fu = [v[:4] for v in self.v[p]] + self.tapa[p]
-            self.parede.placa(q, 0, larg, 0.93, H, 0, "mat_parede", passo=0.72, furos=fu, cortes_b=(1.25, 2.6),
+            self.parede.placa(q, 0, larg, self.y_parede, H, 0, "mat_parede", passo=0.72, furos=fu, cortes_b=(1.25, 2.6),
                               cortes_a=[0.25, larg - 0.25] + [x for v in self.v[p] for x in (v[0] - 0.3, v[1] + 0.3)])
             self._lambri(p)
             for v in self.v[p]:
@@ -96,7 +97,7 @@ class Comodo:
         w = (self.z1 - self.z0) / k
         for i in range(k):
             a = -self.z1 + i * w
-            m.ext(q, "b", [(-0.007, a), (0, a + 0.008), (0, a + w - 0.008), (-0.007, a + w)], self.x0, self.x1, "mat_teto",
+            m.ext(q, "b", [(-0.007, a), (0, a + 0.008), (0, a + w - 0.008), (-0.007, a + w)], self.x0, self.x1, self.mat_forro,
                   segs=max(2, round((self.x1 - self.x0) / 1.7)), fechado=False, tom=m.tom(0.1), desl=m.rnd.random() * 2)
 
     def _vigas(self):
@@ -230,6 +231,31 @@ class Comodo:
                 print(f"   {m.nome:14s}{m.triangulos():6d}  {sorted(set(m.m))}")
         self.colisoes()
         print(f"== {self.nome}: {total} triangulos, {desenhos} desenhos")
+
+
+class Cozinha(Comodo):
+    """Ladrilho no chao, azulejo ate 1,5 m com faixa verde, forro pintado de claro."""
+    ALT = 1.50
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.y_parede, self.mat_forro = self.ALT + 0.03, "mat_parede"
+
+    def _piso(self):
+        q = Quadro((0, 0, 0), (1, 0, 0), (0, 0, -1), (0, 1, 0))
+        self.piso.placa(q, self.x0, self.x1, -self.z1, -self.z0, 0, "mat_ext_ladrilho", passo=0.75,
+                        cortes_a=(self.x0 + 0.3, self.x1 - 0.3), cortes_b=(-self.z1 + 0.3, -self.z0 - 0.3))
+
+    def _lambri(self, p):
+        q, larg = self.q[p]
+        m, A = self.lambri, "mat_ext_azulejo"
+        verde = cor("#4f7a66")
+        for a0, a1 in self.livres(p, ALISAR):
+            n = max(1, round((a1 - a0) / 1.4))
+            m.placa(q, a0, a1, 0.10, self.ALT - 0.15, 0.010, A, passo=0.75, cortes_a=(a0 + 0.25, a1 - 0.25), cortes_b=(0.35,))
+            m.placa(q, a0, a1, self.ALT - 0.15, self.ALT, 0.010, A, passo=1.4, tom=verde)
+            m.ext(q, "a", [(self.ALT + 0.032, 0), (self.ALT + 0.030, 0.014), (self.ALT, 0.018), (self.ALT, 0.010)], a0, a1, A, segs=n, tampas="-+", tom=verde)
+            m.ext(q, "a", [(0.10, 0.010), (0.097, 0.020), (0, 0.022)], a0, a1, A, segs=n, fechado=False, tom=cor("#5d6a64"))
 
 
 # ------------------------------------------------------------------ lareira
@@ -384,6 +410,26 @@ def escritorio():
     exportar("escritorio.glb")
 
 
+def cozinha():
+    limpar()
+    c = Cozinha("cozinha", 4.15, 11, -10, -4.15 - JUNTO, [Vao("s", 5.2, 6.1, 0, 2.1, "feito"), Vao("l", -6.5, -5.6, 0, 2.1, "porta")],
+                (5.05, 7.0, 8.95, 10.6), dict.fromkeys("nsol", 0.15), 161)
+    c.montar()
+    # fundo escuro atras da porta de servico, para nenhuma fresta mostrar o vazio
+    c.vigas.placa(c.q["l"][0], *c.loc("l", -6.5, -5.6), 0, 2.1, -0.149, ESC, tom=0.05)
+    c.salvar()
+    exportar("cozinha.glb")
+
+
+def sala_jogos():
+    limpar()
+    c = Comodo("sala_jogos", -12.3, -5, -10, -4.15 - JUNTO, [Vao("s", -6.3, -5.4, 0, 2.1, "feito")], (-11.6, -9.9, -7.9, -5.85), dict.fromkeys("nsol", 0.15), 181)
+    c.montar()
+    c.salvar()
+    exportar("sala_jogos.glb")
+
+
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ("sala_estar", "salao", "escritorio"):
-        {"sala_estar": sala, "salao": salao, "escritorio": escritorio}[n]()
+    TODOS = {"sala_estar": sala, "salao": salao, "escritorio": escritorio, "cozinha": cozinha, "sala_jogos": sala_jogos}
+    for n in sys.argv[1:] or TODOS:
+        TODOS[n]()

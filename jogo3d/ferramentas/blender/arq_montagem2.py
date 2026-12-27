@@ -76,8 +76,48 @@ ESCRITORIO = {
     E + "cabideiro": [p(-0.42, 0, -3.62)],
 }
 
+CX, CZ = 7.7, -7.1            # mesa de preparo
+COZINHA = {
+    A + "porta_servico": [p(11, 0, -6.5, -90)],
+    A + "geladeira": [p(4.86, 0, -9.615)],
+    A + "bancada_pia": [p(6.62, 0, -9.65)],
+    A + "prateleira_temperos": [p(6.62, 1.60, -10)],
+    A + "fogao": [p(8.38, 0, -9.625)],
+    A + "panelas_fogao": [p(8.38, 0.891, -9.625)],
+    A + "coifa": [p(8.38, 0, -9.985)],
+    A + "bancada_gaveta": [p(9.94, 0, -9.65)],
+    A + "radio_branco": [p(10.42, 0.90, -9.70, -14)],
+    A + "mesa_preparo": [p(CX, 0, CZ)],
+    A + "preparo": [p(CX, 0.9005, CZ)],
+    A + "panelas_penduradas": [p(CX, 2.9, CZ)],
+    A + "quadro_funcionarios": [p(4.167, 1.64, -7.3, 90)],
+    A + "estante_mantimentos": [p(9.90, 0, -4.40, 180)],
+    A + "limpeza_canto": [p(10.80, 0, -7.35, -90)],
+    A + "luminaria_fluorescente": [p(6.02, 2.9, -7.4, 90), p(9.78, 2.9, -7.4, 90)],
+    O + "tomada": [p(9.75, 1.18, -9.989)],
+}
+BX, BZ = -8.9, -7.3           # mesa de sinuca
+JOGOS = {
+    A + "mesa_sinuca": [p(BX, 0, BZ)],
+    A + "bolas_sinuca": [p(BX, 0.7655, BZ)],
+    A + "taco": [p(BX - 0.72, 0.8055, BZ + 0.15, -45)],
+    A + "giz": [p(BX + 0.42, 0.8055, BZ + 0.70, 25)],
+    A + "luminaria_sinuca": [p(BX, 2.9, BZ)],
+    A + "alvo_dardos": [p(-12.299, 1.73, -5.35, 90)],
+    A + "placar": [p(-12.3, 1.68, -7.3, 90)],
+    A + "taqueira": [p(-5.053, 0, -7.4, -90)],
+    A + "estante_jogos": [p(-10.95, 0, -9.745)],
+    A + "fotos_vitoria": [p(-8.3, 1.70, -10)],
+    A + "banco": [p(-8.3, 0, -9.69)],
+    A + "mesa_bistro": [p(-5.95, 0, -9.15)],
+    A + "banqueta": [p(-6.60, 0, -8.98, 20), p(-5.72, 0, -8.50, 65)],
+    A + "cervejas": [p(-5.95, 1.0505, -9.15)],
+    A + "caixa_som": [p(-6.06, 1.0505, -9.04, 40)],
+    O + "tomada": [p(-5, 0.35, -6.2, -90)],
+}
+
 if __name__ == "__main__":
-    comodos = {"sala_estar": SALA, "salao": SALAO, "escritorio": ESCRITORIO}
+    comodos = {"sala_estar": SALA, "salao": SALAO, "escritorio": ESCRITORIO, "cozinha": COZINHA, "sala_jogos": JOGOS}
     txt = "{\n" + ",\n".join(f'"{n}": {{\n' + ",\n".join(f'  "{m}": {json.dumps(v)}' for m, v in d.items()) + "\n}" for n, d in comodos.items()) + "\n}\n"
     json.loads(txt)
     open(SAIDA, "w").write(txt)
