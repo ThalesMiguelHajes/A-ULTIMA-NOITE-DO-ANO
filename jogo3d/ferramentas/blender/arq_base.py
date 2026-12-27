@@ -33,6 +33,18 @@ MATERIAIS = {
     "mat_tecido": ((0.56, 0.27, 0.20), 0.95, 0.0, None),
     "mat_preto": ((0.03, 0.03, 0.03), 0.6, 0.0, None),
     "mat_lampada": ((1.0, 0.86, 0.62), 0.4, 0.0, "luz"),
+    # trecho 2. `mat_cor_tinta` e `mat_cor_brilho` sao brancos: a cor vem do vertice (um desenho so por objeto)
+    "mat_cor_tinta": ((1.0, 1.0, 1.0), 0.75, 0.0, None),
+    "mat_cor_brilho": ((1.0, 1.0, 1.0), 0.28, 0.0, None),
+    "mat_cor_pedra": ((0.52, 0.51, 0.48), 0.85, 0.0, None),
+    "mat_cor_couro": ((0.36, 0.21, 0.13), 0.42, 0.0, None),
+    "mat_cor_toalha": ((0.87, 0.83, 0.74), 0.9, 0.0, None),
+    "mat_cor_inox": ((0.70, 0.70, 0.68), 0.3, 0.8, None),
+    "mat_cor_brasa": ((1.0, 0.36, 0.10), 0.9, 0.0, "fogo"),   # nao apaga na queda de energia
+    "mat_cor_tela_apagada": ((0.055, 0.065, 0.06), 0.15, 0.0, None),
+    "mat_tela": ((0.35, 0.62, 0.75), 0.3, 0.0, "luz"),
+    "mat_ext_avisos": ((1.0, 1.0, 1.0), 0.9, 0.0, "avisos.jpg"),
+    "mat_ext_fotos": ((1.0, 1.0, 1.0), 0.45, 0.0, "fotos.jpg"),
 }
 
 
@@ -61,6 +73,14 @@ def material(nome):
     if extra == "vidro":
         p.inputs["Alpha"].default_value = 0.22
         m.surface_render_method = "BLENDED"
+    if extra and extra.endswith(".jpg"):
+        import arq_texturas
+        tx = m.node_tree.nodes.new("ShaderNodeTexImage")
+        tx.image = bpy.data.images.load(arq_texturas.arquivo(extra))
+        m.node_tree.links.new(tx.outputs[0], p.inputs["Base Color"])
+    if extra == "fogo":
+        p.inputs["Emission Color"].default_value = c
+        p.inputs["Emission Strength"].default_value = 0.85
     if extra == "luz":
         p.inputs["Emission Color"].default_value = c
         p.inputs["Emission Strength"].default_value = 3.0
@@ -69,6 +89,13 @@ def material(nome):
 
 def limpar():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def cor(hexa, tom=1.0):
+    """Cor de vertice a partir de #rrggbb, para mat_cor_tinta e mat_cor_brilho.
+    Vai em sRGB de proposito: o renderizador Compatibility le a cor de vertice como sRGB (medido no 4.5.1).
+    Em outro renderizador seria preciso ligar vertex_color_is_srgb."""
+    return tuple(int(hexa[i:i + 2], 16) / 255 * tom for i in (1, 3, 5))
 
 
 class Quadro:
@@ -109,9 +136,18 @@ class Malha:
         self.rnd = random.Random(semente)
 
     # ---------------------------------------------------------------- nucleo
-    def peca(self, verts, faces, mat, veio=(0, 1, 0), tom=1.0, liso=50, desl=0.0):
-        """verts: pontos Godot; faces: indices anti-horarios vistos de fora."""
+    def peca(self, verts, faces, mat, veio=(0, 1, 0), tom=1.0, liso=50, desl=0.0, uv=None):
+        """verts: pontos Godot; faces: indices anti-horarios vistos de fora. uv: opcional, um par por vertice."""
         verts = [Vector(p) for p in verts]
+        # face de dois lados: o verso ganha vertices proprios (o Blender descarta faces repetidas)
+        frente, verso, vistos = [], [], set()
+        for f in faces:
+            k = tuple(sorted(f))
+            (verso if k in vistos else frente).append(f)
+            vistos.add(k)
+        if verso:
+            self.peca(verts, verso, mat, veio, tom, liso, desl, uv)
+            faces = frente
         veio = Vector(veio).normalized()
         normais, areas, ok = [], [], []
         for fc in faces:
@@ -144,7 +180,7 @@ class Malha:
                     if normais[j].dot(nf) >= lim:
                         s += normais[j] * areas[j]  # face grande manda: chanfro fica macio
                 ns.append(s.normalized())
-                uvs.append((verts[i].dot(u), verts[i].dot(g) + desl))
+                uvs.append(uv[i] if uv else (verts[i].dot(u), verts[i].dot(g) + desl))
             self.f.append(tuple(base + i for i in fc))
             self.n.append(ns)
             self.uv.append(uvs)
@@ -325,8 +361,8 @@ class Malha:
             for i, li in enumerate(poly.loop_indices):
                 uv.data[li].uv = self.uv[k][i]
                 s = self.ao[k][i] if hasattr(self, "ao") else 1.0
-                t = max(0.0, min(1.0, self.t[k] * s))
-                cor.data[li].color = (t, t, t, 1.0)
+                t = self.t[k] if isinstance(self.t[k], tuple) else (self.t[k],) * 3
+                cor.data[li].color = (*(max(0.0, min(1.0, x * s)) for x in t), 1.0)
                 ln.append(b(self.n[k][i]))
         me.normals_split_custom_set(ln)
         me.color_attributes.active_color = cor
@@ -347,7 +383,7 @@ def oclusao(malhas, chao=False, alcance=0.7, forca=0.6, raios=28):
     for m in malhas:
         base = len(vs)
         vs += m.v
-        fs += [tuple(base + i for i in f) for f, mt in zip(m.f, m.m) if mt not in ("mat_vidro", "mat_lampada")]
+        fs += [tuple(base + i for i in f) for f, mt in zip(m.f, m.m) if mt not in ("mat_vidro", "mat_lampada", "mat_cor_brasa")]
     if chao:
         b = len(vs)
         vs += [Vector(p) for p in ((-9, 0, -9), (-9, 0, 9), (9, 0, 9), (9, 0, -9))]
@@ -388,6 +424,18 @@ def colisao(nome, a, b, c, pai=None):
     return o
 
 
+def vazio(nome, pos, pai=None):
+    """No vazio (ponto de encaixe) em coordenadas do Godot."""
+    o = bpy.data.objects.new(nome, None)
+    bpy.context.scene.collection.objects.link(o)
+    p = Vector(pos) - (Vector(pai["origem"]) if pai else Vector())
+    o.location = (p.x, -p.z, p.y)
+    o["origem"] = tuple(pos)
+    if pai:
+        o.parent = pai
+    return o
+
+
 def exportar(arquivo):
     os.makedirs(SAIDA, exist_ok=True)
     bpy.context.view_layer.update()
@@ -397,6 +445,6 @@ def exportar(arquivo):
     alvo = os.path.join(SAIDA, arquivo)
     bpy.ops.export_scene.gltf(
         filepath=alvo, export_format="GLB", export_yup=True, export_apply=True,
-        export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_animations=False,
+        export_image_format="JPEG", export_image_quality=86, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_animations=False,
         export_skins=False, export_morph=False, export_cameras=False, export_lights=False)
     print("OK", alvo, os.path.getsize(alvo) // 1024, "KB")
