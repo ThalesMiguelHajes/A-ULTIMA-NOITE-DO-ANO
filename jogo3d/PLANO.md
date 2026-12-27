@@ -59,7 +59,8 @@ Abre a qualquer momento, por cima do jogo. O tempo continua correndo.
 ## 5. Abertura: no carro (cerca de 1 minuto e meio)
 
 Você está no **último banco** do carro dos agentes, na chuva. Pode olhar em volta desde o começo.
-1. Cinco pessoas conversam na frente. O celular vibra: "Reserva confirmada: **6 hóspedes**".
+1. Cinco pessoas conversam na frente. "Essa pousada é no meio do nada." "Nem sinal pega aqui." E então o **seu**
+   celular vibra: "Reserva confirmada: **6 hóspedes**".
 2. O rádio falha três vezes. Uma pinha bate no teto. Um cachorro atravessa a estrada.
 3. O portão com as duas lanternas. Osvaldo acena da varanda. Duas vezes.
 4. O carro para. 17h40. Alguém pergunta: "Desceu todo mundo?" "**Cinco**. Todo mundo."

@@ -15,6 +15,8 @@ const FALAS := [
 	[3.5, "Rádio", "…dezenove de dezembro. Chuva fraca na serra, neblina à noite…"],
 	[9.5, "Agnes", "Falta muito?"],
 	[12.0, "Kaio", "Uns dez minutos. Se a estrada deixar."],
+	[15.8, "Caio", "Nossa… essa pousada é no meio do nada."],
+	[19.7, "Agnes", "Nem sinal pega aqui."],
 	[27.6, "Kim", "Que foi isso?"],
 	[29.6, "Leroy", "Pinha."],
 	[36.6, "Caio", "Olha o cachorro!"],
@@ -157,7 +159,7 @@ func _process(delta: float) -> void:
 		if _uma_vez(s, "radio%d" % s):
 			mundo.sons.toca("radio_carro")
 			create_tween().tween_property(_luz_dentro, "light_energy", 0.5, 0.8).from(0.05)
-	if t >= 20.0 and Estado.dar("abertura"):
+	if t >= 23.0 and Estado.dar("abertura"):
 		Estado.dar("p-seis")
 	if _uma_vez(27.0, "pinha"):
 		mundo.sons.toca("porta_destranca")
