@@ -99,7 +99,7 @@ def vaso_hortensia():
         c = Vector((x, y, z))
         cor = [u * r.uniform(.94, 1) for u in ((.52, .64, 1.0), (.80, .62, .95), (.46, .60, 1.0))[n % 3]]
         vs, uvs, ns, ts = [c + CIMA * q * .85], [(.5, .5)], [CIMA], [1.0]
-        for rr, h, ru, t in ((.80, .52, .27, .97), (.98, -.18, .485, .70)):
+        for rr, h, ru, t in ((.80, .52, .27, .97), (.98, -.18, .44, .70)):
             for i in range(k):
                 a = 6.283 * (i + (.5 if h < 0 else 0)) / k
                 j = r.uniform(.95, 1.07)
