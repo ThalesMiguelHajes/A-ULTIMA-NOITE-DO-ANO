@@ -12,6 +12,7 @@ signal minuto_mudou(minuto: int)             # minutos desde a meia-noite
 signal recomecou                             # 23h59: a noite volta às 17h40
 
 const ARQUIVO := "user://jogo.json"
+const SESSAO := "user://sessao.json"
 const INICIO := 17 * 60 + 40
 const FIM := 23 * 60 + 59
 const DURACAO_REAL := 28.0 * 60.0            # a noite inteira, em segundos reais
@@ -26,10 +27,14 @@ var correndo := false                        # o tempo só corre com o jogador n
 var noites := 0
 var ponto := ""                              # última tomada usada
 var salvar_ligado := true
+var lugar_salvo := []                        # [x, y, z, giro] de quando parou; vazio = no carro
+var mudou := false                           # algo novo desde a última gravação
+var queda := ""                              # como terminou a última vez, se o jogo fechou sozinho
 
 
 func _ready() -> void:
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://dados/mundo.json"))
+	_ler_sessao()
 
 
 func tem(id: String) -> bool:
@@ -45,6 +50,7 @@ func dar(id: String) -> bool:
 	if marcas.has(id):
 		return false
 	marcas[id] = marcas.size()
+	mudou = true
 	if dados["pistas"].has(id):
 		pista_nova.emit(id)
 	elif dados["contatos"].has(id):
@@ -161,6 +167,7 @@ func recomecar_noite() -> void:
 			_anotar(c, "data", "19 de dezembro, 17h40")
 	minuto = INICIO
 	noites += 1
+	lugar_salvo = []
 	salvar("carro")
 
 
@@ -170,12 +177,40 @@ func salvar(tomada: String) -> void:
 	ponto = tomada
 	if not salvar_ligado:
 		return
-	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
+	mudou = false
+	_gravar(ARQUIVO, JSON.stringify({"marcas": marcas, "historico": historico, "nao_lidas": nao_lidas,
+		"lugares": lugares, "minuto": minuto, "noites": noites, "ponto": ponto, "lugar_salvo": lugar_salvo}))
+
+
+## Escreve ao lado e só depois troca: se o jogo fechar no meio, o arquivo bom continua lá.
+func _gravar(arquivo: String, texto: String) -> void:
+	var f := FileAccess.open(arquivo + ".novo", FileAccess.WRITE)
 	if f == null:
 		push_error("Não consegui salvar: %d" % FileAccess.get_open_error())
 		return
-	f.store_string(JSON.stringify({"marcas": marcas, "historico": historico, "nao_lidas": nao_lidas,
-		"lugares": lugares, "minuto": minuto, "noites": noites, "ponto": ponto}))
+	f.store_string(texto)
+	f.close()
+	DirAccess.rename_absolute(arquivo + ".novo", arquivo)
+
+
+## O jogo guarda sozinho onde você está. `pos` e `giro` do jogador.
+func guardar(pos: Vector3, giro: float) -> void:
+	lugar_salvo = [pos.x, pos.y, pos.z, giro]
+	salvar(ponto)
+
+
+## Anota como o jogo vai, para saber o que houve se ele fechar sozinho.
+func anotar_sessao(aberto: bool, onde := "") -> void:
+	if salvar_ligado:
+		_gravar(SESSAO, JSON.stringify({"aberto": aberto, "onde": "%s, %s, noite %d, %d quadros por segundo, %d MB" % [onde, hora_texto(), noites + 1,
+			Engine.get_frames_per_second(), (OS.get_static_memory_usage() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / 1048576]}))
+
+
+func _ler_sessao() -> void:
+	if FileAccess.file_exists(SESSAO):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SESSAO))
+		if d is Dictionary and d.get("aberto", false):
+			queda = str(d.get("onde", ""))
 
 
 func carregar() -> bool:
@@ -191,6 +226,7 @@ func carregar() -> bool:
 	minuto = float(d["minuto"])
 	noites = int(d["noites"])
 	ponto = d["ponto"]
+	lugar_salvo = d.get("lugar_salvo", [])
 	return true
 
 
@@ -202,5 +238,6 @@ func recomecar_do_zero() -> void:
 	minuto = INICIO
 	noites = 0
 	ponto = ""
+	lugar_salvo = []
 	if salvar_ligado and FileAccess.file_exists(ARQUIVO):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))

@@ -36,6 +36,7 @@ var _dentro := 0.0                   # 0 fora, 1 dentro da casa: menos luz do c�
 var _andou_som := 0.0
 var _dedo := Vector3.ZERO            # direção do toque, só enquanto ele é resolvido
 var _ultimo := ""
+var _desde_guardar := 0.0
 var _ultimo_ms := 0
 
 
@@ -87,7 +88,7 @@ func _ready() -> void:
 		c.set("pasta", teste)
 		add_child(c)
 		abertura(true)
-	elif Estado.carregar():
+	elif Estado.salvar_ligado and Estado.carregar():
 		ui.menu_inicial(_continuar, _do_zero)
 	else:
 		abertura(true)
@@ -99,6 +100,14 @@ func _do_zero() -> void:
 
 
 func _continuar() -> void:
+	if Estado.lugar_salvo.size() == 4:
+		var l: Array = Estado.lugar_salvo
+		jogador.position = Vector3(l[0], l[1] + 0.05, l[2])
+		jogador.virar_para(l[3])
+		_andou_som = jogador.andou
+		comecar()
+		ui.escurecer(0.0, 1.5)
+		return
 	if Estado.ponto == "recepcao":
 		jogador.position = Vector3(3.1, 0.05, -0.9)
 		jogador.virar_para(PI / 2)
@@ -106,6 +115,20 @@ func _continuar() -> void:
 		ui.escurecer(0.0, 1.5)
 	else:
 		abertura(Estado.noites == 0)
+
+
+## Guarda tudo, sozinho: a cada descoberta, de tempos em tempos e ao sair.
+func guardar() -> void:
+	if jogando:
+		Estado.guardar(jogador.position, jogador.rotation.y)
+
+
+func _guardar_sempre(delta: float) -> void:
+	_desde_guardar += delta
+	if jogando and (_desde_guardar > 15.0 or (Estado.mudou and _desde_guardar > 1.0)):
+		guardar()
+		Estado.anotar_sessao(true, _lugar)
+		_desde_guardar = 0.0
 
 
 # ---------------------------------------------------------------- a noite
@@ -179,14 +202,15 @@ func _montar_pessoas() -> void:
 	var b := _pessoa("beatriz", "beatriz")
 	b.rotina = [
 		{"as": 1060, "por": [Vector3(1.3, 0, -2.0)], "olha": Vector3(1.25, 0, -1.0)},
-		{"as": 1175, "por": [Vector3(-2.0, 0, -2.2), Vector3(-3.1, 0, -2.9)], "some": true},
-		{"as": 1260, "por": [Vector3(-3.1, 0, -2.9), Vector3(-2.0, 0, -2.2), Vector3(1.3, 0, -2.0)], "olha": Vector3(1.25, 0, -1.0)},
-		{"as": 1365, "por": [Vector3(-2.0, 0, -2.2), Vector3(-3.1, 0, -2.9)], "some": true}]
+		{"as": 1175, "por": [Vector3(-2.0, 0, -2.2), Vector3(-3.1, 0, -2.4), Vector3(-3.1, 0, -4.0)], "some": true},
+		{"as": 1260, "por": [Vector3(-3.1, 0, -4.0), Vector3(-3.1, 0, -2.4), Vector3(-2.0, 0, -2.2), Vector3(1.3, 0, -2.0)], "olha": Vector3(1.25, 0, -1.0)},
+		{"as": 1365, "por": [Vector3(-2.0, 0, -2.2), Vector3(-3.1, 0, -2.4), Vector3(-3.1, 0, -4.0)], "some": true}]
+	b.parada = "digitar"
 	var l := _pessoa("livia", "livia")
 	l.rotina = [
 		{"as": 1060, "por": [Vector3(9, 0, 4.8)], "olha": Vector3(-2, 0, 4.8)},
 		{"as": 1061, "por": [Vector3(-1.2, 0, 4.7)], "olha": Vector3(-2.2, 0, 3.4)},
-		{"as": 1072, "por": [Vector3(-2.2, 0, 4.2), porta, Vector3(-3.7, 0, 0.4)], "some": true}]
+		{"as": 1072, "por": [Vector3(-2.2, 0, 4.2), porta, Vector3(-3.0, 0, 0.4), Vector3(-5.0, 0, 0.4)], "some": true}]
 	var o := _pessoa("osvaldo", "osvaldo")
 	o.rotina = [
 		{"as": 1060, "por": [Vector3(3.5, 0, 5.4)], "olha": Vector3(-2, 0, 20)},
@@ -297,6 +321,7 @@ func _process(delta: float) -> void:
 		ui.foco = {}
 		ui.pontos = []
 		return
+	_guardar_sempre(delta)
 	if jogador.andou - _andou_som > 0.8:
 		_andou_som = jogador.andou
 		sons.toca("passos_madeira_%d" % (randi() % 4 + 1))

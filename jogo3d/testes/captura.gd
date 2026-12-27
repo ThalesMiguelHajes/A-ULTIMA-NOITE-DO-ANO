@@ -24,7 +24,7 @@ func foto(nome: String) -> void:
 		await RenderingServer.frame_post_draw
 	n += 1
 	get_viewport().get_texture().get_image().save_png("%s/%02d-%s.png" % [pasta, n, nome])
-	print("FOTO %s %s desenhos=%d tri=%d" % [nome, Estado.hora_texto(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+	print("FOTO %s %s vídeo=%dMB desenhos=%d tri=%d" % [nome, Estado.hora_texto(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	RenderingServer.render_loop_enabled = false
 
