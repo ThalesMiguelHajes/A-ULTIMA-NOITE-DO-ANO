@@ -186,6 +186,10 @@ func _process(delta: float) -> void:
 		_cachorro.visible = false
 	# Osvaldo acena duas vezes
 	var braco: Node3D = mundo.pessoas["osvaldo"].find_child("braco", true, false)
+	if not braco:
+		for k in 2:
+			if _uma_vez(56.6 + k * 2.8, "aceno%d" % k):
+				mundo.pessoas["osvaldo"].acenar()
 	if braco:
 		var a := t - 57.0
 		braco.rotation.z = (2.3 + 0.3 * sin(t * 9.0)) if (a > 0 and a < 1.6) or (a > 2.8 and a < 4.4) else 0.0

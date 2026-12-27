@@ -1,6 +1,6 @@
 # Origem dos arquivos externos
 
-Tudo aqui e em `jogo3d/texturas/` é **CC0 1.0** (domínio público): pode modificar, redistribuir e usar
+Tudo aqui e em `jogo3d/texturas/`, menos a pasta `personagens/` (**MIT**, veja `personagens/ORIGEM.md`), é **CC0 1.0** (domínio público): pode modificar, redistribuir e usar
 comercialmente, sem crédito obrigatório. Licenças lidas nas páginas das fontes em 27/12/2026:
 [Poly Haven](https://polyhaven.com/license) (vale para todo o acervo, e cada página repete CC0) e
 OpenGameArt (campo "License(s)" de cada página). Todos os arquivos foram baixados em 27/12/2026.
