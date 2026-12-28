@@ -186,7 +186,7 @@ func aberto() -> bool:
 
 ## Só com o controle na mão: nem em cena, nem com texto na tela, nem com o celular ou uma foto abertos.
 func pode_abrir() -> bool:
-	return not _aberto and mundo.jogando and mundo.jogador.livre and mundo.atento() and not get_tree().paused \
+	return not _aberto and mundo.jogando and mundo.jogador.livre and not mundo.jogador.de_perto() and mundo.atento() and not get_tree().paused \
 		and not (mundo.celular and mundo.celular.aberto()) and mundo.ui.foto_aberta == null \
 		and not get_viewport().gui_get_focus_owner() is LineEdit
 
