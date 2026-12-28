@@ -116,6 +116,7 @@ func _passos(lista: Array, vez: int) -> String:
 		var r := ""
 		match p["t"]:
 			"fala": await _fala(p["quem"], p["texto"], vez)
+			"respiro": await _respiro(vez)
 			"fato": Estado.fato(p["id"])
 			"pista":
 				if Estado.dar(p["id"]):
@@ -138,6 +139,15 @@ func corpo(quem: String) -> Pessoa:
 		return corpos[k]
 	var p: Pessoa = mundo.pessoas.get(k)
 	return p if p and p.visible else null
+
+
+## O silêncio entre um assunto e outro.
+func _respiro(vez: int) -> void:
+	mundo.ui.legenda("", "")
+	var falta := 1.1
+	while falta > 0.0 and vez == _vez:
+		await get_tree().process_frame
+		falta -= get_process_delta_time()
 
 
 func _fala(quem: String, texto: String, vez: int) -> void:

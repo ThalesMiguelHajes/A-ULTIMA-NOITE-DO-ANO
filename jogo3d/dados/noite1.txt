@@ -6,7 +6,8 @@
 # - opção {condição}   -1 opção que só aparece uma vez      -~ silêncio (é o que acontece se o tempo acabar)
 # se condição / senao  acao toque:1.2 segura:2 (com certo / errou)
 # ! fato desta noite   !! pista   & kim +1 (gostou)   @ ação do mundo   > vai para outra cena   fim
-# Condições: fato   !fato   kim>=2   noite=0
+# ...  (sozinho) um respiro entre dois assuntos
+# Condições: fato   !fato   kim>=2   noite=0   perto-kim (está na mesma sala quando a cena começa)
 # O recuo é com TAB. Nunca use palavra que diga se quem joga é homem ou mulher.
 
 # ------------------------------------------------------------ 17h40, O CARRO

@@ -61,6 +61,8 @@ func _bloco(recuo: int) -> Array:
 		var palavra := t.get_slice(" ", 0)
 		var resto := t.substr(palavra.length()).strip_edges()
 		match palavra:
+			"...":                                    # um respiro: muda o assunto, alguém entra
+				passos.append({"t": "respiro"})
 			"?":                                      # ? [segundos] [frase de cima]
 				passos.append({"t": "escolha", "seg": float(resto) if resto != "" else 0.0, "opcoes": _opcoes(l[0])})
 			"se":
