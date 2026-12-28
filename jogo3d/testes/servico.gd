@@ -81,7 +81,7 @@ func _ready() -> void:
 	# tudo se alcança de algum lugar livre em volta
 	Estado.noites = 2
 	hora(1150, 2)
-	for id: String in ["botas", "varal", "capas", "pegadas", "deposito", "tomada_servico", "gerador", "painel", "medidor", "caderno", "ferramentas", "viga", "relogio_q", "mancha", "alcapao", "planta_antiga", "tomada_maquinas"]:
+	for id: String in ["botas", "varal", "capas", "pegadas", "porta_deposito", "tomada_servico", "gerador", "painel", "medidor", "caderno", "ferramentas", "viga", "relogio_q", "mancha", "alcapao", "planta_antiga", "tomada_maquinas"]:
 		var p: Vector3 = mundo.ponto_de(id)
 		var achou := ""
 		for i in 24:

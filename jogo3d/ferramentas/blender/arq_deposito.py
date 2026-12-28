@@ -897,6 +897,23 @@ def bateria():
     return m
 
 
+@movel("perdidos_gaveta", False, 0.05, 0.4)
+def perdidos_gaveta():
+    """O resto da gaveta da recepcao: guarda-chuva dobravel, oculos, chaveiro. Origem no fundo da gaveta, na frente; entra em +Z."""
+    m = Malha("perdidos_gaveta", semente=581)
+    m.tubo([(-0.30, 0.026, 0.23), (-0.08, 0.026, 0.26)], [0.026, 0.021], BRI, 9, tom=cor("#2f3d55"))
+    m.tubo([(-0.08, 0.026, 0.26), (-0.03, 0.026, 0.267)], [0.012, 0.014], BRI, 8, tom=cor("#8a5a34"))
+    m.torno((-0.19, 0.026, 0.245), [(0.0255, 0.008), (0.0255, -0.008)], BRI, 9, (0.99, 0, 0.135), tom=cor("#1c2433"))
+    for x in (0.0, 0.055):                       # oculos
+        m.tubo([(x + 0.021 * math.cos(math.tau * k / 10), 0.006 + 0.013 * (1 + math.sin(math.tau * k / 10)), 0.250 - 0.006 * math.sin(math.tau * k / 10)) for k in range(10)], 0.0016, BRI, 4, fechado=True, tom=cor("#5b3a22"))
+        s = -1 if x == 0 else 1
+        m.tubo([(x + s * 0.021, 0.020, 0.250), (x + s * 0.022, 0.006, 0.30)], 0.0014, BRI, 4, tom=cor("#5b3a22"))
+    m.tubo([(0.021, 0.022, 0.249), (0.034, 0.022, 0.249)], 0.0015, BRI, 4, tom=cor("#5b3a22"))
+    m.tubo([(0.24 + 0.014 * math.cos(math.tau * k / 9), 0.002, 0.23 + 0.014 * math.sin(math.tau * k / 9)) for k in range(9)], 0.0012, BRI, 4, fechado=True, tom=cor("#b9bcbc"))
+    m.caixa(Quadro((0.262, 0, 0.265), (0.8, 0, -0.6), (0, 1, 0), (0.6, 0, 0.8)), (-0.014, 0.014), (0, 0.005), (-0.024, 0.024), BRI, 0.001, tom=cor("#c24f2e"))
+    return m
+
+
 @movel("lampiao", True, 0.10, 0.4)
 def lampiao():
     """Lampiao de querosene do Osvaldo, emprestado para sempre. `chama` acende."""
@@ -931,7 +948,7 @@ _J = {BRI: TIN, FER: ACO}
 TODOS = {"deposito": deposito, "tranca_fundos": tranca_fundos,
          "porta_deposito": porta("porta_deposito", folha_deposito, 0.155, True, cor("#5a645f"), _J),
          "porta_fundos": porta("porta_fundos", folha_fundos, 0.155, True, cor("#4c463a"), {ACO: TIN, BRI: TIN, FER: TIN}),
-         **{n: (lambda n=n: fazer(n)) for n in ("chave_deposito", "bateria_celular", "lampiao", "caixa_tacas_dep")}}
+         **{n: (lambda n=n: fazer(n)) for n in ("chave_deposito", "bateria_celular", "lampiao", "caixa_tacas_dep", "perdidos_gaveta")}}
 
 if __name__ == "__main__":
     for n in sys.argv[1:] or TODOS:

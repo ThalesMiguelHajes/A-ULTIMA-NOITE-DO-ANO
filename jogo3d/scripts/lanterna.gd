@@ -12,8 +12,9 @@ var _luz: SpotLight3D
 var _volta := OmniLight3D.new()       # o que rebate nas paredes: sem isto, fora do facho é tinta preta
 var _bateria: Node3D
 var _gaveta: Node3D
+var _perdidos: Node3D
 var _gaveta_quieta := Vector3.ZERO
-var _tw: Tween
+var _mexendo := false
 
 
 func _ready() -> void:
@@ -44,7 +45,10 @@ func _ready() -> void:
 	if balcao is Node3D:
 		_gaveta = balcao
 		_gaveta_quieta = _gaveta.position
-		_bateria = Pecas.por(_gaveta, "arquitetura/bateria_celular", Vector3(0.12, 0.020, 0.16), 24)
+		_perdidos = Pecas.por(_gaveta, "arquitetura/perdidos_gaveta", Vector3(0, 0.020, 0))
+		Comodos._sem_sombra(_perdidos)
+		_perdidos.visible = false
+		_bateria = Pecas.por(_gaveta, "arquitetura/bateria_celular", Vector3(0.14, 0.020, 0.25), 24)
 		_bateria.visible = false
 
 
@@ -61,15 +65,7 @@ func trocar() -> void:
 ## A gaveta de achados e perdidos: guarda-chuva, óculos e a bateria.
 func abrir_gaveta() -> void:
 	var m := mundo
-	if _gaveta and (_tw == null or not _tw.is_running()):
-		m.sons.toca("gaveta")
-		_bateria.visible = not Estado.fatos.has("leva-lanterna")
-		_tw = create_tween().set_trans(Tween.TRANS_SINE)
-		_tw.tween_property(_gaveta, "position", _gaveta_quieta + Vector3(0, 0, -0.30), 0.5)
-		_tw.tween_interval(1.4)
-		_tw.tween_callback(func(): _bateria.visible = false)
-		_tw.tween_interval(1.2)
-		_tw.tween_property(_gaveta, "position", _gaveta_quieta, 0.6)
+	var nova := not Estado.fatos.has("leva-lanterna")
 	if Estado.dar("lanterna"):
 		Estado.fato("leva-lanterna")
 		m.pensa("Guarda-chuva, óculos… e uma bateria que serve no meu celular. A lanterna voltou.")
@@ -78,6 +74,24 @@ func abrir_gaveta() -> void:
 		m.pensa("A bateria está na gaveta outra vez. A que eu peguei ontem continua no celular.")
 	else:
 		m.pensa("Guarda-chuva, óculos, um chaveiro velho. Ninguém volta por causa de um guarda-chuva.")
+	if _gaveta == null or _mexendo:
+		return
+	_mexendo = true
+	m.sons.toca("gaveta")
+	_bateria.visible = nova
+	_perdidos.visible = true
+	await _correr(-0.30).finished
+	await m.ui.ate_passar(4.0)
+	_bateria.visible = false
+	await _correr(0.0).finished
+	_perdidos.visible = false
+	_mexendo = false
+
+
+func _correr(quanto: float) -> Tween:
+	var tw := create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_gaveta, "position", _gaveta_quieta + Vector3(0, 0, quanto), 0.45)
+	return tw
 
 
 func _process(_delta: float) -> void:

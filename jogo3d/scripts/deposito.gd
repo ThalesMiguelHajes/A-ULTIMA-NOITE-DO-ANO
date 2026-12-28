@@ -10,8 +10,8 @@ const BREU := 0.045                   # quanto sobra da luz de fora lá dentro
 const CHEGA := 1085                   # Mauro vem às 18h05 e sai às 18h20
 const SAI := 1100
 const ANDA := 1.25                    # quanto a estante corre, em três empurrões
-const DE_TACAS := [[8.15, 0.0, -12.95, 8.0], [8.15, 0.30, -12.95, -5.0], [8.72, 0.0, -12.55, 20.0], [8.15, 0.60, -12.95, 3.0], [10.62, 0.0, -11.10, 90.0], [10.62, 0.30, -11.10, 84.0],
-	[8.72, 0.30, -12.55, 12.0], [5.05, 0.865, -13.70, 4.0], [9.0, 0.0, -11.05, -8.0], [9.0, 0.30, -11.05, 2.0], [10.62, 0.60, -11.10, 97.0], [9.0, 0.60, -11.05, -14.0]]
+const DE_TACAS := [[8.15, 0.0, -12.95, 8.0], [8.15, 0.30, -12.95, -5.0], [7.88, 0.0, -11.62, 96.0], [8.15, 0.60, -12.95, 3.0], [10.62, 0.0, -11.10, 90.0], [10.62, 0.30, -11.10, 84.0],
+	[7.88, 0.30, -11.62, 84.0], [5.05, 0.865, -13.70, 4.0], [9.0, 0.0, -11.05, -8.0], [9.0, 0.30, -11.05, 2.0], [10.62, 0.60, -11.10, 97.0], [9.0, 0.60, -11.05, -14.0]]
 
 var mundo: Mundo
 var comodos: Comodos
@@ -83,7 +83,7 @@ func montar() -> void:
 	lamp.set_surface_override_material(0, _lampada_mat)
 	_lampada = comodos._luz("deposito", Vector3(8.35, 2.30, -11.95), "#ffd9a0", 0.0, 7.0, false, false)
 	# a lanterna que ninguém ligou
-	_luz_esquecida = comodos._luz("deposito", Vector3(4.86, 1.36, -11.47), "#ffe6b0", 0.0, 2.6, false, false)
+	_luz_esquecida = comodos._luz("deposito", Vector3(4.86, 1.36, -11.47), "#ffe6b0", 0.0, 2.3, false, false)
 	for g: MeshInstance3D in [_esquecida]:
 		for i in g.mesh.get_surface_count():
 			var o := g.mesh.surface_get_material(i)
@@ -111,6 +111,7 @@ func montar() -> void:
 	for l: Array in DE_TACAS:
 		var c := Pecas.por(_sala, PASTA + "caixa_tacas_dep", Vector3(l[0], l[1], l[2]), l[3])
 		Comodos._sem_sombra(c)
+		c.set_meta("corpo", Pecas.colisao(c, Vector3(0, 0.15, 0), Vector3(0.44, 0.30, 0.32)))
 		_tacas.append(c)
 	# de fora, o vão é um buraco escuro
 	for v: Array in [[Vector3(10.985, 1.05, -11.95), -90.0], [Vector3(9.45, 1.05, -13.985), 180.0]]:
@@ -201,17 +202,17 @@ func _registrar() -> void:
 	# parede oeste
 	I.call("perdidos_d", Vector3(4.55, 0.98, -12.57), "Caixa de perdidos", "Mexer", func():
 		m.pensa("Urso, guarda-chuva, um pé de sapato. E um saco com a data de hoje: isqueiro, palheta e pinhão.", "p-achados"))
-	I.call("lanternas_d", Vector3(4.58, 1.36, -11.50), "Lanternas", "Olhar", func():
+	m.registrar("lanternas_d", Vector3(4.58, 1.36, -11.50), "Lanternas", "Olhar", func():
 		if _esquecida.visible:
 			m.pensa("Cinco lanternas na prateleira, quatro sem pilha. A do meio já estava acesa quando eu entrei.", "p-lanterna")
 		else:
-			m.pensa("Quatro lanternas, e pilhas de outro tamanho. Nesta casa, lanterna e pilha não se falam."))
+			m.pensa("Quatro lanternas, e pilhas de outro tamanho. Nesta casa, lanterna e pilha não se falam."), 1.9, func(): return iluminado() or _esquecida.visible)
 	I.call("socorro_d", Vector3(4.55, 0.88, -11.38), "Primeiros socorros", "Abrir", func():
 		m.pensa("Gaze, esparadrapo e um remédio vencido em 1991. A pousada é de 98. Já veio com a casa."))
 	I.call("cobertores_d", Vector3(4.58, 0.32, -11.55), "Cobertores", "Olhar", func():
 		m.pensa("Cobertor xadrez, cobertor xadrez e um cinza, grosso, de quartel. Tem um número costurado na ponta."))
 	I.call("caixote_d", Vector3(4.60, 0.42, -13.50), "Caixote", "Olhar", func():
-		m.jogador.olhar_de_perto(Vector3(4.60, 0.40, -13.60), 44.0, 2.8)
+		m.jogador.olhar_de_perto(Vector3(4.60, 0.40, -13.60), 44.0, 2.0)
 		m.pensa("Carimbo P-2. Válvulas de rádio e relatórios grudados de umidade. Pousada não faz relatório.", "p-caixote"), 2.0)
 	# norte e meio
 	I.call("ferramentas_d", Vector3(5.75, 1.52, -13.92), "Quadro de ferramentas", "Olhar", func():
@@ -438,12 +439,13 @@ func situar(minuto: int) -> void:
 		_calco.position = Vector3(8.35, 0, -13.05)
 	_tranca.rotation.z = deg_to_rad(88) if Estado.tem("atalho-deposito") else 0.0
 	_esquecida.visible = Estado.noites > 0
-	_luz_esquecida.light_energy = 0.5 if Estado.noites > 0 else 0.0
+	_luz_esquecida.light_energy = 0.3 if Estado.noites > 0 else 0.0
 	_lampada.light_energy = 0.0
 	_lampada_mat.emission_enabled = false
 	_brilhos.visible = false
 	for i in _tacas.size():
 		_tacas[i].visible = i < (Estado.noites - 1) * 4
+		(_tacas[i].get_meta("corpo") as StaticBody3D).collision_layer = 1 if _tacas[i].visible else 0
 	_por_chave(minuto)
 
 
@@ -463,7 +465,8 @@ func _process(delta: float) -> void:
 	var dentro := aqui == "deposito"
 	var pd: Dictionary = comodos.portas["porta_deposito"]
 	var fresta: float = 0.05 * float(pd["abertura"]) if dentro else 0.0        # a luz do corredor entra um pouco
-	claro = move_toward(claro, BREU + fresta if dentro else 1.0, delta * 2.2)
+	var fundo := 0.45 if _lampiao.visible and Comodos.de(_lampiao.position) == "deposito" else BREU + fresta     # o lampião rebate em tudo
+	claro = move_toward(claro, fundo if dentro else 1.0, delta * 2.2)
 	_com_mauro()
 	# a porta fecha, a lâmpada pisca uma vez
 	var aberta: bool = pd["abertura"] > 0.0
