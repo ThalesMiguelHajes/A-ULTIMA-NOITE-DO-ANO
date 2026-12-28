@@ -107,24 +107,24 @@ Agnes: Seis. Todo mundo.
 # ------------------------------------------------------------ 17h43, AS TAÇAS
 
 == tacas
-. Uma moça atravessa a varanda com uma caixa. A caixa é maior do que ela.
 @ olha livia
+. Uma moça vem pela varanda com uma caixa de papelão. Lá dentro, vidro bate em vidro.
 Lívia: Calma, calma, calma…
-. A caixa vai cair.
 acao toque:1.3 segura:1.6
 	certo
 		! tacas-salvas
 		@ tacas inteiras
 		& livia +2
-		Lívia: Meu Deus. Você salvou a minha vida. E o meu emprego.
+		Lívia: Ai, meu Deus. Você salvou a minha vida.
+		Lívia: E o meu emprego, que é mais difícil de achar.
 		? 10
-		- Eu levo, onde é o salão?
-			Lívia: Depois da recepção, à direita. Você já é a minha pessoa favorita hoje.
+		- Respira. Não quebrou nenhuma.
+			Lívia: Ainda. Faltam uns dez metros até a recepção. Muita coisa acontece em dez metros.
 			& livia +1
-		- Quantas taças têm aí?
-			Lívia: Vinte e quatro. Eu já quebrei as outras vinte e quatro.
-		-~ (Só devolver a caixa)
-			Lívia: Tá. Pode deixar. Agora eu olho pro chão.
+		- Quantas taças tem aí?
+			Lívia: Vinte e quatro. Semana passada eram quarenta e oito.
+		-~ (Só soltar o ar)
+			Lívia: Tá. Agora eu olho pro chão. Pra caixa. Não, pro chão.
 	errou
 		! tacas-quebradas
 		@ tacas quebram
@@ -133,190 +133,282 @@ acao toque:1.3 segura:1.6
 		- Deixa que eu te ajudo.
 			acao toque:1.4 toque:1.3 toque:1.2
 				certo
-					Lívia: Você tem mão boa pra isso. A Beatriz ia adorar você.
+					Lívia: Você tem mão boa pra juntar. A minha é boa pra espalhar.
 					& livia +2
 				errou
 					. Um corte pequeno no dedo. Quase não sai sangue.
 					! corte
-					Lívia: Ai, você se cortou! Pega este guardanapo. Desculpa. De novo.
+					Lívia: Ai, você se cortou! Aperta com este guardanapo.
+					Lívia: Eu estudo enfermagem, tá? Essa parte eu sei fazer.
 					& livia +1
 		- Foi culpa minha, eu te distraí.
-			Lívia: Foi nada. Mas obrigada por tentar.
+			Lívia: Magina. Eu derrubo coisa até sem plateia. Mas obrigada.
 			& livia +1
 		- Isso vai sair do seu salário?
-			Lívia: …Espero que não.
+			Lívia: …Vai. Obrigada por lembrar.
 			& livia -1
-		-~ (Seguir em frente)
-			Lívia: Cuidado com o caco!
+		-~ (Desviar dos cacos)
+			Lívia: Cuidado com o pé!
 			& livia -1
-Lívia: Entra, entra! Tá quentinho lá dentro.
+...
+Lívia: Eu sou a Lívia, aliás. Trabalho aqui. Ainda.
+se tacas-salvas
+	Lívia: Vai entrando, tá quentinho! Eu largo isto na recepção e já faço o check-in de vocês.
+senao
+	Lívia: Vai entrando, tá quentinho! Eu varro isto aqui e já faço o check-in de vocês.
 
 # ------------------------------------------------------------ 17h50, O CHECK-IN
 
 == checkin
 @ olha livia
-Lívia: Vocês trabalham juntos, né? Eu tava tentando descobrir com o que vocês trabalham desde que a Helena fez a reserva.
+se cena:tacas
+	Lívia: Pronto, agora de mãos vazias. Assim ninguém corre perigo.
+senao
+	Lívia: Oi, gente! Eu sou a Lívia. O barulho de vidro lá fora fui eu.
+Lívia: Vocês trabalham juntos, né?
+Lívia: Eu tava tentando descobrir com o que vocês trabalham desde que a Helena fez a reserva.
 . Kaio olha para mim. Agnes olha para o teto.
 ? 10
 - Contabilidade.
 	! disse-contabilidade
-	Lívia: Contabilidade. Com uma guitarra e seis malas pretas.
-	Kim: A gente é muito dedicado.
+	. Lívia repara na faixa que cobre o olho do Kim.
+	Lívia: A minha tia é contadora. Ela nunca voltou do serviço assim.
+	Kim: Imposto de renda.
 	& kim +1
 - A gente resolve problema dos outros.
 	! disse-problemas
 	Lívia: Tipo encanador?
 	Leroy: Tipo encanador.
+	Lívia: Ai, que bom! Tem uma torneira na cozinha que vocês não vão acreditar.
+	Leroy: Hoje é folga.
 	& leroy +1
 - É melhor você não saber.
 	! disse-segredo
-	Lívia: Nossa. Agora eu vou ficar a noite inteira pensando nisso.
-	& livia +1
-	Kaio: Era pra ser uma noite tranquila.
+	Lívia: Nossa. Agora eu vou passar a noite inteira pensando nisso.
+	Kaio: Custava dizer "escritório"?
 	& kaio -1
+	Lívia: Não fala! Eu descubro até o jantar.
+	& livia +1
 -~ (Deixar alguém responder)
 	Caio: Eventos! A gente trabalha com eventos.
 	. Todo mundo olha para o Caio ao mesmo tempo.
+	Lívia: Que legal! Casamento?
+	Caio: Mais velório.
+	Agnes: Caio.
 	& caio +1
-Lívia: Deixa eu ver a lista. Kaio, Leroy, Caio, Agnes, Kim… e {nome}.
-. Meu nome está escrito a caneta. O dos outros é impresso.
+...
+Lívia: Bom! Deixa eu achar vocês na lista.
+Lívia: Kaio, Leroy, Caio, Agnes, Kim… e {nome}.
+. Os outros nomes são impressos. O meu está escrito a caneta, no fim.
 !! p-lista
-Beatriz: Lívia. O relógio.
-Lívia: Já sei, já sei. Ele atrasa sete minutos. Ninguém consegue acertar.
+? 10
+- Por que só o meu tá à mão?
+	Lívia: A Helena veio correndo agora há pouco. "Falta um nome, falta um nome!"
+	Lívia: Aí foi na caneta mesmo.
+- Olha só. Tratamento especial.
+	Lívia: Feito à mão! E a gente nem cobra a mais.
+	& livia +1
+-~ (Não comentar)
+	Lívia: Seis na reserva, seis no balcão. Fechou.
+Lívia: As malas eu levo pros chalés. O caminho tá uma lama só, não precisa todo mundo se sujar.
+...
+. Helena chega com a câmera pendurada no corpo, contando a gente com o dedo.
+@ olha helena
 Helena: Vocês vieram!
 Agnes: Você ameaçou a gente.
-Helena: E funcionou. Regra da noite: ninguém fala de trabalho. Seis e meia tem sinuca. Depois a foto. Ninguém foge da foto.
+Helena: E olha que lindo, funcionou.
+Helena: Regra da noite: ninguém fala de trabalho. Ninguém.
+? 10
+- E o que tem na programação?
+	Helena: Ai, que bom que alguém perguntou.
+	& helena +1
+- Falar mal do trabalho pode?
+	Helena: Mal pode. Cinco minutos, e eu começo.
+	& helena +1
+-~ (Bater continência)
+	Helena: Isso aí já é trabalho. Abaixa essa mão.
+Helena: Seis e meia tem sinuca. Dez pras sete, foto. Da foto ninguém foge.
+Helena: Até lá a casa é de vocês. Vai conhecer, vai comer, vai incomodar alguém.
 @ grupo Helena: Criei o grupo da confraternização! Sinuca às 18h30, foto às 18h50, jantar às 19h40. Quem faltar lava a louça.
 
 # ------------------------------------------------------------ CONVERSAS ATÉ A FOTO
 
-== kim-varanda | kim | 18h10-18h45 |
+== kim-varanda | kim | 18h14-18h42 |
 se isqueiro-salvo
 	. Kim está olhando a chuva. O isqueiro abre e fecha na mão dele.
 senao
-	. Kim está olhando a chuva. A mão dele procura no bolso alguma coisa que não está lá.
-Kim: Fugiu da festa também?
+	. Kim está olhando a chuva. A mão dele procura no bolso uma coisa que não está lá.
+Kim: Fugiu da programação também?
 > kim-papo
 
 == kim-papo
 ?
--1 O que você tá olhando?
-	Kim: O senhor do chapéu acenou duas vezes. O mesmo braço, a mesma altura. Igualzinho.
-	Kim: Eu sei. É bobagem.
+-1 O que você tanto olha aí fora?
+	Kim: O portão. Quando a gente entrou, aquele senhor de poncho acenou duas vezes.
+	Kim: Mesmo braço, mesma altura. Parecia vídeo voltando.
+	Kim: Deve ser bobagem.
+	! kim-aceno
 	& kim +1
 	> kim-papo
--1 Acho que não é bobagem. {pressentimento}
-	Kim: É. No carro você já tinha falado.
-	Kim: Vamos combinar uma coisa. Se um de nós dois vir algo errado, conta pro outro primeiro.
+-1 Acho que não é bobagem. {pressentimento kim-aceno}
+	Kim: É. No carro você já tinha falado do seu pressentimento.
+	Kim: Vamos fazer assim. Quem vir coisa errada conta primeiro pro outro.
 	? 9
 	- Combinado.
 		! combinado-kim
 		& kim +2
-		Kim: Beleza. Agora eu durmo melhor. Mentira, eu não durmo.
+		Kim: Beleza. Agora eu durmo melhor.
+		Kim: Mentira. Eu não durmo.
 	- Por que não contar pra todo mundo?
-		Kim: Porque a Agnes esperou três meses por esta noite. Deixa ela ter a noite dela.
+		Kim: A Agnes esperou três meses por esta noite. Já escolheu até a roupa da foto.
+		Kim: Deixa ela ter a festa. Se for sério, a gente estraga.
 	-~ (Só olhar a chuva)
-		Kim: …Tá.
+		Kim: Vou anotar como "talvez".
 	> kim-papo
--1 E esse isqueiro? {isqueiro-salvo !kim-parceiro}
-	Kim: Era de alguém que trabalhava comigo.
-	Kim: Ele ia odiar este lugar. Muito mato.
+-1 De quem era esse isqueiro? {isqueiro-salvo !kim-parceiro}
+	Kim: De um cara que trabalhava comigo.
+	Kim: Ele ia odiar este lugar. Tinha medo de sapo.
 	! kim-parceiro
 	& kim +1
 	> kim-papo
--1 Achei que você ia querer isto. {isqueiro-achado}
+-1 Achei isto embaixo do banco do carro. {isqueiro-achado}
 	. Entrego o isqueiro. Ele demora para pegar.
-	Kim: Você voltou no carro só por causa disso?
-	Kim: …Valeu. De verdade.
+	Kim: Você saiu nessa chuva só por causa disso?
+	Kim: …Valeu. Eu já tava inventando uma desculpa pra ir lá.
 	& kim +3
 	! isqueiro-salvo
 	> kim-papo
--1 Como vocês se conheceram?
-	Kim: Trabalho. Aí um dia a gente dividiu uma pizza fria às quatro da manhã, e ninguém falou nada por uma hora. Foi a melhor pizza da minha vida.
+-1 Você não gosta muito de festa, né?
+	Kim: Gosto de pizza fria, quatro da manhã, com esse povo cansado demais pra falar.
+	Kim: Aconteceu uma vez. Foi a melhor festa do ano.
+	Kim: Não conta pro Caio, senão ele chora.
 	& kim +1
 	> kim-papo
 -~ Te vejo lá dentro.
-	Kim: Eu já vou. Guarda um lugar perto da lareira.
+	Kim: Já vou. Guarda um lugar perto do fogo.
 
-== agnes-lareira | agnes | 18h10-18h23 |
-Agnes: Oi, {nome}! Vem, tá quentinho aqui.
+== agnes-lareira | agnes | 18h14-18h23 |
+Agnes: {nome}! Vem esquentar a mão. Eu divido a lareira, mas o lugar bom é meu.
 ?
 - Tá tudo bem com você?
-	. Ela segura uma medalha pequena, presa num cordão.
-	Agnes: Tá. É que esta casa… Você nunca entrou num lugar e achou que alguém tinha acabado de sair?
+	. A mão dela vai para o cordão no pescoço e fica ali.
+	Agnes: Tá. É só esta casa.
+	Agnes: Você já entrou num lugar e jurou que alguém tinha acabado de sair?
 	? 9
-	- Já. Agora mesmo.
-		Agnes: Então não é só comigo.
+	- Já. Aqui, agora mesmo.
+		Agnes: Droga. Era pra você rir da minha cara.
 		! agnes-sente
 		& agnes +2
 	- Deve ser o frio.
-		Agnes: Deve ser. Vamos dizer que é o frio.
+		Agnes: Isso. Frio. Combinado, é frio.
 	-~ (Olhar em volta)
-		. A poltrona ainda balança. Não tem ninguém nela.
+		Agnes: Tá vendo? Você também olhou pra porta.
 		& agnes +1
-- Você e o Leroy, hein?
-	Agnes: O que é que tem eu e o Leroy?
-	Agnes: …Dá pra perceber?
+- Já é a terceira vez que você olha pro Leroy. {perto-leroy}
+	Agnes: Eu tava olhando a janela. Ele é que sentou na frente.
+	Leroy: Eu tô ouvindo.
+	Agnes: Então chega um pouquinho pro lado.
+	. Leroy não sai do lugar. Agnes abaixa a voz.
+	Agnes: Dá tanto na cara assim?
 	& agnes +1
 	! agnes-leroy
 - Você sabe quem te tirou no amigo secreto?
-	Agnes: Não, e se você souber, não me conta. Eu quero gritar na hora.
+	Agnes: Não. E se você souber, fica de boca fechada.
+	Agnes: Eu treinei a cara de surpresa a semana inteira.
 
-== leroy-sofa | leroy | 18h10-18h40 |
-. Leroy afina uma guitarra que não está ligada em nada.
-Leroy: Você toca?
+== leroy-sofa | leroy | 18h14-18h40 |
+. Leroy cantarola baixo e bate o ritmo no joelho, sem guitarra nenhuma.
+Leroy: A Lívia levou a minha guitarra com as malas.
+Leroy: Eu deixei. Já me arrependi.
 ? 10
-- Um pouco.
-	Leroy: Então mais tarde é com você. A Agnes acha que eu só sei tocar coisa triste.
+- Relaxa. Ela volta inteira.
+	se tacas-salvas
+		Leroy: Eu vi a Lívia com a caixa de taças. Sem você ali, já era.
+	senao
+		Leroy: Fala isso pras taças.
 	& leroy +1
-- Só campainha.
-	Leroy: Já é mais do que o Caio.
+- Você vai tocar mais tarde?
+	Leroy: Depois do jantar eu busco ela.
+	Leroy: A Agnes diz que eu só sei música triste. Eu sei três que não são.
 	& leroy +1
-- É bonita. É antiga?
-	Leroy: Foi presente da minha mãe.
-	Leroy: Ela ia gostar daqui.
+- É antiga, essa guitarra?
+	Leroy: Foi presente da minha mãe. Ela juntou dinheiro um ano inteiro.
+	Leroy: Depois passou outro ano me mandando abaixar o volume.
 	! leroy-mae
 	& leroy +2
 -~ (Só ouvir)
 	. São três notas, sempre as mesmas. Ele não percebe que está repetindo.
+	! leroy-tres
 
-== caio-cozinha | caio | 18h10-18h40 |
-Caio: {nome}! Prova isso aqui. É pinhão. Eu já comi uns quarenta.
+== caio-cozinha | caio | 18h15-18h40 |
+Caio: {nome}! Chegou na hora. Prova este pinhão.
+Caio: Eu já comi uns quarenta. É controle de qualidade.
 ? 10
 - (Provar)
-	Caio: Bom, né? A dona da receita é a avó da Lívia. Eu já tô pensando em pedir em casamento. A receita.
+	. Queima a língua. Vale a pena.
+	Caio: Bom, né? É a avó da Lívia que faz. Tô pensando em pedir em casamento.
+	Caio: A receita.
 	& caio +2
 - Você não ia esperar o jantar?
-	Caio: Eu sou grande. Eu preciso de dois jantares.
+	Caio: Eu tô esperando. Tô comendo, mas tô esperando.
 	& caio +1
-- O que é isso no seu bolso?
-	. Um bichinho virtual rosa. A tela pisca.
-	Caio: É da minha irmã. Se eu não der comida, ele morre. Então eu dou.
+- Alguma coisa apitou no seu bolso.
+	Caio: Opa. Hora da janta dele.
+	. É um bichinho virtual cor-de-rosa. Caio aperta três botões sem precisar olhar.
+	Caio: É da minha irmã. Se ficar sem comer, ele morre.
 	! caio-bichinho
 	& caio +2
+	? 10
+	- E ela deixa ele com você?
+		Caio: …Deixa.
+	- Ele parece bem cuidado.
+		Caio: Comigo ele nunca morreu.
+	-~ (Esperar ele acabar)
+		. Caio espera a musiquinha tocar até o fim antes de guardar.
+	Caio: Come o pinhão, vai. Tá esfriando.
 -~ Tô sem fome.
-	Caio: Nossa. Você tá doente?
+	Caio: Sem fome? Senta. Você tá passando mal?
 
-== kaio-varanda | kaio | 18h14-18h44 |
-Kaio: Escuta isso.
-. O homem do banquinho gira o botão do rádio. O chiado sobe e desce, como uma respiração.
-Kaio: Três interferências. Pausa. Três interferências. Interferência não faz conta.
-? 10
-- Pode ser uma mensagem?
-	Kaio: Pode ser um poste ruim. Mas eu quero que seja uma mensagem.
-	& kaio +1
-- O rádio do carro fez igual.
-	Kaio: …Fez. Três vezes. Você tava prestando atenção.
-	& kaio +2
-	! kaio-tres
-- Ninguém fala de trabalho hoje, lembra?
-	Kaio: Isso não é trabalho. É um rádio velho e um homem com paciência.
--~ (Ficar ouvindo)
-	. Três. Pausa. Três.
-	& kaio +1
+== kaio-varanda | kaio | 18h14-18h40 |
+se perto-mauro
+	Kaio: Fica aqui um segundo. Escuta o rádio dele.
+	. O homem do banquinho gira o botão. O chiado sobe, desce e falha três vezes.
+	Kaio: Três falhas, pausa, três falhas. Já contei onze rodadas.
+	Kaio: Interferência não sabe contar.
+	? 10
+	- Pode ser uma mensagem?
+		Kaio: Pode ser um poste com defeito. É quase sempre um poste com defeito.
+		Kaio: Mas eu ia dormir tão feliz se fosse uma mensagem.
+		& kaio +1
+	- O rádio do carro fez igual.
+		Kaio: Fez! Três vezes, com a mesma pausa. Eu achei que só eu tinha contado.
+		& kaio +2
+		! kaio-tres
+	- A Helena proibiu trabalho hoje.
+		Kaio: Isso não é trabalho. É um rádio, um cidadão e a minha curiosidade.
+		Kaio: Mas não conta pra ela.
+	-~ (Ficar ouvindo)
+		. Três. Pausa. Três.
+		Kaio: Doze.
+		& kaio +1
+senao
+	Kaio: O rádio do carro, na vinda. Chiou três vezes, com a mesma pausa. Você reparou?
+	? 10
+	- Reparei. Três vezes.
+		Kaio: Então não fui só eu. Isso é ótimo. Ou é péssimo.
+		& kaio +2
+		! kaio-tres
+	- É a serra, Kaio. Rádio pega mal.
+		Kaio: Pega mal, sim. Mas pega mal de qualquer jeito, não de três em três.
+	- A Helena proibiu trabalho hoje.
+		Kaio: Isso não é trabalho. É passatempo com método.
+	-~ (Fazer que não)
+		Kaio: Tudo bem. Eu reparei por dois.
+	Kaio: A Lívia falou que o homem da manutenção vem pra cá com um rádio. Vou esperar.
 
 == mauro-varanda | mauro | 18h22-19h08 |
 @ olha mauro
+. O homem no banquinho gira o botão do rádio com o polegar, bem devagar.
 Mauro: Essa porcaria vive pegando coisa que nem deveria estar transmitindo por aqui.
 ?
 - Posso tentar?
@@ -324,14 +416,18 @@ Mauro: Essa porcaria vive pegando coisa que nem deveria estar transmitindo por a
 	? 9
 	- Entendo o suficiente.
 		! mauro-duvida
-		Mauro: Hum. Mais tarde. Quando esquentar.
+		Mauro: Todo mundo entende. Aí enfia o dedo e sou eu que conserto.
+		Mauro: Passa aqui depois das sete. Com ele quente, eu deixo.
 	- Nada. Mas tenho paciência.
-		Mauro: Já é mais do que a maioria. Passa aqui umas sete e pouco. É quando ele fala melhor.
+		Mauro: Já é mais do que a maioria.
+		Mauro: Passa aqui depois das sete. É quando ele fala melhor.
 		& mauro +1
 	-~ (Dar de ombros)
 		Mauro: Pois é. Eu também.
-- O que ele pega?
-	Mauro: Vozes. Ontem ele falou o meu nome.
+- Pega o quê, por exemplo?
+	Mauro: Taxista. Missa. Gente conversando em casa.
+	Mauro: Ontem falaram o meu nome.
+	. Ele abaixa o volume, mesmo sem nada tocando.
 	Mauro: Esquece. Eu durmo pouco.
 	& mauro +1
 	! mauro-vozes
@@ -339,83 +435,123 @@ Mauro: Essa porcaria vive pegando coisa que nem deveria estar transmitindo por a
 	Mauro: Hum.
 
 == osvaldo-varanda | osvaldo | 17h40-18h29 |
-Osvaldo: Chegaram bem? Essa estrada engole gente.
+Osvaldo: Osvaldo, às ordens. A casa é minha. O barro também.
+Osvaldo: Chegaram bem? Essa estrada já me levou dois retrovisores e um cunhado.
+Osvaldo: O cunhado voltou.
 ?
 - O senhor acenou duas vezes pra gente.
-	Osvaldo: Uma só, uai.
+	Osvaldo: Duas? Foi uma só.
+	. Ele olha para a própria mão.
 	Osvaldo: …Foi uma só.
 	& osvaldo +1
 	! osvaldo-aceno
 - Era seu aquele cachorro na estrada?
-	Osvaldo: O Tico. Ele atravessa ali todo dia. Mesma hora, mesmo lugar. Bicho tem costume.
+	Osvaldo: É o Tico. Atravessa ali todo dia, na mesma hora.
+	Osvaldo: Já botei portão, já botei cerca. Não adianta, ele tem compromisso.
 	& osvaldo +1
 	! osvaldo-tico
 -~ Chegamos bem, sim.
-	Osvaldo: Então entra, que a serra esfria rápido.
+	se hora<1080
+		Osvaldo: Então entra, que a serra esfria ligeiro.
+	senao
+		Osvaldo: Então te aquece aí, que a janta demora mas vem.
 
-== livia-balcao | livia | 18h26-19h14 |
+== livia-balcao | livia | 18h27-19h14 |
 Lívia: Precisa de alguma coisa? Toalha? Lenha? Fofoca?
 > livia-papo
 
 == livia-papo
 ?
 -1 Fofoca.
-	Lívia: O seu Osvaldo fala com o cachorro. E o cachorro responde.
-	Lívia: Ah, e ninguém fica no chalé seis. Dizem que é infiltração.
+	Lívia: O seu Osvaldo conversa com o cachorro. E faz pausa pra ouvir a resposta.
+	Lívia: Ah, e ninguém dorme no chalé seis. Dizem que é infiltração.
 	! livia-seis
 	& livia +1
 	> livia-papo
--1 O que tem no chalé seis? {livia-seis}
+-1 O que tem no chalé seis, de verdade? {livia-seis}
 	Lívia: Uma fita na porta e a Beatriz de cara fechada. Eu nunca entrei.
-	Lívia: Às vezes eu sonho que entrei.
+	Lívia: Só que às vezes eu sonho que entrei. Sei até de que lado fica a cama.
 	!! p-chale-livia
 	> livia-papo
--1 Você mora aqui?
-	Lívia: Desde pequena. Eu e a Beatriz crescemos na beira daquele lago. Quer dizer, eu cresci. Ela já nasceu com trinta anos.
+-1 Faz tempo que você mora aqui?
+	Lívia: Desde pequena! Eu e a Beatriz crescemos na beira do lago.
+	Lívia: Quer dizer, eu cresci. A Bia já nasceu com trinta anos e uma planilha.
 	& livia +1
 	> livia-papo
--1 E as taças? {tacas-quebradas}
-	Lívia: A Beatriz contou. Todas. Uma por uma. Em voz alta.
+-1 Deu problema por causa das taças? {tacas-quebradas}
+	Lívia: A Beatriz contou o prejuízo. Taça por taça. Em voz alta. Olhando pra mim.
 	> livia-papo
--1 A gente já se conhece?
-	Lívia: Não… Por quê?
-	Lívia: Engraçado. Eu ia te perguntar a mesma coisa.
+-1 E as taças, chegaram bem? {tacas-salvas}
+	Lívia: Todas! Eu fiz a Beatriz contar duas vezes, só pra ver a cara dela.
+	> livia-papo
+-1 A gente já se viu antes de hoje?
+	Lívia: Não… Acho que não. Por quê?
+	se cena:tacas
+		Lívia: Engraçado. Lá na varanda eu quase te chamei pelo nome.
+		Lívia: E eu ainda nem tinha lido a lista.
+	senao
+		Lívia: Engraçado. Eu ia te perguntar a mesma coisa.
 	& livia +1
 	! livia-conhece
 	> livia-papo
 -~ Por enquanto é só.
-	Lívia: Tô por aqui. Eu sempre tô por aqui.
+	Lívia: Qualquer coisa, eu tô aqui. Eu sempre tô aqui.
 
 == beatriz-balcao | beatriz | 17h40-18h19 |
-. Olheiras fundas. O notebook aberto, a mão perto da tampa.
-Beatriz: Os quartos são por ali. O café é às sete. O chalé seis não se abre.
+. Olheiras fundas. Ela termina de digitar uma linha antes de notar que eu cheguei.
+se cena:checkin
+	Beatriz: O café da manhã é às sete. Os chalés, só depois que a chuva diminuir.
+senao
+	Beatriz: O check-in é com a Lívia. Ela já vem.
+Beatriz: E o chalé seis não abre.
 ? 10
 - O que tem no seis?
 	Beatriz: Infiltração.
 	. Ela respondeu antes de eu terminar a pergunta.
 	& beatriz -1
 	! beatriz-seis
-- Seu relógio está atrasado.
+- O relógio aí atrás tá atrasado. {p-relogio}
 	Beatriz: Eu sei.
 	Beatriz: Quantos minutos?
-	. Ela pergunta como quem confere uma dor.
+	. Ela não se vira para olhar. Os dedos pararam no teclado.
 	! beatriz-relogio
-- Você parece precisar de um café.
-	Beatriz: Eu preciso que esta noite acabe.
-	Beatriz: …Desculpa. Bem-vindos à pousada.
+	? 9
+	- Sete.
+		Beatriz: Sete. Tá certo.
+		. Os dedos voltam a digitar.
+	-~ (Deixar pra lá)
+		Beatriz: Tudo bem. Eu olho depois.
+- "Hoje vai ser um bom dia." {p-caneca}
+	Beatriz: A caneca? Foi a Lívia que me deu.
+	Beatriz: Ela lê isso em voz alta pra mim. Todo dia.
+	. Quase um sorriso.
+	& beatriz +1
+- Você tá precisando de um café.
+	Beatriz: Este é o quinto.
+	Beatriz: …Desculpa. Eu dormi pouco. Fica à vontade, a casa é de vocês.
 	& beatriz +2
 -~ Tá bom.
 	Beatriz: Tá bom.
 
 == beatriz-escritorio | beatriz | 18h20-23h59 | hora<1290 | sempre
-Beatriz: Você não devia estar aqui.
-. Ela fecha uma aba. Depois outra. São planilhas de energia.
+se hora>=1178
+	se hora<1213
+		Beatriz: Vai sentar. A comida esfria.
+		fim
+se beatriz-abas
+	Beatriz: Precisa de alguma coisa?
+	. Ela só volta a digitar quando eu me afasto.
+senao
+	! beatriz-abas
+	Beatriz: Você não devia estar aqui.
+	. Ela fecha uma aba. Depois outra. São planilhas de energia.
 
 # ------------------------------------------------------------ 18h30, A SINUCA
 
-== sinuca | gustavo | 18h27-18h44 | !cena:sinuca
+== sinuca | gustavo | 18h30-18h44 | !cena:sinuca
 @ olha gustavo
-Gustavo: Quem perder vai ter que lavar a louça do jantar. E eu já aviso que tô invicto desde que cheguei.
+Gustavo: Quem perder vai ter que lavar a louça do jantar.
+Gustavo: E eu já aviso que tô invicto desde que cheguei.
 Helena: Você chegou faz uma hora.
 Gustavo: Uma hora invicto.
 Agnes: {nome}, por favor. Humilha ele.
@@ -423,53 +559,71 @@ Agnes: {nome}, por favor. Humilha ele.
 - Me dá esse taco.
 	@ sinuca
 	se venceu-sinuca
-		Gustavo: Não. Não, não. A mesa é torta.
-		Helena: A mesa é a mesma de quando você tava ganhando.
+		Gustavo: Não. Não, não. Essa mesa é torta.
+		Helena: Quando você ganhou de mim, ela tava retinha.
 		Agnes: Louça! Louça! Louça!
 		& gustavo +1
 		& agnes +2
 		& helena +1
 	senao
 		se largou-sinuca
-			Gustavo: Fugiu! Isso conta como vitória, né? Conta.
+			Gustavo: Ué, largou? Então eu ganhei. Anota aí, Helena.
+			Helena: Não vou anotar nada.
 			& gustavo -1
 		senao
-			Gustavo: Invicto. Eu avisei. O detergente fica embaixo da pia.
+			Gustavo: Invicto! O detergente fica embaixo da pia, tá?
+			Agnes: Eu botei fé em você, {nome}. Fé.
 			& gustavo +2
 	? 10
 	- Revanche no ano que vem.
 		Gustavo: Ano que vem…
-		. O sorriso dele demora um segundo para voltar.
+		. Ele passa giz num taco que já tem giz.
 		Gustavo: Fechado. Ano que vem.
 		! gustavo-anoquevem
-	- Você roubou na terceira.
-		Gustavo: Eu roubei em todas. Fico feliz que você só viu uma.
+	- Você roubou numa tacada, eu vi. {!largou-sinuca}
+		Gustavo: Eu roubei em todas. Que bom que você só viu uma.
 		& gustavo +1
-	-~ (Guardar o taco)
-		Helena: A foto é em vinte minutos, hein!
+	-~ (Devolver o taco)
+		Helena: E ninguém some, hein? A foto é daqui a pouco.
+	se !largou-sinuca
+		...
+		Gustavo: Engraçado. Eu sabia onde a primeira bola ia parar.
+		Helena: Porque você empurrou com a mão.
 - Hoje não. Eu só vim olhar.
-	Gustavo: Covardia também conta como derrota.
 	! nao-jogou
-Gustavo: Ei. Você já teve a impressão de que já jogou a mesma partida?
-Helena: Toda vez que eu jogo com você.
+	Gustavo: Então conta como derrota. Por covardia.
+	Agnes: Dá aqui esse taco, então. Eu resolvo.
 
-== gustavo-depois | gustavo | 18h27-19h36 | | sempre
-Gustavo: A Helena acha que esta foto vai ficar pra história.
-Gustavo: Eu piscando. Pra história.
+== gustavo-mesa | gustavo | 18h30-18h44 | cena:sinuca | sempre
+se venceu-sinuca
+	Gustavo: Não fala comigo. Eu tô de luto.
+senao
+	Gustavo: Veio pedir dica? Eu cobro barato.
 
-== helena-jogos | helena | 17h50-18h45 |
-Helena: Você veio! Eu tava com medo de você desistir.
+== gustavo-depois | gustavo | 18h52-19h36 | | sempre
+se !cena:foto !foto-sem
+	Gustavo: A Helena tá te procurando. Com a câmera. Eu, se fosse você, ia.
+senao
+	Gustavo: A Helena acha que esta foto vai ficar pra história.
+	Gustavo: Eu piscando. Pra história.
+
+== helena-jogos | helena | 18h24-18h45 |
+se !cena:checkin
+	Helena: Achei você! Eu já ia mandar o Caio te procurar.
+Helena: Fala a verdade. Acertei na pousada, não acertei?
 ? 10
-- Você esqueceu meu nome.
-	Helena: Eu não esqueci! Eu… a lista tava com um espaço em branco. Que coisa.
-	Helena: E eu lembro que eu reservei pra seis. Disso eu lembro.
+- Acertou. Fazia tempo que eu não via todo mundo assim.
+	Helena: Três meses pra achar uma noite sem ninguém enfiado no meio do mato.
+	Helena: E aí eu trouxe vocês pro meio do mato.
+	& helena +2
+- Por que você me perguntou o meu nome, mais cedo?
+	Helena: Ai, que vergonha. A lista tinha seis linhas, e uma tava em branco.
+	Helena: Eu sabia que era você. Olhava pra linha e o nome não vinha.
+	Helena: É cansaço. Só pode ser cansaço.
 	! helena-branco
 	& helena +1
-- Eu não perderia por nada.
-	Helena: Viu? É por isso que eu insisto.
-	& helena +2
--~ Cadê a comida?
-	Helena: Você e o Caio vão se dar muito bem.
+-~ E a comida, sai quando?
+	Helena: Vinte pras oito. O Caio tá na cozinha faz tempo, fingindo que ajuda.
 	& helena +1
 
 # ------------------------------------------------------------ 18h50, A FOTO
