@@ -395,8 +395,11 @@ class Malha:
             for i, li in enumerate(poly.loop_indices):
                 uv.data[li].uv = self.uv[k][i]
                 s = self.ao[k][i] if hasattr(self, "ao") and self.m[k] != "mat_poca" else 1.0
-                t = self.t[k] * s
+                t = self.t[k]
                 c = self.tinta(self.v[self.f[k][i]], self.m[k]) if self.tinta else (1, 1, 1)
+                if isinstance(t, tuple):                     # tom com cor
+                    c, t = tuple(a * b for a, b in zip(c, t)), 1.0
+                t *= s
                 cor.data[li].color = (*(max(0.0, min(1.0, t * x)) for x in c), 1.0)
                 ln.append(b(self.n[k][i]))
         me.normals_split_custom_set(ln)

@@ -1780,7 +1780,10 @@ se perto-kim
 	Kim: E {nome}, Helena.
 	. Ele fala baixo. Ela não tem como ouvir.
 senao
-	. No silêncio dá para ouvir até a sala. Helena conta as pessoas em voz alta.
+	se na-mata
+		. No silêncio, uma voz chega lá da casa, pequena. É a Helena, contando as pessoas.
+	senao
+		. No silêncio dá para ouvir até a sala. Helena conta as pessoas em voz alta.
 	. "Kaio, Leroy, Caio, Agnes, Kim. Pronto. Todo mundo."
 ! final-so
 > fim-noite
@@ -1833,7 +1836,10 @@ se final-so
 	se perto-kim
 		. Kim leva a mão ao peito e cai. Na sala, o barulho dos outros caindo junto.
 	senao
-		. Na sala, um barulho de gente caindo. Todos ao mesmo tempo. Ninguém levanta.
+		se na-mata
+			. Longe, na casa, um barulho de gente caindo. Todos ao mesmo tempo. Ninguém levanta.
+		senao
+			. Na sala, um barulho de gente caindo. Todos ao mesmo tempo. Ninguém levanta.
 	. Uma dor no meio do peito. O meu coração para também.
 senao
 	se final-viga

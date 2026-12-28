@@ -76,6 +76,7 @@ var _salas := {}                      # cômodo -> Node3D
 var _miudos := {}                     # cômodo -> o que não se vê do outro lado da porta
 var _grafo := AStar3D.new()
 var _nomes := []
+var _pontos := CAMINHOS.duplicate()          # com os caminhos de fora
 var _fogo := OmniLight3D.new()
 var _luzes := []                      # as que dependem da tomada
 var _telas := []                      # telas que mostram a câmera
@@ -97,12 +98,14 @@ var _desde_camera := 9.0
 
 
 func _ready() -> void:
-	for n: String in CAMINHOS:
+	_pontos.merge(Trilha.CAMINHOS)
+	for n: String in _pontos:
 		_nomes.append(n)
-		_grafo.add_point(_nomes.size() - 1, CAMINHOS[n][0])
-	for n: String in CAMINHOS:
-		for v in CAMINHOS[n].slice(1):
-			_grafo.connect_points(_nomes.find(n), _nomes.find(v))
+		_grafo.add_point(_nomes.size() - 1, _pontos[n][0])
+	for n: String in _pontos:
+		for v in _pontos[n].slice(1):
+			if v in _nomes:
+				_grafo.connect_points(_nomes.find(n), _nomes.find(v))
 	_montar_salas()
 	_montar_portas()
 	_montar_luz()
@@ -117,8 +120,13 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- lugares e caminhos
 
+## Fora das paredes: a frente, os chalés, a mata atrás da casa.
+static func ao_ar_livre(p: Vector3) -> bool:
+	return p.z > 3.07 or p.x < -12.5 or p.x > 13.5 or p.z < -20.2 or (p.z < -14.2 and p.x < 7.2) or (p.z < -10.2 and p.x < 3.9)
+
+
 static func de(p: Vector3) -> String:
-	if p.z > 3.07:
+	if ao_ar_livre(p):
 		return "fora"
 	if p.x > 4.0 and p.z < -14.07:
 		return "maquinas"
@@ -136,7 +144,7 @@ func rota(origem: Vector3, destino: String) -> Array:
 	var perto := -1
 	var melhor := INF
 	for i in _nomes.size():
-		var q: Vector3 = CAMINHOS[_nomes[i]][0]
+		var q: Vector3 = _pontos[_nomes[i]][0]
 		if de(q) == de(origem) and q.distance_to(origem) < melhor:
 			melhor = q.distance_to(origem)
 			perto = i
@@ -150,7 +158,7 @@ func rota_ate(origem: Vector3, alvo: Vector3) -> Array:
 	var nome := ""
 	var melhor := INF
 	for n: String in _nomes:
-		var q: Vector3 = CAMINHOS[n][0]
+		var q: Vector3 = _pontos[n][0]
 		if de(q) == de(alvo) and q.distance_to(alvo) < melhor:
 			melhor = q.distance_to(alvo)
 			nome = n
@@ -1070,7 +1078,7 @@ func _process(delta: float) -> void:
 		if _miudos[s][0].visible != perto:
 			for n: Node3D in _miudos[s]:
 				n.visible = perto
-	var na_frente := aqui == "fora" and j.z < 40.0
+	var na_frente := aqui == "fora" and j.z < 40.0 and not Trilha.aqui(j)
 	mundo.recepcao.visible = vistos.has("recepcao") or na_frente
 	for q: Pessoa in mundo.pessoas.values():
 		var onde := de(q.position)

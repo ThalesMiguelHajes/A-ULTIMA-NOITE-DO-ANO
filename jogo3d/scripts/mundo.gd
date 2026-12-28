@@ -25,6 +25,7 @@ var comodos: Comodos
 var celular: Node
 var cenas: Cenas
 var noite1: Noite1
+var trilha := Trilha.new()
 var itens := {}                      # id -> {ponto: Callable, nome, verbo, usar, alcance, vale: Callable}
 var pessoas := {}
 var foco_id := ""
@@ -56,6 +57,8 @@ func _ready() -> void:
 	exterior.mundo = self
 	add_child(exterior)
 	_montar_pessoas()
+	trilha.mundo = self
+	add_child(trilha)
 
 	jogador.position = CARRO + Vector3(0, 0.1, 5)
 	add_child(jogador)
@@ -77,6 +80,7 @@ func _ready() -> void:
 	noite1.mundo = self
 	add_child(noite1)
 	noite1.montar()
+	trilha.montar_rotinas()
 
 	jogador.usar.connect(func(): if not largar() and foco_id != "": usar(foco_id))
 	jogador.passou.connect(ui.adiantar)
@@ -173,8 +177,9 @@ func situar_tudo() -> void:
 	recepcao.situar(Estado.hora())
 	comodos.situar(Estado.hora())
 	noite1.situar(Estado.hora())
+	trilha.situar(Estado.hora())
 	parar_chuva(false)
-	_dentro = 1.0 if jogador.global_position.z < 3.0 else 0.0
+	_dentro = 0.0 if Comodos.ao_ar_livre(jogador.global_position) else 1.0
 	_aplicar_clima(Estado.minuto)
 
 
@@ -184,6 +189,7 @@ func _minuto(m: int) -> void:
 	exterior.no_minuto(m)
 	recepcao.no_minuto(m)
 	comodos.no_minuto(m)
+	trilha.no_minuto(m)
 	if m == Estado.FIM - 1:
 		sons.para("chuva_interior")          # 23h58: silêncio absoluto
 		parar_chuva(true)
@@ -397,6 +403,7 @@ func _aplicar_clima(minuto: float) -> void:
 	_env.ambient_light_energy = lerpf(a[2], b[2], t) * lerpf(1.0, 0.5 if recepcao.energia else 1.15, _dentro)
 	_env.fog_density *= lerpf(1.0, 0.25, _dentro)
 	_ceu.light_energy = lerpf(a[4], b[4], t) * lerpf(1.0, 0.15, _dentro)
+	trilha.clima(_env, _ceu)
 
 
 func parar_chuva(sim: bool) -> void:
@@ -405,23 +412,24 @@ func parar_chuva(sim: bool) -> void:
 
 
 func coberto(p: Vector3) -> bool:
-	return p.z < 6.0 and p.x > -12.5 and p.x < 13.5
+	return p.z < 6.0 and p.x > -12.5 and p.x < 13.5 and (p.z > 3.0 or not Comodos.ao_ar_livre(p)) or Trilha.coberto(p)
 
 
 # ---------------------------------------------------------------- a cada quadro
 
 func _process(delta: float) -> void:
 	_t += delta
-	_dentro = move_toward(_dentro, 1.0 if jogador.global_position.z < 3.0 else 0.0, delta * 1.2)
+	_dentro = move_toward(_dentro, 0.0 if Comodos.ao_ar_livre(jogador.global_position) else 1.0, delta * 1.2)
 	_aplicar_clima(Estado.minuto)
 	var p := jogador.global_position
-	exterior.zona(p.z < 2.9, p.z > 60.0)
-	recepcao.zona(p.z < 9.0 and (Comodos.de(p) in ["recepcao", "fora"] or comodos.perto_do_vao("recepcao")))
+	exterior.zona(not Comodos.ao_ar_livre(p), p.z > 60.0)
+	exterior.visible = not trilha.longe_da_casa(p)
+	recepcao.zona(p.z < 9.0 and not Trilha.aqui(p) and (Comodos.de(p) in ["recepcao", "fora"] or comodos.perto_do_vao("recepcao")))
 	var dentro := coberto(p)
 	_chuva.global_position = p + Vector3(0, 7.5, 0)
 	if dentro:                                   # de dentro, a chuva cai lá fora
-		_chuva.global_position.z = 15.5
-	sons.volume("chuva_interior", 2.0 if p.z < 3.0 else (9.0 if dentro else 13.0))
+		_chuva.global_position.z = -44.5 if Trilha.coberto(p) else 15.5
+	sons.volume("chuva_interior", 2.0 if not Comodos.ao_ar_livre(p) else (9.0 if dentro else 13.0))
 	_lanterna.visible = celular != null and celular.get("lanterna_ligada") == true and jogando
 	if not jogando:
 		foco_id = ""

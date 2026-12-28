@@ -65,7 +65,7 @@ func _montar() -> void:
 	add_child(_estrada_longe)
 	_prolongar_estrada()
 	# fim do trecho 1: cerca e mata fechada
-	for w in [[Vector3(-14.95, 1, 21), Vector3(0.4, 4, 32)], [Vector3(14.95, 1, 21), Vector3(0.4, 4, 32)],
+	for w in [[Vector3(-14.95, 1, 21), Vector3(0.4, 4, 32)], [Vector3(14.95, 1, 23.5), Vector3(0.4, 4, 27)],
 		[Vector3(0, 1, 35.6), Vector3(36, 4, 0.4)], [Vector3(-13.7, 1, 7.2), Vector3(2.4, 4, 0.4)], [Vector3(14.3, 1, 7.2), Vector3(1.6, 4, 0.4)],
 		[Vector3(-12.6, 1, 6.6), Vector3(0.2, 4, 1.2)], [Vector3(13.6, 1, 6.6), Vector3(0.2, 4, 1.2)]]:
 		Pecas.colisao(self, w[0], w[1])

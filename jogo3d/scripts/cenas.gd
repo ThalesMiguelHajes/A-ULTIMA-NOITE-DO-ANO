@@ -19,6 +19,7 @@ var ativa := ""                      # id da cena que está rodando
 var corpos := {}                     # quem fala, quando não é a Pessoa do mundo (dentro do carro)
 var olha_livre := false              # no carro a cabeça é do jogador
 var acoes: Object                    # quem sabe fazer os "@ nome": Noite1
+var mais_acoes: Array = []           # e quem mais sabe: cada trecho do mapa cuida das suas
 
 var _tela := Control.new()
 var _vez := 0                        # muda quando a cena é cancelada
@@ -50,6 +51,19 @@ func _ready() -> void:
 	_tela.draw.connect(_desenhar)
 	add_child(_tela)
 	Estado.laco_mudou.connect(func(quem: String, n: int): _lembra = {"quem": quem, "n": n, "t": 3.2})
+
+
+## Junta outro arquivo de cenas ao roteiro.
+func juntar(caminho: String) -> void:
+	var r := Roteiro.ler(caminho)
+	for e in r.erros:
+		push_error("%s: %s" % [caminho.get_file(), e])
+	for id: String in r.ordem:
+		if roteiro.cenas.has(id):
+			push_error("%s: cena repetida: %s" % [caminho.get_file(), id])
+		roteiro.ordem.append(id)
+	roteiro.cenas.merge(r.cenas)
+	roteiro.erros.append_array(r.erros)
 
 
 # ---------------------------------------------------------------- rodar
@@ -152,7 +166,12 @@ func _passos(lista: Array, vez: int) -> String:
 				if Estado.dar(p["id"]):
 					mundo.sons.toca("ideia")
 			"laco": Estado.laco(p["quem"], p["n"])
-			"faz": await acoes.call("faz_" + p["nome"], p["args"])
+			"faz":
+				var quem := acoes
+				for x: Object in mais_acoes:
+					if x.has_method("faz_" + p["nome"]):
+						quem = x
+				await quem.call("faz_" + p["nome"], p["args"])
 			"se": r = await _passos(p["sim"] if Estado.vale(p["se"]) else p["nao"], vez)
 			"acao": r = await _passos(p["sim"] if await agir(p["lista"]) else p["nao"], vez)
 			"escolha": r = await _escolher(p, vez)
@@ -543,7 +562,7 @@ var _claro: OmniLight3D
 func _clarear(delta: float) -> void:
 	var j := mundo.jogador
 	var quer := 0.0
-	if ativa != "" and not olha_livre and not mundo.recepcao.energia and j.position.z < 3.4 and not mundo._lanterna.visible:
+	if ativa != "" and not olha_livre and not mundo.recepcao.energia and (j.position.z < 3.4 or not Comodos.ao_ar_livre(j.position)) and not mundo._lanterna.visible:
 		quer = 0.9
 	if _claro == null:
 		if quer == 0.0:

@@ -1,0 +1,123 @@
+# TRILHA, LAGO, ANTENA E OBRA. A mesma gramática de noite1.txt; as ações "tr_" estão em scripts/trilha.gd.
+# As duas cenas são da primeira noite. Kim sai da sala entre a foto e o jantar; Leroy, entre a tempestade e a árvore.
+
+== mauro-antena | mauro | 21h31-21h50 |
+@ olha mauro
+Mauro: Como é que chegou aqui?
+?
+- Pela trilha.
+	Mauro: De noite, com chuva. E eu achando que o doido era eu.
+	& mauro +1
+- A cerca estava aberta.
+	Mauro: Aberta porque eu tô aqui dentro. Quando eu saio, ela fecha.
+- O que é isso tudo?
+	Mauro: Meteorologia. É o que diz na placa, pelo menos.
+-~ (Olhar para o painel)
+	Mauro: Não encosta. Ele conta o tempo do jeito dele.
+Mauro: Eu só venho conferir se tá funcionando.
+? 9
+- E está?
+	Mauro: Tá. Ninguém paga a luz, ninguém liga, e tá.
+- Conferir para quem?
+	Mauro: Boa pergunta. Se descobrir, me liga.
+-~ (Não perguntar)
+Mauro: Volta pela luz da pousada. E antes de a chuva apertar mais, viu?
+! mauro-antena-ok
+
+== trilha-kim
+@ tr_kim chega
+Kim: {nome}. Espera aí.
+@ olha kim
+. Kim. Sem guarda-chuva, com a respiração curta de quem veio depressa.
+Kim: Vi você sair. A casa tem quatro cômodos quentes e você escolheu o mato.
+? 9
+- Quero ver o lago.
+	Kim: Com chuva, no escuro. Tá. Já ouvi motivo pior.
+	& kim +1
+- Você me seguiu?
+	Kim: Segui. Alguém aqui tem que saber contar até seis.
+	& kim +1
+- Eu tô bem, Kim. Pode voltar.
+	Kim: Toda pessoa que eu já fui buscar me disse isso.
+	& kim -1
+-~ (Dar de ombros)
+	Kim: Tudo bem. Não precisa explicar.
+@ olha -42 0.4 -25.6
+. O caminho atravessa um riacho por cima de uma árvore caída. A casca brilha de tão molhada.
+Kim: Isso aí tá sabão. Um de cada vez.
+? 10
+- Eu vou na frente.
+	@ tr_tronco eu meio
+	. No meio, a casca cede e o meu pé vai junto.
+	acao desliza-esq:1.5 desliza-dir:1.4 toque:1.2
+		certo
+			@ tr_tronco eu fim
+			. Braços abertos, sem respirar. Um pé. O outro. Terra.
+			Kim: Bonito. Não faz de novo.
+			& kim +1
+			! atravessou-tronco
+		errou
+			@ tr_tronco eu cai
+			. Água até a coxa. Tão fria que eu esqueço o nome das coisas.
+			Kim: Me dá a mão. Isso. Eu falei sabão, não falei?
+			! caiu-no-riacho
+			@ tr_tronco eu margem
+- Vai você.
+	@ tr_tronco kim meio
+	. Ele vai rápido, como quem já atravessou coisa pior. No meio, escorrega.
+	acao toque:1.2 segura:2
+		certo
+			. Pego a manga do casaco dele com as duas mãos. A costura estala e aguenta.
+			@ tr_tronco kim fim
+			Kim: Essa eu fico devendo.
+			& kim +2
+			! segurou-kim-tronco
+		errou
+			@ tr_tronco kim cai
+			. Ele cai em pé, com água até o joelho, e fica olhando para a própria bota.
+			Kim: Não conta pra Agnes.
+			@ tr_tronco kim fim
+- Melhor ninguém atravessar agora.
+	Kim: Olha só. Juízo. A Helena ia chorar de orgulho.
+	& kim +1
+-~ (Ficar olhando a água)
+	Kim: Ela não vai baixar porque você tá encarando.
+Kim: Sete e quarenta tem jantar. Vou voltar antes que a Helena monte uma busca.
+Kim: Se até lá você não aparecer, eu venho de novo. E venho bravo.
+@ tr_kim volta
+
+== trilha-leroy
+@ tr_leroy chega
+Leroy: Fala baixo.
+@ olha leroy
+. Leroy, em pé num andaime que ninguém pisa faz anos, com o ouvido virado para o tapume.
+Leroy: Tá ouvindo? Aí dentro. É uma nota só, comprida. Eu ouvi da varanda.
+? 9
+- Que nota?
+	Leroy: Si bemol. Um fio desafinada. Obra parada não canta.
+	& leroy +1
+- Desce daí, Leroy.
+	Leroy: Já desço. Só quero saber de onde sai.
+- Não ouço nada.
+	Leroy: Então chega mais perto. E não encosta no ferro.
+-~ (Escutar)
+	. Chuva na chapa, chuva na folha. E embaixo disso, bem fraco, um zumbido que não para para respirar.
+	& leroy +1
+. A tábua debaixo dele escorrega um palmo para fora do ferro.
+Leroy: Opa.
+@ tr_leroy escorrega
+acao toque:1.3 segura:2.2 repete:4:9
+	certo
+		@ tr_leroy desce
+		. Seguro a perna dele, depois o cinto, depois ele inteiro. A tábua cai do outro lado e faz um barulhão.
+		Leroy: Cara. Se eu quebro a mão, acabou a guitarra. Obrigado mesmo.
+		& leroy +2
+		! segurou-leroy
+	errou
+		@ tr_leroy cai
+		. Ele cai sentado no barro, com a mão esquerda no alto, como quem salva um copo.
+		Leroy: A mão tá boa. O resto a gente vê amanhã.
+		! leroy-caiu
+. O zumbido parou. Nenhum de nós dois fala nada sobre isso.
+Leroy: Vou voltar. Vem também, isso aqui não é lugar de ficar.
+@ tr_leroy volta
