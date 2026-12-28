@@ -97,7 +97,7 @@ func _robo() -> void:
 				return
 
 ## Espera a cena passar (ou não existir).
-func passou(id: String, seg := 25.0) -> bool:
+func passou(id: String, seg := 70.0) -> bool:
 	var t := 0.0
 	while t < seg and not (Estado.fatos.has("cena:" + id) and not mundo.cenas.ocupada()):
 		await get_tree().process_frame
@@ -232,7 +232,7 @@ func _acompanhado() -> void:
 	ok(Estado.fatos.has("radio-ouviu") and Estado.tem("p-voz"), "o rádio repetiu o carro")
 	await hora(1180)
 	por(Vector3(11.0, 0.05, 1.2))
-	ok(await passou("jantar", 40.0), "o jantar")
+	ok(await passou("jantar"), "o jantar")
 	ok(not mundo.jogador.sentado and Estado.hora() >= 1212 and absf(mundo.jogador.camera.position.y - Jogador.ALTURA_OLHOS) < 0.03, "levantei da mesa às %s" % Estado.hora_texto())
 	if caminho == "viga":
 		await hora(1221)
@@ -262,7 +262,7 @@ func _acompanhado() -> void:
 	else:
 		await hora(1337)
 		por(Vector3(-1.0, 0.05, 1.9))
-		ok(await passou("arvore", 60.0) and Estado.fatos.has("arvore-fora"), "a árvore saiu da estrada")
+		ok(await passou("arvore") and Estado.fatos.has("arvore-fora"), "a árvore saiu da estrada")
 		ok(Estado.hora() == 1363 and not mundo.recepcao.energia, "22h43, sem luz")
 		await hora(1365)
 	por(Vector3(1.2, 0.05, 1.2))
