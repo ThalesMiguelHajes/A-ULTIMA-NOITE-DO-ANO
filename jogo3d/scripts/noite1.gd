@@ -4,37 +4,79 @@ extends Node
 ## Só vale enquanto ainda veem você. Da segunda noite em diante, o mundo volta a ser o de quem ninguém enxerga.
 
 const AMIGOS := ["kaio", "leroy", "caio", "agnes", "kim"]
-const APRESENTA := {"livia": "Moça do casaco amarelo", "beatriz": "Moça do balcão", "osvaldo": "Senhor de poncho", "mauro": "Homem do rádio", "helena": "Helena", "gustavo": "Gustavo"}
+const APRESENTA := {"livia": "Moça do crachá torto", "beatriz": "Moça do computador", "osvaldo": "Senhor de poncho", "mauro": "Homem do rádio", "helena": "Helena", "gustavo": "Gustavo"}
 const NOMES := {"livia": "Lívia"}
-## Quando a pessoa não tem conversa para aquela hora.
+## Quando a pessoa não tem conversa para aquela hora: [até que minuto, falas]. Festa, tempestade (21h30), escuro (22h43).
 const DE_PASSAGEM := {
-	"kim": ["Depois a gente conversa."], "agnes": ["Oi, {nome}."], "caio": ["Tá com fome? Eu tô."], "leroy": ["Hum."], "kaio": ["Só um minuto. Tô contando uma coisa."],
-	"livia": ["Já falo com você!", "Desculpa, tô com as mãos cheias."], "beatriz": ["Agora não."], "osvaldo": ["Ô, tempo."], "mauro": ["Tô ocupado."],
-	"helena": ["Aproveita a festa!"], "gustavo": ["Eu te vi olhando pra mesa de sinuca."]}
+	"kim": [
+		[1290, ["Se a Helena perguntar, eu tô me divertindo.", "Vai lá. Eu fico de olho na porta. Costume.", "Já comeu? O Caio tá de olho na sua parte."]],
+		[1363, ["Daqui eu vejo quem entra e quem sai.", "Tô contando a chuva. Brincadeira. Tô contando a gente."]],
+		[1440, ["Não some da minha vista, tá?", "Se você vir alguma coisa estranha, fala comigo primeiro."]]],
+	"agnes": [
+		[1290, ["{nome}! Volta aqui depois. Eu tenho fofoca.", "Se alguém falar de trabalho, me avisa que eu cobro multa.", "Eu tô ótima. Por quê? Tô com cara de quê?"]],
+		[1363, ["Fica perto do fogo. Esse vento entra por tudo que é fresta.", "Não foi nada. Esta casa range, só isso."]],
+		[1440, ["Fica onde eu te vejo, {nome}.", "Tá frio, né? Diz que é só frio."]]],
+	"leroy": [
+		[1290, ["Com esta umidade a guitarra não segura afinação.", "Tô bem. A minha cara é esta mesmo.", "Depois eu toco. Se pedirem sertanejo, eu volto a pé."]],
+		[1363, ["Esse trovão foi em ré. Dá pra usar.", "A Agnes tá com frio e não vai admitir."]],
+		[1440, ["Tô encharcado. A guitarra tá seca. Deu tudo certo.", "Fica perto da Agnes. Ela se faz de forte."]]],
+	"caio": [
+		[1290, ["Tá com fome? Eu tô. Eu sempre tô.", "Vem cá, me dá um abraço. Pronto. Pode ir.", "Achei um pinhão no bolso. Quer?"]],
+		[1363, ["Tô com dó de quem tá na estrada agora.", "Trouxe casaco? Eu tenho dois. Eu sempre trago dois."]],
+		[1440, ["Dá a mão aqui. Não é medo, é pra eu não pisar em você.", "Ninguém anda por aí sem companhia, combinado?"]]],
+	"kaio": [
+		[1290, ["Só um minuto. Tô contando uma coisa.", "Onze graus lá fora, vinte e três perto da lareira. Eu medi.", "O café daqui é bom. O meu é melhor, mas o daqui é bom."]],
+		[1363, ["Quatro segundos entre o raio e o trovão. Um quilômetro e pouco.", "Tem goteira em três lugares. Por enquanto."]],
+		[1440, ["Economiza a bateria do celular. Eu tô em quarenta por cento.", "Escuta. …Não. Era a chuva."]]],
+	"livia": [
+		[1290, ["Já falo com você! Deixa eu só não derrubar nada.", "Toalha? Cobertor? Chocolate quente? Eu trago os três.", "Vocês são os hóspedes mais legais do mês. Não conta pros outros."]],
+		[1363, ["Eu gosto de chuva. Eu não gosto é de tro… ai.", "Se a luz cair, tem vela no salão. Muita vela."]],
+		[1440, ["Fala baixinho, que eu quero ouvir se o Mauro responde.", "Não é medo. Eu falo muito assim mesmo."]]],
+	"beatriz": [
+		[1290, ["Agora não. Qualquer coisa, a Lívia resolve. Ou tenta.", "Toalha, segunda gaveta. Cobertor, em cima do armário. Mais alguma coisa?"]],
+		[1363, ["A previsão era de chuva fraca.", "Que horas são no seu celular? …Tá. Era só pra conferir."]],
+		[1440, ["Fica aqui dentro. Todo mundo. É só isso que eu peço.", "Não me diz que horas são."]]],
+	"osvaldo": [
+		[1290, ["Ô, tempo. Faz trinta anos que eu digo que amanhã abre.", "Se vir o Tico, não dá comida. Ele já jantou, e vai dizer que não."]],
+		[1363, ["Já vi chuva pior. Teve um ano que o portão foi parar no lago.", "Araucária é bicho quieto. Só avisa que vai cair quando já caiu."]],
+		[1440, ["Lampião eu tenho. O que eu não acho é o querosene.", "Vou dar mais cinco minutos pro Mauro. Ele não gosta que apressem."]]],
+	"mauro": [                            # às 22h43 ele some
+		[1290, ["Tô trabalhando. Alguém aqui tem que trabalhar.", "Se a luz piscar, não fui eu. Se voltar, fui."]],
+		[1440, ["Agora não. Tô ouvindo uma coisa.", "Se a luz cair, espera. Eu sempre religo."]]],
+	"helena": [
+		[1290, ["Já viu a programação? Tá no quadro do salão. Eu fiz moldura.", "Se alguém abrir um notebook, me avisa. Eu confisco.", "Come, descansa e aparece nas fotos. São só três regras."]],
+		[1363, ["Vim respirar um pouco. Já volto a mandar em todo mundo.", "Esta chuva não tava na programação."]],
+		[1440, ["Cobertor, lareira, todo mundo na sala. Ainda é festa.", "Eu conto vocês de cinco em cinco minutos. Não estraga a minha conta."]]],
+	"gustavo": [
+		[1290, ["Fica aí. Tô juntando público pra próxima piada.", "Você ri das minhas piadas. Eu reparei. Continua."]],
+		[1363, ["Bonita, a chuva. Eu ia falar outra coisa, mas olha que bonita.", "Vai entrando, tá frio. Eu já vou. Já, já."]],
+		[1440, ["Quem apagou a luz perde ponto.", "Eu tinha uma piada pra esta hora. Esqueci."]]],
+}
 
 ## O diagrama do fim: [hora, momento, [[condição, o que aconteceu]…]]. Vale a primeira condição verdadeira.
 const FLUXO := [
-	["17h40", "No carro", [["isqueiro-salvo !isqueiro-achado", "Você pegou o isqueiro de Kim"], ["isqueiro-achado", "Você voltou para buscar o isqueiro"], ["cena:carro", "O isqueiro ficou embaixo do banco"]]],
-	["17h43", "A caixa", [["tacas-salvas", "As taças se salvaram"], ["cena:tacas", "As taças quebraram na sua frente"], ["", "Você não estava lá"]]],
-	["17h50", "Check-in", [["disse-contabilidade", "Contabilidade"], ["disse-problemas", "Encanadores"], ["disse-segredo", "Melhor não saber"], ["cena:checkin", "Caio respondeu por você"], ["", "Ninguém perguntou"]]],
-	["18h30", "Sinuca", [["venceu-sinuca", "Você ganhou de Gustavo"], ["largou-sinuca", "Você largou a partida"], ["perdeu-sinuca", "Gustavo continua invicto"], ["", "Você não jogou"]]],
-	["18h50", "A foto", [["foto-kim", "Ao lado de Kim"], ["foto-meio", "No meio de todos"], ["foto-tirou", "Você tirou a foto"], ["foto-ponta", "Na ponta da fila"], ["", "Tiraram sem você"]]],
-	["19h15", "O rádio", [["radio-cinco", "Você ouviu até o fim"], ["radio-ouviu", "O rádio repetiu o carro"], ["cena:radio", "A voz se perdeu"], ["", "Mauro procurou sem você"]]],
-	["19h40", "O jantar", [["lembranca-aqui", "\"Vir pra cá com vocês\""], ["lembranca-isqueiro", "O isqueiro"], ["lembranca-nenhuma", "Nenhuma lembrança"], ["cena:jantar", "Um brinde"], ["", "Um lugar vazio na mesa"]]],
-	["20h15", "O medidor", [["mauro-baixo", "\"Só se for por baixo\""], ["cena:maquinas-mauro", "Você viu o disco girar"], ["", "Mauro foi sem ninguém"]]],
+	["17h40", "No carro", [["isqueiro-salvo !isqueiro-achado", "Você pegou o isqueiro do Kim"], ["isqueiro-achado", "Você voltou para buscar o isqueiro"], ["cena:carro", "O isqueiro ficou embaixo do banco"]]],
+	["17h43", "A caixa de taças", [["tacas-salvas", "Você segurou a caixa"], ["cena:tacas", "As taças quebraram na sua frente"], ["", "A caixa caiu longe de você"]]],
+	["17h50", "Check-in", [["disse-contabilidade", "Vocês viraram contadores"], ["disse-problemas", "Vocês viraram encanadores"], ["disse-segredo", "Vocês viraram um mistério"], ["cena:checkin", "Caio disse que eram eventos"], ["", "Ninguém perguntou"]]],
+	["18h30", "Sinuca", [["venceu-sinuca", "Você ganhou do Gustavo"], ["largou-sinuca", "Você largou o taco no meio"], ["perdeu-sinuca", "Gustavo continua invicto"], ["", "Você não jogou"]]],
+	["18h50", "A foto", [["foto-kim", "Do lado do Kim"], ["foto-meio", "No meio de todo mundo"], ["foto-tirou", "Atrás da câmera"], ["foto-ponta", "Na ponta da fila"], ["", "Tiraram sem você"]]],
+	["19h15", "O rádio", [["radio-cinco", "Você ouviu até a última voz"], ["radio-ouviu", "O rádio repetiu a conversa do carro"], ["cena:radio", "A voz se perdeu no chiado"], ["", "Mauro ficou procurando sem você"]]],
+	["19h40", "O jantar", [["lembranca-aqui", "A sua lembrança era esta viagem"], ["lembranca-isqueiro", "A sua lembrança era o isqueiro"], ["lembranca-nenhuma", "Você não achou lembrança nenhuma"], ["cena:jantar", "Você só levantou a taça"], ["", "O seu lugar ficou vazio"]]],
+	["20h15", "O medidor", [["mauro-baixo", "Mauro desconfiou do chão"], ["cena:maquinas-mauro", "Você viu o disco girar à toa"], ["", "Mauro foi sem ninguém"]]],
 	["20h30", "Amigo secreto", [["ganhou-caneca", "Uma caneca com o seu nome"], ["", "O seu presente ficou na caixa"]]],
-	["21h07", "A ligação", [["atendeu", "Você atendeu"], ["", "Você não atendeu"]]],
-	["22h04", "Mauro desce", [["cena:mauro-embaixo", "Você desceu com ele"], ["tem-radio", "Ele te deu um rádio"], ["kaio-foi", "Kaio foi junto"], ["", "Ele desceu sem ninguém"]]],
-	["22h17", "A árvore", [["arvore-fora", "A estrada foi liberada"], ["foi-arvore", "O tronco não saiu"], ["", "A estrada ficou fechada"]]],
-	["22h43", "Sem energia", [["contou-ligacao", "Você contou da ligação"], ["foi-com-livia", "Você foi com Lívia"], ["foi-no-lugar", "Você foi no lugar dela"], ["livia-fica", "Lívia ficou na recepção"], ["", "Lívia foi procurar Mauro"]]],
-	["23h10", "A decisão", [["plano-sair", "Ir embora"], ["plano-procurar", "Procurar Mauro"], ["plano-junto", "Ninguém se separa"], ["", "Ninguém decidiu"]]],
-	["23h59", "O fim", [["final-estrada", "A estrada volta para o portão"], ["salvou-livia", "Você tirou Lívia de baixo da viga"], ["perdeu-livia", "A viga"], ["mao-kim", "A mão de Kim"], ["final-juntos", "Todos na sala"], ["final-so", "Ninguém por perto"]]],
+	["21h07", "A ligação", [["atendeu", "\"Não deixa ela ir lá atrás\""], ["", "Você não atendeu"]]],
+	["22h04", "Mauro lá atrás", [["cena:mauro-embaixo", "Você viu o que ele foi fazer"], ["tem-radio", "Ele te deu um rádio"], ["kaio-foi", "Kaio foi junto"], ["", "Ele foi sem ninguém"]]],
+	["22h17", "A árvore", [["arvore-fora", "Vocês abriram a estrada"], ["foi-arvore", "O tronco não saiu do lugar"], ["", "A estrada ficou fechada"]]],
+	["22h43", "Sem energia", [["contou-ligacao", "Você contou da ligação"], ["foi-com-livia", "Você foi com a Lívia"], ["foi-no-lugar", "Você foi no lugar da Lívia"], ["livia-fica", "Lívia ficou na recepção"], ["", "Lívia foi procurar o Mauro"]]],
+	["23h10", "A decisão", [["plano-sair", "Ir embora"], ["plano-procurar", "Procurar o Mauro"], ["plano-junto", "Todo mundo na sala"], ["", "Ninguém decidiu"]]],
+	["23h59", "O fim", [["final-estrada", "A estrada voltou para o portão"], ["salvou-livia", "Você tirou a Lívia de baixo da viga"], ["perdeu-livia", "A viga caiu na Lívia"], ["mao-kim", "Você segurou a mão do Kim"], ["final-juntos", "Todo mundo na sala"], ["final-so", "Ninguém por perto"]]],
 ]
 
 var mundo: Mundo
 var carro: Abertura                  # enquanto estamos nele
 var _arvore: Node3D
 var _seguindo: Pessoa
+var _passou := {}                    # pessoa -> quantas falas de passagem ela já disse
 var _desde := 0.0
 var _coracao := AudioStreamPlayer.new()
 var _sombra: Sprite3D
@@ -74,9 +116,15 @@ func conversar(id: String) -> void:
 	if c != "":
 		mundo.cenas.rodar(c)
 		return
-	var l: Array = DE_PASSAGEM[id]
+	var l: Array = []
+	for fase: Array in DE_PASSAGEM[id]:
+		l = fase[1]
+		if Estado.hora() < fase[0]:
+			break
+	var vez: int = _passou.get(id, -1) + 1       # uma fala de cada vez, sem repetir a última
+	_passou[id] = vez
 	mundo.pessoas[id].olhar(mundo.jogador.camera.global_position, 3.0)
-	mundo.ui.falar([{"quem": NOMES.get(id, id.capitalize()), "texto": str(l[Estado.hora() % l.size()]).replace("{nome}", Estado.nome)}])
+	mundo.ui.falar([{"quem": NOMES.get(id, id.capitalize()), "texto": str(l[vez % l.size()]).replace("{nome}", Estado.nome)}])
 
 
 # ---------------------------------------------------------------- quando cada cena começa
@@ -151,21 +199,21 @@ func _minuto(m: int) -> void:
 	if not vale():
 		return
 	match m:
-		1105: _recado("Helena: SINUCA! O Gustavo tá insuportável, alguém ganha dele por favor")
-		1126: _recado("Helena: Foto na sala de estar em 3 minutos. Todo mundo!!")
+		1105: _recado("Helena: SINUCA!! Sala de jogos! O Gustavo tá insuportável, alguém vem ganhar dele por favor")
+		1126: _recado("Helena: Foto na sala de estar em 3 min. TODO MUNDO. Kim, eu sei que você leu")
 		1136:
 			if not Estado.fatos.has("cena:foto"):
 				Estado.fato("foto-sem")
 				mundo.comodos._tirar_foto()
 				mundo.comodos._polaroide.visible = true
-				_recado("Helena: Tiramos a foto. Esperamos um pouquinho, juro")
-		1148: _recado("Kaio: Tô na varanda com o Mauro. O rádio dele tá falando")
-		1174: _recado("Helena: Jantar na mesa!! Tem pinhão")
-		1228: _recado("Helena: Amigo secreto na sala. Tragam o coração")
-		1291: _recado("Caio: Que chuva é essa")
+				_recado("Helena: %s, tiramos a foto sem você!! A gente esperou, juro. Deixei na mesinha da sala" % Estado.nome)
+		1148: _recado("Kaio: Tô na varanda com o Mauro. O rádio dele tá falando. Não é modo de dizer. Vem ouvir.")
+		1174: _recado("Helena: Jantar na mesa!! Quem chegar depois do Caio não come")
+		1228: _recado("Helena: Amigo secreto na sala de estar! Vai ter discurso, já aviso")
+		1291: _recado("Caio: gente que chuva é essa?? alguém fechou o vidro do carro")
 		1390:
 			if not Estado.fatos.has("cena:conselho"):
-				_recado("Kim: Cadê você? A gente tá na recepção.")
+				_recado("Kim: Onde você tá? Todo mundo na recepção. Vem.")
 
 
 func _recado(t: String) -> void:
@@ -340,7 +388,7 @@ func faz_segue(a: Array) -> void:
 
 
 func faz_carro_espera(_a: Array) -> void:
-	_recado("Kim: Tô no carro com o motor ligado. Vem.")
+	_recado("Kim: No carro. Motor ligado. Só falta você.")
 
 
 # ---- no carro

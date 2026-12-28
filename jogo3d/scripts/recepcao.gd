@@ -118,38 +118,51 @@ func _montar_objetos() -> void:
 	var m := mundo
 	m.registrar("relogio", Vector3(0.4, 2.15, -2.8), "Relógio", "Olhar", func():
 		m.jogador.olhar_de_perto(Vector3(0.4, 2.2, -2.8), 32.0, 2.6)
-		m.pensa("Marca %s. Sete minutos a menos que o meu celular." % Estado.hora_texto(7).replace(":", "h"), "p-relogio"))
+		if Estado.hora() >= 1411:                # 23h31: os ponteiros enlouquecem
+			m.pensa("Sete minutos de atraso a noite inteira. Agora os ponteiros vão e voltam, sem achar a hora.", "p-relogio")
+		else:
+			m.pensa("Ele diz %s. O meu celular diz %s. Sete minutos, cravados." % [Estado.hora_texto(7).replace(":", "h"), Estado.hora_texto().replace(":", "h")], "p-relogio"))
 	m.registrar("computador", Vector3(1.25, BASE + 0.27, -1.2), "Computador", "Olhar", func():
 		if m.jogador.position.z > -1.1:
-			m.pensa("Daqui só vejo as costas do monitor.")
+			m.pensa("Daqui eu só vejo a nuca do monitor. A tela é para quem fica atrás do balcão.")
 		elif not energia:
-			m.pensa("Apagado.")
+			m.pensa("Sem luz, a agenda do ano inteiro é um vidro preto.")
 		else:
 			m.jogador.olhar_de_perto(Vector3(1.25, BASE + 0.27, -1.2), 34.0, 2.6)
-			m.pensa("%s. Sexta, dezenove de dezembro." % Estado.hora_texto().replace(":", "h"), "p-computador"))
+			m.pensa("%s, hora certa. Aperto o dia seguinte e a agenda volta para hoje: 19 de dezembro, 17h40." % Estado.hora_texto().replace(":", "h"), "p-computador"))
 	m.registrar("telefone", Vector3(-0.85, BASE + 0.1, -1.05), "Telefone", "Tocar", _usar_telefone)
 	m.registrar("luminaria", Vector3(-0.35, BASE + 0.3, -1.1), "Luminária", "Tocar", func():
 		if Noite1.vale():
-			m.pensa("Quente. A luz treme um pouco quando eu chego perto.")
+			m.pensa("Quente. Quando eu chego perto, a luz treme, como quem leva um susto." if energia else "Aperto o interruptor assim mesmo. Duas vezes. Vai que.")
 		else:
 			falhar_luz())
-	m.registrar("livro", Vector3(0.35, BASE + 0.05, -1.0), "Livro de hóspedes", "Ler", func(): m.pensa("Nomes e assinaturas. A data é sempre a mesma.", "p-livro"))
-	m.registrar("caneca", Vector3(1.85, BASE + 0.06, -1.1), "Caneca", "Ler", func(): m.pensa("\"Hoje vai ser um bom dia.\"", "p-caneca"))
+	m.registrar("livro", Vector3(0.35, BASE + 0.05, -1.0), "Livro de hóspedes", "Ler", func(): m.pensa("19 de dezembro em todas as linhas. E são cinco assinaturas só, se repetindo. Nenhuma é minha.", "p-livro"))
+	m.registrar("caneca", Vector3(1.85, BASE + 0.06, -1.1), "Caneca", "Ler", func():
+		if Estado.hora() < 1140:
+			m.pensa("\"Hoje vai ser um bom dia.\" O café está quente, e ninguém está bebendo.", "p-caneca")
+		else:
+			m.pensa("\"Hoje vai ser um bom dia.\" São %s e o café ainda queima a mão." % Estado.hora_texto().replace(":", "h"), "p-caneca"))
 	m.registrar("sineta", Vector3(0.78, BASE + 0.05, -0.92), "Sineta", "Tocar", func():
 		if Noite1.vale():
 			m.sons.toca("ligar_ok")
-			m.ui.falar([{"quem": "Beatriz", "texto": "Eu já te vi."}] if Comodos.de(m.pessoas["beatriz"].position) == "recepcao" else [{"quem": "", "texto": "Ninguém."}])
+			var aqui := func(id: String) -> bool: return m.pessoas[id].visible and Comodos.de(m.pessoas[id].position) == "recepcao"
+			if aqui.call("beatriz"):
+				m.ui.falar([{"quem": "Beatriz", "texto": "Eu tô a um metro de você."}])
+			elif aqui.call("livia"):
+				m.ui.falar([{"quem": "Lívia", "texto": "Eu! Sou eu! Ninguém nunca toca a sineta!"}])
+			else:
+				m.pensa("Toquei. Ninguém veio. A sineta fez a parte dela.")
 		else:
-			m.pensa("Afunda, mas não faz som nenhum.", "p-sineta"))
+			m.pensa("Afunda até o fim e não sai som nenhum. Numa sineta não tem o que quebrar.", "p-sineta"))
 	m.registrar("cartao", Vector3(-0.02, BASE + 0.05, -0.88), "Cartão da pousada", "Pegar", func():
-		m.pensa("Beatriz. Tem um número de celular." if Estado.dar("beatriz") else "Já tenho esse número."))
-	m.registrar("chaves", Vector3(1.75, 1.65, -2.95), "Quadro de chaves", "Olhar", func(): m.pensa("Ganchos de um a seis. O seis está vazio.", "p-chaves"))
-	m.registrar("mapa", Vector3(3.95, 1.55, 0.2), "Mapa da região", "Olhar", func(): m.pensa("Colaram uma etiqueta perto do lago.", "p-etiqueta"), 2.2)
+		m.pensa("Beatriz, recepção. Tem o celular dela. Guardei o número." if Estado.dar("beatriz") else "O cartão da Beatriz. Esse número eu já guardei."))
+	m.registrar("chaves", Vector3(1.75, 1.65, -2.95), "Quadro de chaves", "Olhar", func(): m.pensa("Seis ganchos, cinco chaves. Falta a do 06, o da \"infiltração\"." if Estado.fatos.has("livia-seis") or Estado.fatos.has("beatriz-seis") else "Seis ganchos, cinco chaves. A que falta é a do chalé 06.", "p-chaves"))
+	m.registrar("mapa", Vector3(3.95, 1.55, 0.2), "Mapa da região", "Olhar", func(): m.pensa("A trilha passa pelo lago e acaba embaixo de uma etiqueta. Alguém tapou o que vinha depois.", "p-etiqueta"), 2.2)
 	m.registrar("gaveta", Vector3(0.9, 0.75, -1.45), "Achados e perdidos", "Abrir", func():
 		if Estado.dar("lanterna"):
-			m.pensa("Guarda-chuva, óculos… e uma bateria do meu modelo. A lanterna do celular voltou.")
+			m.pensa("Guarda-chuva, óculos… e uma bateria que serve no meu celular. A lanterna voltou.")
 		else:
-			m.pensa("Guarda-chuva, óculos, um chaveiro antigo.")
+			m.pensa("Guarda-chuva, óculos, um chaveiro velho. Ninguém volta por causa de um guarda-chuva.")
 		, 1.5, func(): return m.jogador.position.z < -1.2)
 	m.registrar("tomada", Vector3(3.97, 0.35, -1.35), "Tomada", "Carregar", func():
 		Estado.salvar("recepcao")
@@ -159,9 +172,9 @@ func _montar_objetos() -> void:
 			m.noite1.conversar("beatriz")
 			return
 		if Comodos.de(m.pessoas["beatriz"].position) == "recepcao":
-			m.pensa("Ela continua digitando. Nem levantou a cabeça.", "p-invisivel")
+			m.pensa("Falei na cara dela. Ela continuou digitando, sem errar uma tecla." if energia else "Falei na cara dela, no escuro. Ela só olhou o relógio do pulso.", "p-invisivel")
 		else:
-			m.pensa("Ela confere o relógio do pulso. De novo.")
+			m.pensa("Ela confere o relógio do pulso. Conferiu agora há pouco. Confere de novo.")
 		, 2.3, func(): return m.pessoas["beatriz"].visible)
 	m.registrar("porta", func(): return m.ponto_na_porta(Vector3(-2.2, 1.05, 3.07), Vector3.BACK), "Porta", "Abrir", func(): _porta_pedida = 4.0, 1.7, func(): return not porta_aberta)
 
@@ -308,7 +321,7 @@ func _process(delta: float) -> void:
 func falhar_luz(sozinha := false) -> void:
 	if not energia:
 		if not sozinha:
-			mundo.pensa("Nada. Sem energia.")
+			mundo.pensa("Encostei e nada aconteceu. Sem energia na casa, eu e a luminária somos dois enfeites.")
 		return
 	mundo.sons.toca("luminaria_falha")
 	var tw := create_tween()
@@ -325,12 +338,12 @@ func falhar_luz(sozinha := false) -> void:
 	var b: Pessoa = mundo.pessoas["beatriz"]
 	if not b.visible or Comodos.de(b.position) != "recepcao":
 		if not sozinha:
-			mundo.pensa("Um formigamento nos dedos. E a luz falhou.")
+			mundo.pensa("Os meus dedos formigam e a lâmpada falha. Nessa ordem.")
 		return
 	b.olhar(Vector3(-0.35, 1.4, -1.1), 4.5)
 	if not sozinha:
 		await get_tree().create_timer(1.8).timeout
-		mundo.ui.falar([{"quem": "Beatriz", "texto": "Hm?"}])
+		mundo.ui.falar([{"quem": "Beatriz", "texto": "De novo essa luminária."}])
 		if Estado.dar("p-faisca"):
 			mundo.sons.toca("ideia")
 
@@ -341,14 +354,14 @@ func _usar_telefone() -> void:
 		return
 	if Noite1.vale():
 		mundo.sons.toca("telefone_atende")
-		mundo.pensa("Sem linha. Só um chiado, e alguém respirando no ritmo da minha respiração." if energia else "Mudo.")
+		mundo.pensa("Sem linha. Só chiado, e uma respiração que para quando eu prendo a minha." if energia else "Mudo. Nem o chiado.")
 		return
 	if not energia:
-		mundo.pensa("Mudo.")
+		mundo.pensa("Mudo. Sem energia, ele também não me sente.")
 		return
 	mundo.sons.toca("telefone_toque")
 	if not b.visible or b.andando() or Comodos.de(b.position) != "recepcao":
-		mundo.pensa("Fui eu que fiz ele tocar.")
+		mundo.pensa("Encostei e ele tocou. Ninguém veio atender.")
 		return
 	_em_cena = true
 	b.ocupada = true
@@ -366,7 +379,7 @@ func _usar_telefone() -> void:
 	if fone:
 		fone.visible = false
 	mundo.ui.falar([{"quem": "Beatriz", "texto": "Pousada Vale do Cedro, boa noite." if Estado.hora() >= 1080 else "Pousada Vale do Cedro, boa tarde."},
-		{"quem": "Beatriz", "texto": "Alô?"}, {"quem": "Beatriz", "texto": "…De novo, não."}])
+		{"quem": "Beatriz", "texto": "Alô?"}, {"quem": "Beatriz", "texto": "…De novo isso."}])
 	await get_tree().create_timer(8.0).timeout
 	mundo.sons.para("telefone_chiado")
 	mundo.sons.toca("telefone_desliga")

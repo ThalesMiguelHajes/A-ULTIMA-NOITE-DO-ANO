@@ -455,11 +455,17 @@ func _registrar() -> void:
 			func(): return not portas[id]["aberta"])
 
 	# sala de estar
-	m.registrar("lareira", Vector3(-8.2, 0.45, -3.3), "Lareira", "Olhar", func(): m.pensa("Entre as cinzas, um pedaço de papel que não queimou inteiro. Dá para ler: PÊNDULO.", "p-lareira"), 1.9)
-	m.registrar("manual", Vector3(-10.89, 1.4, -3.6), "Livro na estante", "Ler", func(): m.pensa("Manual de eletrônica. As margens estão cheias de frequências e horários, a lápis.", "p-manual"))
+	m.registrar("lareira", Vector3(-8.2, 0.45, -3.3), "Lareira", "Olhar", func(): m.pensa("Alguém queimou papel aqui e não esperou acabar. Sobrou uma palavra: PÊNDULO.", "p-lareira"), 1.9)
+	m.registrar("manual", Vector3(-10.89, 1.4, -3.6), "Livro na estante", "Ler", func(): m.pensa("Um manual de eletrônica no meio dos romances. As margens estão cheias de frequências e horários, a lápis.", "p-manual"))
 	m.registrar("sofa", Vector3(-7.95, 0.5, 0.25), "Sofá", "Olhar", _olhar_sofa, 1.9)
-	m.registrar("molduras", Vector3(-4.2, 1.6, 2.1), "Fotografias", "Olhar", func(): m.pensa("A pousada sendo construída. Numa delas, uma porta de metal no barranco. Na seguinte, a porta sumiu atrás dos tijolos.", "p-molduras"))
-	m.registrar("janela", Vector3(-12.2, 1.5, -0.3), "Janela", "Olhar", func(): m.pensa("O lago deve estar lá, atrás da neblina. No vidro aparece a sala inteira. Menos eu." if Estado.noites > 0 else "O lago deve estar lá, atrás da neblina. O meu reflexo demora um segundo a mais para se mexer."), 2.0)
+	m.registrar("molduras", Vector3(-4.2, 1.6, 2.1), "Fotografias", "Olhar", func(): m.pensa("Na foto da obra tem uma porta de metal no barranco. Na da casa pronta, tem tijolo no lugar.", "p-molduras"))
+	m.registrar("janela", Vector3(-12.2, 1.5, -0.3), "Janela", "Olhar", func():
+		if Estado.noites > 0:
+			m.pensa("O vidro mostra o sofá, a estante, o fogo. Só não mostra quem está olhando.")
+		elif Estado.hora() < 1160:
+			m.pensa("O lago deve estar atrás da neblina. No vidro, o meu reflexo para um segundo depois de mim.")
+		else:
+			m.pensa("De noite o vidro vira espelho. O meu reflexo para um segundo depois de mim."), 2.0)
 	m.registrar("presentes", Vector3(-9.95, 0.35, 2.45), "Presentes", "Olhar", func(): _olhar_presentes())
 	m.registrar("tv", Vector3(-4.6, 0.85, -2.2), "Televisão", "Tocar", _ligar_tv)
 	m.registrar("radio", Vector3(-8.55, 0.72, 2.6), "Rádio", "Tocar", _ligar_radio)
@@ -469,36 +475,43 @@ func _registrar() -> void:
 	# salão
 	m.registrar("mesa", Vector3(8.7, 0.85, -0.5), "Mesa posta", "Olhar", func():
 		if Estado.noites > 0:
-			m.pensa("Nove pratos. Da outra vez eram oito.", "p-nove")
+			m.pensa("Nove pratos. Na primeira noite eram oito, contando o meu.", "p-nove")
+		elif Estado.hora() < 1178:
+			m.pensa("Oito pratos, oito taças, tudo na mesma distância. Dá medo de sentar e estragar.")
+		elif Estado.hora() < 1230 and not Estado.fatos.has("cena:jantar"):
+			m.pensa("Oito lugares, e só um vazio. É o meu.")
 		else:
-			m.pensa("Oito pratos, oito taças. Tudo alinhado."), 2.3)
-	m.registrar("vinho", Vector3(8.18, 1.05, -3.65), "Garrafas de vinho", "Tocar", func(): m.pensa("O salão está quente. Uma das garrafas está coberta de gelo.", "p-vinho"))
+			m.pensa("Oito lugares e nenhuma sobra de torta. Este grupo não deixa provas."), 2.3)
+	m.registrar("vinho", Vector3(8.18, 1.05, -3.65), "Garrafas de vinho", "Tocar", func(): m.pensa("O salão está quente, e uma das garrafas tem gelo por fora. As vizinhas, nada.", "p-vinho"))
 	m.registrar("romano", Vector3(8.7, 1.85, -3.9), "Relógio do salão", "Olhar", func():
 		m.jogador.olhar_de_perto(Vector3(8.7, 1.8, -3.95), 32.0, 2.4)
-		m.pensa("%s. Não bate com o da recepção." % Estado.hora_texto().replace(":", "h"), "p-romano"), 2.2)
-	m.registrar("aparador", Vector3(9.0, 0.6, -3.5), "Aparador", "Abrir", func(): m.pensa("Velas, fósforos, panos de mesa."))
+		if Estado.hora() >= 1411:
+			m.pensa("Estava certo a noite toda. Agora os ponteiros vão e voltam, igual aos da recepção.", "p-romano")
+		else:
+			m.pensa("Este diz %s, igual ao meu celular. O da recepção, do outro lado da parede, diz %s." % [Estado.hora_texto().replace(":", "h"), Estado.hora_texto(7).replace(":", "h")], "p-romano"), 2.2)
+	m.registrar("aparador", Vector3(9.0, 0.6, -3.5), "Aparador", "Abrir", func(): m.pensa("Velas, fósforos, mais velas. Nesta casa a luz deve cair bastante." if m.recepcao.energia else "As velas e os fósforos continuam aqui. No escuro, ninguém lembrou da gaveta."))
 	m.registrar("avisos", Vector3(6.98, 1.58, -3.9), "Quadro de avisos", "Ler", func():
 		m.jogador.olhar_de_perto(Vector3(6.98, 1.58, -4.0), 38.0, 3.4)
 		if Estado.noites > 1:
-			m.pensa("Tem um papel novo, escrito à mão: \"Não permita que o jantar termine.\"", "p-aviso")
+			m.pensa("Tem um papel novo no meio da programação, à mão: \"Não permita que o jantar termine.\"", "p-aviso")
 		else:
 			var novo := Estado.dar("helena")
-			m.pensa("18h30, sinuca. 18h50, foto. 19h40, jantar. 20h30, amigo secreto.%s" % (" E o telefone da Helena." if novo else ""), "p-programa"), 2.0)
-	m.registrar("retrato_vale", Vector3(9.28, 1.02, -3.65), "Porta-retratos", "Olhar", func(): m.pensa("O vale antes da pousada. Onde ficam os chalés havia uma torre de metal.", "p-torre"))
+			m.pensa("Sinuca 18h30, foto 18h50, jantar 19h40, amigo secreto 20h30. %s" % ("E o telefone da Helena, sublinhado." if novo else "E um bilhete: \"Não alimentem o cachorro. Ele já jantou.\""), "p-programa"), 2.0)
+	m.registrar("retrato_vale", Vector3(9.28, 1.02, -3.65), "Porta-retratos", "Olhar", func(): m.pensa("O vale antes da pousada. Onde hoje tem chalé, tinha uma torre de metal.", "p-torre"))
 
 	# escritório
 	m.registrar("computador_b", Vector3(-1.45, 1.0, -5.5), "Computador", "Olhar", func():
 		if m.recepcao.energia:
-			m.pensa("Contas de luz. Em todo dezembro o consumo dobra, com a pousada vazia.", "p-contas")
+			m.pensa("Contas de luz. Todo dezembro o consumo dobra, até nos anos em que não veio ninguém.", "p-contas")
 		else:
-			m.pensa("Apagado."))
+			m.pensa("Apagado. As contas de luz também dependem da luz." if Estado.tem("p-contas") else "Apagado, como o resto da casa."))
 	m.registrar("gaveta_e", Vector3(-1.1, 0.55, -5.66), "Gaveta com fechadura", "Abrir", _abrir_gaveta)
-	m.registrar("meninas", Vector3(-1.6, 0.86, -4.75), "Fotografia", "Olhar", func(): m.pensa("Duas garotas rindo na beira de um lago. Uma delas trabalha no balcão.", "p-meninas"))
-	m.registrar("pasta", Vector3(-1.31, 0.8, -5.02), "Pasta de documentos", "Ler", func(): m.pensa("O terreno foi comprado do governo em 1998. \"Sem uso desde 1991.\"", "p-terreno"))
+	m.registrar("meninas", Vector3(-1.6, 0.86, -4.75), "Fotografia", "Olhar", func(): m.pensa("Duas garotas rindo na beira do lago. Uma é a Beatriz. Então ela sabe rir.", "p-meninas"))
+	m.registrar("pasta", Vector3(-1.31, 0.8, -5.02), "Pasta de documentos", "Ler", func(): m.pensa("A escritura: terreno comprado do governo em 1998, \"sem uso desde 1991\". Não diz qual era o uso.", "p-terreno"))
 	m.registrar("monitor", Vector3(-3.5, 1.45, -6.45), "Monitor de segurança", "Olhar", func():
 		m.jogador.olhar_de_perto(Vector3(-3.55, 1.45, -6.6), 34.0, 3.0)
-		m.pensa("A câmera da recepção, ao vivo. A data no canto é 20 de dezembro.", "p-cameras"), 2.0)
-	m.registrar("arquivo_e", Vector3(-3.62, 0.8, -6.35), "Arquivo de metal", "Abrir", func(): m.pensa("Reservas antigas, por ano. As de dezembro foram arrancadas."))
+		m.pensa("A recepção, ao vivo. A data no canto é 20 de dezembro. Isso é amanhã." if m.recepcao.energia else "A casa apagou e este monitor não. Mostra a recepção, com data de amanhã: 20 de dezembro.", "p-cameras"), 2.0)
+	m.registrar("arquivo_e", Vector3(-3.62, 0.8, -6.35), "Arquivo de metal", "Abrir", func(): m.pensa("Reservas antigas, ano por ano, tudo em ordem. Só as de dezembro foram arrancadas."))
 
 	# cozinha
 	m.registrar("geladeira", Vector3(4.86, 1.15, -9.25), "Geladeira", "Abrir", _abrir_geladeira)
@@ -507,28 +520,42 @@ func _registrar() -> void:
 	m.registrar("limpeza", Vector3(6.62, 0.5, -9.33), "Armário da pia", "Abrir", _abrir_limpeza)
 	m.registrar("torneira", Vector3(6.62, 1.05, -9.74), "Torneira", "Olhar", _olhar_torneira)
 	m.registrar("escala", Vector3(4.17, 1.64, -7.3), "Escala de funcionários", "Ler", _olhar_quadro_funcionarios, 2.0)
-	m.registrar("panela", Vector3(8.76, 1.0, -9.47), "Panela", "Olhar", func(): m.pensa("Entrevero, no fogo baixo. A colher ficou dentro." if Estado.noites == 0 else "A mesma colher, esquecida na mesma panela."))
+	m.registrar("panela", Vector3(8.76, 1.0, -9.47), "Panela", "Olhar", func(): 
+		if Estado.noites > 0:
+			m.pensa("A mesma colher, esquecida na mesma panela, virada para o mesmo lado.")
+		elif Estado.hora() < 1180:
+			m.pensa("Entrevero no fogo baixo. O cheiro é tão bom que eu perdoo a colher esquecida lá dentro.")
+		else:
+			m.pensa("Ainda tem entrevero. Com o Caio na casa, isso é quase um milagre."))
 	m.registrar("tomada_cozinha", Vector3(9.75, 1.18, -9.97), "Tomada", "Carregar", _carregar.bind("cozinha"))
 
 	# sala de jogos
 	m.registrar("sinuca", Vector3(-8.9, 0.8, -6.75), "Mesa de sinuca", "Olhar", func():
-		m.pensa("O pano está gasto no meio. A bola 8 está na mesa." if Estado.noites < 2 else "Eu já vi esta mesa. Bola por bola."), 1.9)
+		if Estado.noites > 1:
+			m.pensa("A branca e a oito estão no mesmo lugar de ontem. Eu decorei.")
+		elif Estado.fatos.has("venceu-sinuca"):
+			m.pensa("Foi aqui que o invicto caiu. Merecia uma plaquinha.")
+		elif Estado.fatos.has("perdeu-sinuca"):
+			m.pensa("Passei a mão no pano. A mesa não é torta. Eu é que perdi mesmo.")
+		else:
+			m.pensa("O pano está gasto no meio. Sobraram a branca e a oito: alguém parou no fim da partida."), 1.9)
 	m.registrar("placar", Vector3(-12.25, 1.68, -7.3), "Placar", "Ler", func():
 		m.jogador.olhar_de_perto(Vector3(-12.3, 1.68, -7.3), 34.0, 3.2)
 		if Estado.noites > 1:
-			m.pensa("Os nomes deles, com pontos. Eles ainda não jogaram. A última linha está em branco.", "p-placar")
+			m.pensa("Os cinco têm pontos de partidas que nem jogaram. A Agnes está ganhando. A sexta linha está vazia.", "p-placar")
 		else:
-			m.pensa("Neusa, Seu Ivo, Cláudio, Tânia. Gente que passou por aqui."), 2.0)
+			m.pensa("Neusa, onze vitórias. Seu Ivo e Cláudio, nove. O nome do Gustavo não aparece, e ele não vai comentar."), 2.0)
 	m.registrar("alvo", Vector3(-12.25, 1.73, -5.35), func(): return "Alvo de dardos" if _peca("jogos", "alvo").visible else "Buraco na parede", "Mexer", _tirar_alvo, 1.9)
-	m.registrar("memoria", Vector3(-10.73, 1.2, -9.55), "Jogo da memória", "Abrir", func(): m.pensa("Tem cartas a mais. São fotos da pousada. Uma é de dentro de um quarto, e o chaveiro na cama diz 06.", "p-cartas"))
+	m.registrar("memoria", Vector3(-10.73, 1.2, -9.55), "Jogo da memória", "Abrir", func(): m.pensa("Tem cartas a mais, com fotos da pousada. Uma é de um quarto. O chaveiro em cima da cama diz 06.", "p-cartas"))
 	m.registrar("armario_j", Vector3(-10.95, 0.45, -9.54), "Armário", "Abrir", _abrir_armario_jogos)
 	m.registrar("caixa_som", Vector3(-6.06, 1.1, -9.04), "Caixa de som", "Tocar", func():
 		# tem bateria: me sente mesmo sem luz
 		m.sons.toca("luminaria_falha")
-		m.ui.falar([{"quem": "Gravação", "texto": "Tá gravando? …Tá."}, {"quem": "Gravação", "texto": "Depois do Ano-Novo eu saio. Ainda não sei como contar pra eles."},
-			{"quem": "Gravação", "texto": "Não é medo. É que eu não quero perder mais ninguém."}])
+		m.ui.falar([{"quem": "Gravação", "texto": "Tá gravando? …Tá."}, {"quem": "Gravação", "texto": "Gente, senta aí que eu quero falar uma coisa. …Não. Assim parece que alguém morreu."},
+			{"quem": "Gravação", "texto": "Gente, coisa boba. …Não é boba. Droga. Do começo."},
+			{"quem": "", "texto": "É o Gustavo. Tem onze gravações iguais a esta."}])
 		_achar("p-gravacao"))
-	m.registrar("vitorias", Vector3(-8.3, 1.7, -9.95), "Fotografias", "Olhar", func(): m.pensa("Hóspedes comemorando. Troféus de plástico."), 2.0)
+	m.registrar("vitorias", Vector3(-8.3, 1.7, -9.95), "Fotografias", "Olhar", func(): m.pensa("Hóspedes com troféu de plástico e cara de final de Copa."), 2.0)
 	m.registrar("tomada_jogos", Vector3(-5.03, 0.35, -6.2), "Tomada", "Carregar", _carregar.bind("jogos"))
 
 
@@ -537,52 +564,57 @@ func _abrir(id: String) -> void:
 	match id:
 		"porta_escritorio":
 			if aqui == "recepcao" and not Estado.tem("atalho-escritorio"):
-				mundo.pensa("Trancada. Só abre por dentro.")
+				mundo.pensa("Trancada. O trinco fica do lado de dentro.")
 				return
 			if Estado.dar("atalho-escritorio"):
 				mundo.sons.toca("porta_destranca")
-				mundo.pensa("Destranquei por dentro.")
+				mundo.pensa("Puxei o trinco. Agora dá para entrar pela recepção.")
 		"porta_maquinas":
 			var mauro: Pessoa = mundo.pessoas["mauro"]
 			var la_dentro := mauro.visible and de(mauro.position) == "maquinas"
 			if aqui == "servico" and not la_dentro and not Estado.tem("atalho-maquinas"):
-				mundo.pensa("Trancada. Cheiro de diesel. O chão vibra.")
+				mundo.pensa("Trancada. Vem cheiro de diesel, e o chão treme debaixo do pé." if maquinas.girando else "Trancada. Do outro lado, motor nenhum.")
 				return
 			if aqui == "maquinas" and Estado.dar("atalho-maquinas"):
 				mundo.sons.toca("porta_destranca")
-				mundo.pensa("Tirei o trinco por dentro. Agora abre dos dois lados.")
+				mundo.pensa("Tirei o trinco. Agora esta porta abre dos dois lados.")
 	portas[id]["pedida"] = 4.0
 
 
 func _olhar_presentes() -> void:
 	if Estado.noites == 0:
-		mundo.pensa("Amigo secreto. Cada pacote tem um nome. Tem um com o meu." if not Estado.fatos.has("ganhou-caneca") else "Papel rasgado e fita. A festa foi boa.")
+		if Estado.fatos.has("ganhou-caneca"):
+			mundo.pensa("Papel rasgado, fita e uma sacola de posto. Foi o embrulho do Gustavo.")
+		elif Estado.hora() < 1264:
+			mundo.pensa("Amigo secreto. Um dos pacotes é uma sacola de posto com fita. O meu nome eu não achei.")
+		else:
+			mundo.pensa("Todo mundo já abriu o seu. Sobrou um pacote, com o meu nome. Eu perdi a hora.")
 	elif Estado.tem("p-caneca-nome"):
-		mundo.pensa("Todos os pacotes têm nome. O que ontem era meu está com a etiqueta em branco.", "p-presente")
+		mundo.pensa("Todos os pacotes têm nome, menos um. Pelo peso, é a minha caneca.", "p-presente")
 	else:
-		mundo.pensa("Amigo secreto. Todos os pacotes têm nome. Um tem a etiqueta em branco.", "p-presente")
+		mundo.pensa("Todos os pacotes têm nome, menos um. A etiqueta está lá, em branco.", "p-presente")
 
 
 func _olhar_sofa() -> void:
 	if Estado.tem("p-chave"):
-		mundo.pensa("Couro velho. Uma caneca pela metade no braço.")
+		mundo.pensa("Couro velho, desses que rangem quando a gente senta. A chave já está comigo.")
 		return
-	mundo.pensa("Uma chave pequena entre as almofadas. Pequena demais para uma porta.", "p-chave")
+	mundo.pensa("Entre as almofadas: farelo, mais farelo e uma chave pequena. De porta não é.", "p-chave")
 	_chave.visible = false
 
 
 func _abrir_gaveta() -> void:
 	if not Estado.tem("p-chave"):
-		mundo.pensa("Trancada. A fechadura é pequena.")
+		mundo.pensa("Trancada. A fechadura é miúda, dessas de diário.")
 		return
 	mundo.sons.toca("gaveta")
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_gaveta, "position", _gaveta.get_meta("fechada") + Vector3(0, 0, 0.24), 0.7)
-	mundo.pensa("A chave do sofá serve. Folhas datilografadas, 1987: PROJETO PÊNDULO. O resto está riscado.", "p-pendulo")
+	mundo.pensa("A chave do sofá serve. Folhas de 1987: PROJETO PÊNDULO no alto, e o resto riscado de preto.", "p-pendulo")
 
 
 func _carregar(onde: String) -> void:
 	if not (mundo.recepcao.energia or (onde in Maquinas.SALAS and maquinas.girando)):
-		mundo.pensa("Sem energia.")
+		mundo.pensa("Tomada sem luz. O celular vai ter que aguentar.")
 		return
 	Estado.salvar(onde)
 	mundo.guardar()
@@ -591,23 +623,23 @@ func _carregar(onde: String) -> void:
 
 func _ligar_tv() -> void:
 	if not mundo.recepcao.energia:
-		mundo.pensa("Nada. Sem energia.")
+		mundo.pensa("Sem luz, a TV é só um móvel feio.")
 		return
 	var liga: bool = _telas[0].get_shader_parameter("ligada") < 0.5
 	_telas[0].set_shader_parameter("ligada", 1.0 if liga else 0.0)
 	_desde_camera = 9.0
 	mundo.sons.toca("luminaria_falha")
 	if liga:
-		mundo.pensa("Não tem antena, nem cabo. E mostra a recepção, agora.", "p-tv")
+		mundo.pensa("Não tem antena nem cabo. E está passando a recepção, ao vivo.", "p-tv")
 
 
 func _ligar_radio() -> void:
 	if not mundo.recepcao.energia:
-		mundo.pensa("Nada. Sem energia.")
+		mundo.pensa("Nem chiado. O rádio da sala só funciona na tomada.")
 		return
 	mundo.sons.toca("radio_chiado")
 	if not Estado.tem("p-frequencias"):
-		mundo.pensa("Só chiado. Preciso saber onde parar o ponteiro.")
+		mundo.pensa("Só chiado, de ponta a ponta. Sem saber a estação, eu fico aqui até amanhã.")
 		return
 	_radio += 1
 	if _radio % 2 == 1:
@@ -630,11 +662,13 @@ func _achar(pista: String) -> void:
 func _ver_foto() -> void:
 	mundo.ui.mostrar_foto(foto)
 	if Estado.noites > 0:
-		mundo.pensa("Sete pessoas na frente da lareira. Eu conto oito.", "p-foto")
-	elif Estado.fatos.has("foto-sem") or Estado.fatos.has("foto-tirou"):
-		mundo.pensa("Todo mundo. Menos eu.")
+		mundo.pensa("Sete pessoas posaram na frente da lareira. Na foto eu conto oito, e a oitava é uma mancha.", "p-foto")
+	elif Estado.fatos.has("foto-sem"):
+		mundo.pensa("Todo mundo espremido na frente da lareira. Deixaram um espaço, e eu não cheguei.")
+	elif Estado.fatos.has("foto-tirou"):
+		mundo.pensa("Saiu todo mundo, com o Gustavo piscando. Só falta quem tirou a foto.")
 	else:
-		mundo.pensa("Todo mundo saiu nítido. Eu saí como um borrão escuro.", "p-borrao")
+		mundo.pensa("Todo mundo nítido. No meu lugar, um borrão escuro com braços compridos.", "p-borrao")
 
 
 # ---------------------------------------------------------------- cozinha e sala de jogos
@@ -702,9 +736,9 @@ func _abrir_geladeira() -> void:
 	_luz_geladeira.light_energy = 0.22 if mundo.recepcao.energia else 0.0
 	_abre_portas(g, 4.5)
 	if Estado.noites > 1:
-		mundo.pensa("Dois potes da mesma compra. Um está fresco. O outro apodreceu há muito tempo.", "p-potes")
+		mundo.pensa("Dois potes da mesma compra, lado a lado. Um está fresco. O outro apodreceu faz tempo.", "p-potes")
 	else:
-		mundo.pensa("Comida, gelo, sobremesas. Dá para uma semana.")
+		mundo.pensa("Comida, gelo e sobremesa para uma semana. A gente vai ficar uma noite.")
 	await get_tree().create_timer(5.9).timeout
 	g.remove_meta("aberta")
 	dentro.visible = false
@@ -717,7 +751,12 @@ func _abrir_limpeza() -> void:
 	if dentro.visible:
 		return
 	dentro.visible = true
-	mundo.pensa("Produtos, panos, luvas de borracha.")
+	if Estado.fatos.has("perdeu-sinuca"):
+		mundo.pensa("Detergente, esponja, luva de borracha. Perder na sinuca tem endereço, e é aqui.")
+	elif Estado.fatos.has("venceu-sinuca"):
+		mundo.pensa("Detergente, esponja, luva de borracha. O Gustavo vai adorar conhecer.")
+	else:
+		mundo.pensa("Detergente, panos e luva de borracha. Dá para lavar a louça de um quartel.")
 	var tw := create_tween().set_trans(Tween.TRANS_SINE)
 	tw.tween_property(porta, "rotation:y", deg_to_rad(-100), 0.6)
 	tw.tween_interval(3.5)
@@ -731,15 +770,15 @@ func _abrir_utensilios() -> void:
 	mundo.sons.toca("gaveta")
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(g, "position:z", _casas[g].origin.z + (0.0 if aberta else 0.34), 0.6)
 	if not aberta:
-		mundo.pensa("Facas, tesouras, abridores.")
+		mundo.pensa("Facas, tesouras e abridores de lata. Muitos abridores. Alguém aqui já passou aperto com uma lata.")
 
 
 func _olhar_quadro_funcionarios() -> void:
 	mundo.jogador.olhar_de_perto(Vector3(4.17, 1.64, -7.3), 36.0, 3.4)
 	if Estado.noites > 2:
-		mundo.pensa("Os mesmos turnos, na mesma data, escritos por mãos diferentes.", "p-turnos")
+		mundo.pensa("A mesma sexta escrita várias vezes, com os mesmos turnos. Cada vez numa letra.", "p-turnos")
 	else:
-		mundo.pensa("Os horários de Lívia, Mauro e Beatriz. Sexta: jantar às 19h40, oito pessoas.", "p-escala")
+		mundo.pensa("Hoje os três trabalham até meia-noite. No rodapé: \"jantar às 19h40, oito pessoas\".", "p-escala")
 
 
 func _mexer_radio_branco() -> void:
@@ -747,11 +786,11 @@ func _mexer_radio_branco() -> void:
 		_branco = 101.37
 		mundo.sons.toca("radio_chiado")
 		mundo.ui.falar([{"quem": "101.37", "texto": "…interferência nos aparelhos próximos à linha da antena."},
-			{"quem": "", "texto": "Acabou a luz. Este rádio não percebeu."}])
+			{"quem": "", "texto": "A casa está sem luz. Este rádio não percebeu."}])
 		_achar("p-radio-branco")
 		return
 	if not Estado.tem("p-frequencias"):
-		mundo.pensa("87.90. Uma viola, baixinho.")
+		mundo.pensa("87.90, moda de viola, bem baixo. Pela poeira, ninguém troca de estação faz anos.")
 		return
 	mundo.sons.toca("radio_chiado")
 	if _branco < 90.0:
@@ -763,14 +802,14 @@ func _mexer_radio_branco() -> void:
 	else:
 		_branco = 87.9
 		mundo.sons.toca("viola")
-		mundo.pensa("87.90. A viola continua do ponto onde estava.")
+		mundo.pensa("87.90. A viola continua da nota em que eu tirei.")
 
 
 func _olhar_torneira() -> void:
 	if Estado.noites > 1:
-		mundo.pensa("As gotas sobem. Saem da pia e entram na torneira.", "p-gotas")
+		mundo.pensa("As gotas saem do ralo, sobem e entram na torneira. Fiquei olhando mais do que devia.", "p-gotas")
 	else:
-		mundo.pensa("Pinga sempre no mesmo intervalo.")
+		mundo.pensa("Pinga sempre no mesmo intervalo. O relógio da recepção podia aprender com ela.")
 
 
 func _pingar(delta: float) -> void:
@@ -816,24 +855,24 @@ func _tacada(primeira: bool) -> void:
 			_por_bola("bola_branca", f), 1.0, 0.0, 4.0).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(func():
 			if de(mundo.jogador.position) == "jogos":
-				mundo.pensa("As bolas voltaram. Sozinhas, devagar, cada uma para onde estava.", "p-bolas"))
+				mundo.pensa("As bolas rolaram de volta, devagar, até onde estavam antes da tacada. Ninguém encostou.", "p-bolas"))
 
 
 func _tirar_alvo() -> void:
 	var alvo := _peca("jogos", "alvo")
 	if alvo.visible:
 		alvo.visible = false
-		mundo.pensa("Atrás do alvo há um buraco na parede. Cabos velhos, grossos. Todos descem.", "p-cabos")
+		mundo.pensa("Atrás do alvo tem um buraco, com cabos da grossura do meu pulso. Todos descem.", "p-cabos")
 	else:
 		alvo.visible = true
-		mundo.pensa("De volta no prego.")
+		mundo.pensa("Alvo de volta no prego. Meio torto, como estava.")
 
 
 func _abrir_armario_jogos() -> void:
 	var g := _peca("jogos", "estante_jogos")
 	if absf((g.find_child("porta_e", true, false) as Node3D).rotation.y) < 0.01:
 		_abre_portas(g, 3.5)
-		mundo.pensa("Uma lanterna e pilhas.")
+		mundo.pensa("Uma lanterna sem pilha e uma caixa de pilhas que não cabem nela.")
 
 
 # ---------------------------------------------------------------- a noite passa
