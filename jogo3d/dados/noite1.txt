@@ -12,96 +12,136 @@
 
 # ------------------------------------------------------------ 17h40, O CARRO
 
+# No carro, a fala sobre algo que se vê vem depois da ação que mostra. As ações esperam a viagem chegar lá:
+# @ vira kim / @ vira   @ isqueiro (na mão de Kim)   @ radio_falha   @ pinha   @ cachorro   @ freada [fica]   @ volta (ao encosto)
+# @ voa_isqueiro, isqueiro_pego, isqueiro_cai   @ arranca   @ portao   @ avista (a casa)   @ osvaldo_acena   @ parou (e todos descem)
+
 == carro
-@ espera 3
-Rádio: …dezenove de dezembro. Chuva fraca na serra, neblina à noite…
-Agnes: Falta muito?
-Kaio: Uns dez minutos. Se a estrada deixar.
-Kim: Você falou isso faz dez minutos.
-Kaio: E eu tava certo naquela hora também.
-Caio: Nossa… essa pousada é no meio do nada.
-Agnes: Nem sinal pega aqui.
-Kim: Melhor. Uma noite sem ninguém ligar pra gente.
-Agnes: A Helena jurou. Só festa. Ninguém fala de trabalho.
-Kim: E você acreditou?
-Agnes: Eu trouxe até presente.
+@ espera 2
+Rádio: …neblina na serra. E atenção, motorista…
+@ radio_falha
+Kaio: Cortou bem no "atenção". Faltam dez minutos.
+Kim: Faz dez minutos que faltam dez minutos.
+Caio: Primeira folga do ano, e a Helena escolhe o meio do mato.
+Agnes: Ela já tá lá com o Gustavo. E trabalho é assunto proibido.
 Leroy: Eu trouxe a guitarra.
-Kaio: Isso não é presente, Leroy. É ameaça.
-@ vira kim
-Kim: E você aí atrás? Não falou nada desde a cidade.
-? 10
-- Só olhando a estrada.
-	Kim: Tem muita coisa pra ver mesmo. Árvore. Neblina. Outra árvore.
-	& kim +1
-- É a minha primeira viagem com vocês.
-	Kim: Relaxa. A gente só parece esquisito no começo.
-	Agnes: Fala por você.
-	& kim +1
-	& agnes +1
-- Tô com um pressentimento ruim.
-	! pressentimento
-	Kim: …
-	Kim: Eu também. Não conta pra Agnes.
-	Agnes: Eu tô do seu lado, Kim.
-	& kim +2
--~ (Ficar em silêncio)
-	Kim: Tá certo. Já tem gente demais falando neste carro.
-@ vira
+Kaio: Eu trouxe protetor de ouvido.
+Agnes: Acabou o sinal. Ninguém mais acha a gente.
 @ celular
+@ radio_falha
+Kaio: E lá se foi o rádio de novo.
 @ vira agnes
-Agnes: Ué. O seu pegou sinal?
+Agnes: Ué. O seu pegou?
 @ nome
 Caio: Quem era?
 ? 10
 - A Helena. Queria saber o meu nome.
-	Agnes: Que estranho. A Helena não esquece o nome de ninguém.
+	Agnes: Ela esqueceu? A Helena decora até nome de porteiro.
 	! helena-esqueceu
-	Kim: Deve ser o sinal.
-- A pousada. Confirmando a reserva.
-	Caio: Viu? Civilização.
-	! mentiu-no-carro
+- A Helena, com mais uma lista.
+	Caio: Se for de comida, lê em voz alta.
+	& caio +1
 -~ (Guardar o celular)
 	Kim: Mistério. Gostei.
 	& kim +1
+@ vira
 @ pinha
-Kim: Que foi isso?
+Kim: O que foi isso?
 Leroy: Pinha.
-Caio: Do tamanho de um tijolo!
 @ isqueiro
-. Kim gira um isqueiro velho entre os dedos. Abre, fecha, abre.
+@ volta
+@ vira kim
+Kim: E você aí no fundo, assustou?
+? 10
+- Eu tava olhando a estrada.
+	Kim: Eu também. Já contei onze vezes a mesma árvore.
+	& kim +1
+- É a minha primeira viagem com vocês.
+	Kim: Então decora: o Kaio canta, o Caio chora e a Agnes manda.
+	& kim +1
+	& agnes +1
+- Tô com um pressentimento ruim.
+	! pressentimento
+	Kim: Eu também. Não conta pra Agnes.
+	& kim +2
+-~ (Ficar em silêncio)
+	Kim: Justo. Já tem gente demais falando aqui.
+Agnes: Kim, guarda esse isqueiro.
+Kim: Eu nunca deixei cair.
 @ cachorro
-Caio: Olha o cachorro!
+Caio: Cachorro!
 @ freada
+@ voa_isqueiro
 acao toque:1.5
 	certo
 		! isqueiro-salvo
 		& kim +2
+		@ isqueiro_pego
 		@ vira kim
-		Kim: Boa mão. …Obrigado. É a única coisa que eu não posso perder.
-		? 9
-		- De quem era?
-			Kim: De alguém que trabalhava comigo.
-			! kim-parceiro
-			& kim +1
-		- Você nem fuma.
-			Kim: Não. Eu só gosto do barulho.
-		-~ (Só devolver)
-			. Ele fecha a mão em volta do isqueiro e guarda no bolso.
+		Kim: Boa mão.
+		Kim: Ele não é meu. Quer dizer. Agora é.
 	errou
+		@ isqueiro_cai
 		. O isqueiro passa pela minha mão e some embaixo do banco.
 		@ vira kim
 		Kim: Deixa. Depois eu procuro.
 @ vira
+@ arranca
 Kaio: Todo mundo inteiro?
 Agnes: Menos o meu coração.
 @ portao
+@ radio_falha
 Kaio: Esse rádio…
+. O rádio já falhou três vezes.
+@ avista
 Caio: Chegamos!
+@ osvaldo_acena
 Kim: Aquele senhor acenou duas vezes?
-Caio: Ele é simpático, ué.
+Caio: É simpático em dobro, ué.
 @ parou
 Kaio: Desceu todo mundo?
 Agnes: Seis. Todo mundo.
+Kim: Vem, {nome}. A Helena tá esperando na recepção.
+@ sai_do_carro
+
+# A mesma chegada nas outras noites, mais curta. As falas são as mesmas; só falta você.
+== carro-de-novo
+@ espera 2
+Rádio: …neblina na serra. E atenção, motorista…
+@ radio_falha
+Kaio: Cortou bem no "atenção". Faltam dez minutos.
+Agnes: Acabou o sinal. Ninguém mais acha a gente.
+@ pinha
+Kim: O que foi isso?
+Leroy: Pinha.
+@ volta
+@ vira kim
+Kim: E você aí no fundo, assus…
+@ vira
+Agnes: Tá falando com quem, Kim?
+Kim: …Com ninguém.
+@ cachorro
+Caio: Cachorro!
+se noite>=2
+	@ freada fica
+	Caio: Ele tá olhando pra onde?
+	Agnes: Pro banco de trás.
+	Leroy: Vazio.
+senao
+	@ freada
+@ volta
+@ arranca
+Kaio: Todo mundo inteiro?
+Agnes: Menos o meu coração.
+@ avista
+Caio: Chegamos!
+@ osvaldo_acena
+Kim: Aquele senhor acenou duas vezes?
+Caio: É simpático em dobro, ué.
+@ parou
+Kaio: Desceu todo mundo?
+Agnes: Cinco. Todo mundo.
+. Eu tô bem aqui.
 @ sai_do_carro
 
 # ------------------------------------------------------------ 17h43, AS TAÇAS
