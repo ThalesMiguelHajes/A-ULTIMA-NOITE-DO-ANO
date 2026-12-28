@@ -95,18 +95,7 @@ func _ready() -> void:
 	sons.toca("chuva_interior")
 	_aplicar_clima(Estado.minuto)
 
-	var teste := ""
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--captura="):
-			teste = a.trim_prefix("--captura=")
-	if teste != "":
-		Estado.salvar_ligado = false
-		var c: Node = load("res://testes/captura.gd").new()
-		c.set("mundo", self)
-		c.set("pasta", teste)
-		add_child(c)
-		abertura(true)
-	elif Estado.salvar_ligado and Estado.carregar():
+	if Estado.salvar_ligado and Estado.carregar():
 		ui.menu_inicial(_continuar, _do_zero)
 	else:
 		abertura(true)

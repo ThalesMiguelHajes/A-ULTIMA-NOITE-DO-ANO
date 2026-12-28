@@ -1,17 +1,26 @@
 # A Última Noite do Ano — plano do jogo 3D
 
-Exploração e investigação em primeira pessoa. Godot 4.5, celular **deitado** primeiro, depois PC.
-O protótipo 2D em `jogo/` fica só como referência de textos.
+História com escolhas, ações rápidas e exploração em primeira pessoa. Godot 4.5, celular **deitado**
+primeiro, depois PC. O protótipo 2D em `jogo/` fica só como referência de textos.
 
 ## 1. Os pilares
 
-1. **Mundo aberto e conectado, como em Hollow Knight.** Vá para onde quiser, na hora que quiser.
-   Sem missão na tela, sem seta, sem "próximo objetivo", sem ajuda que aparece sozinha.
-2. **O mundo é quem ensina.** Som, luz, portas entreabertas e gente conversando chamam atenção.
-   A tela só mostra os controles, uma vez, até a pessoa usá-los.
-3. **O celular é a sua voz.** Ninguém vê nem ouve você, mas o que é elétrico o sente:
-   as mensagens chegam.
-4. **As pistas são o progresso.** Quem entende a pousada vai mais longe nela.
+1. **O que você faz muda a noite.** Escolhas na fala, ações rápidas e onde você está na hora certa.
+   As pessoas lembram, e a noite tem vários finais (referência: Detroit: Become Human).
+2. **Sensação de mundo aberto.** Entre as cenas você anda por onde quiser. As cenas acontecem com ou
+   sem você: não há seta nem lista de objetivos, só gente chamando e mensagens no grupo.
+3. **Na primeira noite você é a sexta pessoa do grupo. Depois, não.** Às 23h59 todos morrem, a noite
+   recomeça, e ninguém mais sabe quem você é. Só você lembra.
+4. **As pistas são o progresso.** O que você descobriu numa noite serve na seguinte.
+
+### Como a primeira noite é feita
+
+- `dados/noite1.txt` é o roteiro inteiro, com as escolhas. Dá para editar em qualquer editor de texto;
+  as regras de escrita estão no começo do arquivo.
+- `scripts/cenas.gd` mostra falas, escolhas e ações rápidas. `scripts/noite1.gd` diz quando cada cena
+  começa, onde as pessoas ficam e o que cada `@ ação` faz. `scripts/fluxo.gd` é o diagrama do fim.
+- Você digita o nome no celular, no carro. Ele só aparece escrito: numa dublagem, as falas usam "você".
+- Quem joga nunca é tratado como homem nem como mulher.
 
 ## 2. O que Hollow Knight empresta
 
@@ -33,9 +42,9 @@ O protótipo 2D em `jogo/` fica só como referência de textos.
 
 ## 3. O tempo
 
-A noite tem **duração fixa: das 17h40 às 23h59 em 28 minutos reais** (faixa pedida: 25 a 30).
-Um minuto do jogo dura cerca de 4,4 segundos. O relógio **corre sempre**, igual para todos,
-inclusive com o celular aberto. Só para no menu de pausa. Não dá para adiantar nem voltar.
+A noite vai **das 17h40 às 23h59 em 28 minutos reais** de relógio (faixa pedida: 25 a 30).
+Um minuto do jogo dura cerca de 4,4 segundos. O relógio espera durante as conversas com escolha, e
+algumas cenas (jantar, árvore) adiantam a hora. Com o celular aberto ele continua correndo.
 
 - As pessoas seguem suas rotinas e os acontecimentos têm hora: estar no lugar certo é escolha sua.
 - Luz e clima mudam aos poucos: entardecer, noite, tempestade (21h30), sem energia (22h43).
@@ -56,17 +65,16 @@ Abre a qualquer momento, por cima do jogo. O tempo continua correndo.
 - **Mapa:** só o que você já andou.
 - **Lanterna.** Depois: rádio e câmera.
 
-## 5. Abertura: no carro (cerca de 1 minuto e meio)
+## 5. Abertura: no carro (cerca de 2 minutos e meio)
 
 Você está no **último banco** do carro dos agentes, na chuva. Pode olhar em volta desde o começo.
-1. Cinco pessoas conversam na frente. "Essa pousada é no meio do nada." "Nem sinal pega aqui." E então o **seu**
-   celular vibra: "Reserva confirmada: **6 hóspedes**".
-2. O rádio falha três vezes. Uma pinha bate no teto. Um cachorro atravessa a estrada.
-3. O portão com as duas lanternas. Osvaldo acena da varanda. Duas vezes.
-4. O carro para. 17h40. Alguém pergunta: "Desceu todo mundo?" "**Cinco**. Todo mundo."
-5. As portas batem e eles entram. Título. O controle é seu.
+1. Os cinco conversam. Kim vira para trás e fala com você. O seu celular toca: Helena pergunta o
+   nome para a lista da reserva.
+2. Uma pinha bate no teto. Um cachorro atravessa a estrada, e o isqueiro de Kim voa.
+3. O portão, Osvaldo acenando, 17h40. O controle é seu.
 
-Ninguém nunca explica. Quem prestar atenção percebe que nenhum deles falou com você.
+Da segunda noite em diante é curta, pode ser pulada, e termina em "Desceu todo mundo?" "**Cinco**.
+Todo mundo."
 
 ## 6. Mapa do mundo
 
@@ -92,7 +100,7 @@ parede invisível com aviso.
 ## 8. Desempenho (celular)
 
 Renderizador Compatibility. Meta 60 fps em aparelho médio, 30 no mínimo. Até 120 mil triângulos
-e 120 desenhos visíveis. 3 luzes em tempo real por ambiente, uma com sombra. A neblina limita a
+e 120 desenhos visíveis. 3 luzes em tempo real por ambiente. Sombra das luzes internas só no PC. A neblina limita a
 visão a uns 45 m: é clima e é economia.
 
 ## 9. Quem faz o quê
@@ -103,4 +111,4 @@ Você: direção, história, teste, gravações do Pixabay (`PEDIDOS-DE-AUDIO.md
 
 ## 10. Em aberto
 
-Nome e passado do protagonista.
+O passado do protagonista. O que as escolhas mudam da segunda noite em diante.

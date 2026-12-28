@@ -1,6 +1,6 @@
 extends Node
 ## A primeira noite de ponta a ponta, do banco do carro até o diagrama, por três caminhos diferentes.
-## godot --headless --path . --fixed-fps 60 res://testes/noite1.tscn -- --caminho=estrada|viga|so
+## godot --headless --path . --fixed-fps 60 res://testes/noite1.tscn -- --caminho=estrada|viga|so|juntos|perde
 var mundo: Mundo
 var falhas := 0
 var caminho := "estrada"
@@ -12,7 +12,9 @@ var _ultima := ""
 
 const PLANOS := {
 	"estrada": {"acerta": true, "quer": ["pressentimento", "A Helena", "De quem era", "Eu levo", "resolve problema", "Combinado", "lado do Kim", "não me mexi", "já aconteceu", "Vir pra cá", "Vai você", "amei", "(Atender)", "Consigo", "não falei", "Vou com vocês", "Alguém me ligou", "Vamos embora", "mão de Kim"]},
-	"viga": {"acerta": true, "quer": ["Guardar o celular", "Contabilidade", "paciência", "Ouvir até o fim", "Vamos.", "sétimo", "(Recusar)", "Eu vou com você", "Me mostra", "Vamos juntos", "fico do seu lado", "procurar o Mauro"]},
+	"viga": {"acerta": true, "quer": ["Me dá esse taco", "Guardar o celular", "Contabilidade", "paciência", "Ouvir até o fim", "Vamos.", "sétimo", "(Recusar)", "Eu vou com você", "Me mostra", "Vamos juntos", "fico do seu lado", "procurar o Mauro"]},
+	"juntos": {"acerta": true, "quer": ["pressentimento", "mão"]},
+	"perde": {"acerta": false, "quer": []},
 	"so": {"acerta": false, "quer": ["(Ficar em silêncio)"]},
 }
 
@@ -141,7 +143,11 @@ func _ready() -> void:
 	ok(Estado.historico["grupo"].size() == 3, "a conversa do nome ficou no celular")
 	ok(Estado.fatos.has("isqueiro-salvo") == acerta, "isqueiro: %s" % Estado.fatos.has("isqueiro-salvo"))
 	ok(Estado.hora() == 1060 and Estado.correndo and mundo.jogador.livre, "17h40, o controle é seu")
-	if caminho == "so":
+	if caminho in ["juntos", "perde"]:           # direto para o último minuto
+		await hora(1436)
+		por(Vector3(11.2, 0.05, -15.4) if caminho == "perde" else Vector3(-6.6, 0.05, 0.8))
+		await hora(1437)
+	elif caminho == "so":
 		await _sozinho()
 	else:
 		await _acompanhado()
@@ -209,7 +215,7 @@ func _acompanhado() -> void:
 	for q in ["livia", "mauro", "helena"]:
 		await fala(q)
 	await fala("gustavo")
-	ok(Estado.fatos.has("nao-jogou") or Estado.fatos.has("largou-sinuca"), "Gustavo chama para a sinuca")
+	ok(Estado.fatos.has("largou-sinuca") == (caminho == "viga"), "Gustavo chama para a sinuca")
 	await hora(1129)
 	por(Vector3(-8.2, 0.05, 0.9))
 	ok(await passou("foto"), "a foto")
@@ -307,7 +313,7 @@ func _fim() -> void:
 	ok(f != null, "o diagrama aparece")
 	if f == null:
 		return
-	ok(Estado.fatos.has({"estrada": "final-estrada", "viga": "salvou-livia", "so": "final-so"}[caminho]), "o final certo: %s" % ", ".join(Estado.fatos.keys().filter(func(k): return "final" in k or "livia" in k)))
+	ok(Estado.fatos.has({"estrada": "final-estrada", "viga": "salvou-livia", "so": "final-so", "juntos": "final-juntos", "perde": "perdeu-livia"}[caminho]), "o final certo: %s" % ", ".join(Estado.fatos.keys().filter(func(k): return "final" in k or "livia" in k)))
 	await espera(2.0)
 	var linhas := []
 	for m in Noite1.FLUXO:
