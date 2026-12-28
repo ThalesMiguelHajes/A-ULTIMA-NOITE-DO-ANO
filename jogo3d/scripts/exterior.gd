@@ -219,6 +219,8 @@ func _objetos() -> void:
 		var novo := Estado.dar("mauro")
 		m.pensa("Um papel no chão: 96.45 e 101.37, a lápis. No verso, \"Mauro, manutenção\" e um telefone." if novo else "96.45 e 101.37. Deve ser estação de rádio.", "p-frequencias"))
 	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func():
+		_taca.visible = false
+		m.pegar("taca")
 		m.pensa("A caixa toda virou caco, menos esta. O seu Osvaldo pôs no balcão, em pé, como quem guarda uma prova." if _taca.position.y > 0.5 else "A caixa toda virou caco, menos esta. Rolou até aqui sem um risco.", "p-taca"), 1.8, func(): return _taca.visible)
 	_montar_cacos()
 	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa(_ver_portao()), 2.6)
@@ -279,7 +281,7 @@ func situar(minuto: int) -> void:
 	_cacos.visible = caiu and minuto < 1077
 	if minuto < 1063 or not caiu and minuto < 1070:
 		_na_mao(true)
-	_taca.visible = caiu
+	_taca.visible = caiu and Estado.vale("!leva-taca !taca-devolvida")
 	_taca_no_balcao() if minuto >= 1077 else _taca_deitada(Vector3(-2.0, 0.045, 5.3))
 	_luz(minuto < 1363)
 

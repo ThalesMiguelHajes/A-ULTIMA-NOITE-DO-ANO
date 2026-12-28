@@ -233,7 +233,7 @@ var _tw_fala: Tween
 var _fechada := false                # uma cena vai começar: termina o que está na tela e não aceita mais
 
 func _proxima() -> void:
-	if _falando:
+	if _falando or mundo and mundo.inventario and mundo.inventario.aberto():      # com o bolso aberto, a frase espera
 		return
 	if _fila.is_empty():
 		_legenda.text = ""
@@ -467,7 +467,7 @@ func _notification(o: int) -> void:
 		# "voltar" do Android (também é deslizar da beirada): nunca fecha o jogo
 		if foto_aberta:
 			foto_aberta.pressed.emit()
-		elif _menu == null and mundo and mundo.jogando and not (mundo.celular and mundo.celular.aberto()):
+		elif _menu == null and mundo and mundo.jogando and not (mundo.celular and mundo.celular.aberto()) and not mundo.inventario.aberto():
 			pausar.call_deferred()               # durante o aviso a cena não aceita filhos novos
 
 

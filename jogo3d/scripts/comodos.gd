@@ -679,10 +679,11 @@ func _olhar_presentes() -> void:
 
 
 func _olhar_sofa() -> void:
-	if Estado.tem("p-chave"):
+	if Inventario.leva("chave"):
 		mundo.pensa("Couro velho, desses que rangem quando a gente senta. A chave já está comigo.")
 		return
-	mundo.pensa("Entre as almofadas: farelo, mais farelo e uma chave pequena. De porta não é.", "p-chave")
+	mundo.pensa("A chave voltou para as almofadas, junto com o farelo. Peguei de novo." if Estado.tem("p-chave") else "Entre as almofadas: farelo, mais farelo e uma chave pequena. De porta não é.", "p-chave")
+	mundo.pegar("chave")
 	_chave.visible = false
 
 
@@ -692,7 +693,8 @@ func _abrir_gaveta() -> void:
 		return
 	mundo.sons.toca("gaveta")
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_gaveta, "position", _gaveta.get_meta("fechada") + Vector3(0, 0, 0.24), 0.7)
-	mundo.pensa("A chave do sofá serve. Folhas de 1987: PROJETO PÊNDULO no alto, e o resto riscado de preto.", "p-pendulo")
+	var como := "A chave do sofá serve." if Inventario.leva("chave") else "Com a chave no sofá, serve um clipe. Já conheço o jeito dela."
+	mundo.pensa(como + " Folhas de 1987: PROJETO PÊNDULO no alto, e o resto riscado de preto.", "p-pendulo")
 
 
 func _carregar(onde: String) -> void:
@@ -744,6 +746,8 @@ func _achar(pista: String) -> void:
 
 func _ver_foto() -> void:
 	mundo.ui.mostrar_foto(foto)
+	mundo.pegar("foto")
+	_polaroide.visible = false
 	if Estado.noites > 0:
 		mundo.pensa("Sete pessoas posaram na frente da lareira. Na foto eu conto oito, e a oitava é uma mancha.", "p-foto")
 	elif Estado.fatos.has("foto-sem"):
@@ -964,13 +968,13 @@ func situar(minuto: int) -> void:
 	if not _gaveta.has_meta("fechada"):
 		_gaveta.set_meta("fechada", _gaveta.position)
 	_gaveta.position = _gaveta.get_meta("fechada")
-	_chave.visible = not Estado.tem("p-chave")
+	_chave.visible = not Inventario.leva("chave")
 	_taca_extra.visible = Estado.noites > 0
 	if minuto < 1130:
 		foto = null
 	elif foto == null and Estado.salvar_ligado and FileAccess.file_exists(FOTO):
 		_revelar(Image.load_from_file(FOTO))
-	_polaroide.visible = minuto >= 1131
+	_polaroide.visible = minuto >= 1131 and Estado.vale("!leva-foto !foto-agnes")
 	_telas[0].set_shader_parameter("ligada", 0.0)
 	for id in portas:
 		portas[id]["pedida"] = 0.0

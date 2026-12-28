@@ -25,6 +25,7 @@ var comodos: Comodos
 var celular: Node
 var cenas: Cenas
 var noite1: Noite1
+var inventario: Inventario
 var itens := {}                      # id -> {ponto: Callable, nome, verbo, usar, alcance, vale: Callable}
 var pessoas := {}
 var foco_id := ""
@@ -69,6 +70,9 @@ func _ready() -> void:
 	jogador.em_botao = ui.em_botao
 	add_child(ui)
 	_montar_celular()
+	inventario = Inventario.new()
+	inventario.mundo = self
+	add_child(inventario)
 
 	cenas = Cenas.new()
 	cenas.mundo = self
@@ -144,6 +148,7 @@ func abertura(completa: bool) -> void:
 	Estado.correndo = false
 	if celular and celular.aberto():
 		celular.fechar()
+	inventario.fechar()
 	situar_tudo()
 	var a := Abertura.new()
 	a.mundo = self
@@ -191,6 +196,7 @@ func _fim_da_noite() -> void:
 	jogando = false
 	jogador.livre = false
 	jogador.soltar_dedos()
+	inventario.fechar()
 	if celular:
 		celular.mostrar_botao(false)
 		if celular.aberto():
@@ -559,6 +565,17 @@ func pensa(texto: String, pista := "") -> void:
 	ui.falar([{"quem": "", "texto": texto}])
 	if pista != "" and Estado.dar(pista):
 		sons.toca("ideia")
+
+
+## Pôr no bolso e tirar. Vale até a noite recomeçar; quem mostra e avisa é o inventário (catálogo em dados/itens.json).
+func pegar(id: String) -> void:
+	Estado.fatos["leva-" + id] = true
+	Estado.mudou = true
+
+
+func deixar(id: String) -> void:
+	Estado.fatos.erase("leva-" + id)
+	Estado.mudou = true
 
 
 # ---------------------------------------------------------------- celular
