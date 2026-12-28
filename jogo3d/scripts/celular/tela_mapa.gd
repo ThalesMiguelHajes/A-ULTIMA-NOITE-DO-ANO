@@ -269,9 +269,15 @@ func _nome(ci: Control, id: String, t: Rect2, q: float) -> void:
 		if vista.size.y > 40 and vista.size.x > 60:
 			c.y = vista.get_center().y + 8
 	var larg := Base.MAO_F.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	var estreito := t.size.x < larg and t.size.y > larg      # corredor: o nome vai de lado
+	if estreito:
+		ci.draw_set_transform(t.get_center(), -PI / 2)
+		c = Vector2(0, 8)
 	Base.luz(ci, c - Vector2(0, 8), Vector2(larg * 0.85, 27), Color("#d6ccb2", 0.95 * a))
 	Base.luz(ci, c - Vector2(0, 8), Vector2(larg * 0.75, 22), Color("#d6ccb2", 0.95 * a))
 	Base.escrever(ci, Base.MAO_F, c, nome, 26, Color(NANQUIM, a), true)
+	if estreito:
+		ci.draw_set_transform(Vector2.ZERO)
 
 
 func _rosa(ci: Control, c: Vector2) -> void:

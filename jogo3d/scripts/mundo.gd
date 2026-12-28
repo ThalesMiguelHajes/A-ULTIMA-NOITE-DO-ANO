@@ -229,7 +229,7 @@ func _montar_pessoas() -> void:
 		[1290, "r_balcao", Vector3(1.53, 0, -1.61), Vector3(1.107, 0, -0.70), {"parada": "digitar"}],
 		[1324, "e_meio", null, Vector3(-1.4, 0, -5.0)],
 		[1363, "r_balcao", null, Vector3(-2.2, 0, 3)],
-		[1386, "v_fim", null, null, some]])
+		[1386, "w_norte", Vector3(12.2, 0, -13.0), Vector3(12.2, 0, -15)]])
 	R.call("livia", "livia", [
 		[1060, "v_leste", null, Vector3(-2, 0, 4.8), {"modelo": "livia"}],
 		[1061, "v_porta", Vector3(-1.2, 0, 4.7), Vector3(-2.2, 0, 3.4)],
@@ -241,7 +241,8 @@ func _montar_pessoas() -> void:
 		[1230, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
 		[1267, "e_meio", Vector3(-2.3, 0, -5.6), Vector3(-1.4, 0, -5.0)],
 		[1290, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3)],
-		[1363, "v_fim", null, null, some]])
+		[1368, "w_norte", Vector3(12.2, 0, -12.4), Vector3(12.2, 0, -15)],
+		[1386, "x_maquinas", Vector3(10.4, 0, -15.45), Vector3(9.0, 0, -17)]])
 	R.call("osvaldo", "osvaldo", [
 		[1060, "v_leste", Vector3(3.5, 0, 5.4), Vector3(-2, 0, 20)],
 		[1080, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
@@ -255,11 +256,17 @@ func _montar_pessoas() -> void:
 		[1363, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
 		[1424, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo]])
 	R.call("mauro", "mauro", [
+		[1060, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)],
+		[1090, "w_norte", Vector3(12.2, 0, -11.9), Vector3(11, 0, -11.9)],
 		[1100, "v_leste", null, Vector3(8.6, 0, 9)],
 		[1178, "k_leste", Vector3(9.3, 0, -6.6), Vector3(7.7, 0, -7.6)],
-		[1212, "v_fim", null, null, some],
+		[1207, "l_cozinha", Vector3(6.4, 0, -3.1), Vector3(8.7, 0, -0.6)],
+		[1215, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)],
+		[1230, "w_norte", Vector3(12.2, 0, -9.0), Vector3(12.2, 0, -5)],
+		[1285, "v_fim", null, null, some],
 		[1320, "r_frente", null, Vector3(0, 0, -2)],
-		[1327, "v_fim", null, null, some]])
+		[1327, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)],
+		[1363, "m_oeste", Vector3(8.6, 0, -17.2), null, some]])
 	R.call("helena", "helena", [
 		[1060, "s_lareira", Vector3(-7.0, 0, -2.6), fogo],
 		[1070, "r_frente", Vector3(1.6, 0, 0.9), Vector3(-1, 0, 0.6)],

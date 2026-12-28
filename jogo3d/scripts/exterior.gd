@@ -27,6 +27,8 @@ func _montar() -> void:
 	Pecas.por(self, "exterior/terreno", Vector3.ZERO)
 	_varanda = Pecas.por(self, "exterior/varanda", Vector3.ZERO)
 	_casa = Pecas.por(self, "exterior/casa_fora", Vector3.ZERO)
+	for b in _casa.find_children("col_norte*", "StaticBody3D", true, false):
+		b.free()                                 # os cômodos de trás têm as próprias paredes
 	Pecas.por(self, "exterior/portao", Vector3.ZERO)
 	Pecas.por(self, "exterior/mata_fundo", Vector3.ZERO)
 

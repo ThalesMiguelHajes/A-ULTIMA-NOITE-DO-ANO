@@ -8,7 +8,9 @@
     "salao": {"nome": "Salão", "area": [4.15, -4, 13.3, 3]},
     "escritorio": {"nome": "Escritório", "area": [-4, -7, 0, -3.15]},
     "cozinha": {"nome": "Cozinha", "area": [4.15, -10, 11, -4.15]},
-    "jogos": {"nome": "Sala de jogos", "area": [-12.3, -10, -5, -4.15]}
+    "jogos": {"nome": "Sala de jogos", "area": [-12.3, -10, -5, -4.15]},
+    "servico": {"nome": "Área de serviço", "area": [11.15, -14, 13.3, -4.15]},
+    "maquinas": {"nome": "Casa de máquinas", "area": [7.3, -19.8, 13.3, -14.15]}
   },
   "pistas": {
     "p-seis": {"titulo": "Seis hóspedes", "texto": "A reserva é para seis. No carro contaram cinco.", "lugar": "estacionamento"},
@@ -56,6 +58,20 @@
     "p-cabos": {"titulo": "Cabos atrás do alvo", "texto": "O alvo de dardos esconde um buraco na parede. Os cabos descem, e a planta da pousada não tem porão.", "lugar": "jogos"},
     "p-cartas": {"titulo": "Cartas a mais", "texto": "O jogo da memória tem fotos da pousada. Uma delas mostra por dentro um quarto com o chaveiro 06.", "lugar": "jogos"},
     "p-gravacao": {"titulo": "Depois do Ano-Novo", "texto": "Na caixa de som, Gustavo ensaia como contar aos amigos que vai embora.", "lugar": "jogos"},
+    "p-bota": {"titulo": "Lodo na sola", "texto": "Entre as botas dos funcionários há uma menor, com lodo escuro seco na sola.", "lugar": "servico"},
+    "p-pegadas": {"titulo": "Pegadas de lodo", "texto": "Vêm do fundo do corredor de serviço e param na porta da cozinha. Não há pegadas de volta.", "lugar": "servico"},
+    "p-setimo": {"titulo": "O sétimo disjuntor", "texto": "O painel tem sete disjuntores e seis etiquetas. Desligar o sétimo não apaga nada.", "lugar": "maquinas"},
+    "p-medidor": {"titulo": "O disco não para", "texto": "Com a pousada inteira apagada, o medidor de consumo continua girando.", "lugar": "maquinas"},
+    "p-caderno": {"titulo": "O caderno do Mauro", "texto": "Três frequências circuladas: 101.37, 104.73 e 106.66. A quarta foi riscada até furar o papel.", "lugar": "maquinas"},
+    "p-10473": {"titulo": "104.73", "texto": "O rádio do Mauro repete a conversa do carro, palavra por palavra. A chegada desta noite.", "lugar": "maquinas"},
+    "p-viga": {"titulo": "A solda nova", "texto": "A viga da casa de máquinas está amassada, e alguém a soldou há pouco tempo.", "lugar": "maquinas"},
+    "p-relogio-q": {"titulo": "23h59", "texto": "Um relógio de parede quebrado no chão da casa de máquinas. Parou às 23h59.", "lugar": "maquinas"},
+    "p-mancha": {"titulo": "A mancha", "texto": "Uma mancha escura no piso, perto da viga. Tentaram limpar muitas vezes.", "lugar": "maquinas"},
+    "p-alcapao": {"titulo": "O alçapão", "texto": "Há um alçapão com cadeado na casa de máquinas. O ar que sobe dele é morno.", "lugar": "maquinas"},
+    "p-planta": {"titulo": "A planta na parede", "texto": "Uma planta antiga mostra um corredor embaixo da pousada. Na outra noite o papel não estava lá.", "lugar": "maquinas"},
+    "p-gerador": {"titulo": "O gerador me obedece", "texto": "Depois do apagão, encostei no gerador e ele ligou. A luz voltou só nos fundos.", "lugar": "maquinas"},
+    "p-sumiu": {"titulo": "Mauro sumiu", "texto": "Às 22h43 Mauro estava na casa de máquinas. Depois do apagão, só o rádio dele.", "lugar": "maquinas"},
+    "p-ultimo": {"titulo": "O último minuto", "texto": "Pouco antes da meia-noite, a viga estalou em cima da Lívia.", "lugar": "maquinas"},
     "c-corrente": {"titulo": "O que tem corrente me sente", "texto": "Nada do que eu faço chega aos outros. Só passa o que tem eletricidade.", "conclusao": true},
     "c-sete": {"titulo": "O relógio não está errado", "texto": "Ele está no meu tempo. Sou eu que estou sete minutos atrás de todo mundo.", "conclusao": true},
     "c-sexto": {"titulo": "O sexto sou eu", "texto": "Alguém reservou um lugar para mim. E ninguém sentiu falta na hora de contar.", "conclusao": true},
@@ -65,7 +81,9 @@
     "c-pendulo": {"titulo": "Alguém quer apagar o Pêndulo", "texto": "Queimaram um papel na lareira e trancaram o resto na gaveta.", "conclusao": true},
     "c-intervalo": {"titulo": "Seis horas e dezenove", "texto": "É o tempo exato entre 17h40 e 23h59.", "conclusao": true},
     "c-desfaz": {"titulo": "A noite puxa de volta", "texto": "As gotas, as bolas. As coisas pequenas já estão voltando para o começo antes da hora.", "conclusao": true},
-    "c-chale": {"titulo": "O chalé que ninguém cita", "texto": "Falta a chave 06, e alguém já fotografou aquele quarto por dentro.", "conclusao": true}
+    "c-chale": {"titulo": "O chalé que ninguém cita", "texto": "Falta a chave 06, e alguém já fotografou aquele quarto por dentro.", "conclusao": true},
+    "c-acidente": {"titulo": "Foi aqui", "texto": "A viga, a mancha, o relógio. Alguém morreu na casa de máquinas às 23h59.", "conclusao": true},
+    "c-lodo": {"titulo": "O mesmo lodo", "texto": "O lodo da bota é o das pegadas. Alguém daqui já pisou no lugar de onde ele vem.", "conclusao": true}
   },
   "ligacoes": [
     {"a": "p-sineta", "b": "p-faisca", "da": "c-corrente"},
@@ -97,7 +115,29 @@
     {"a": "p-cabos", "b": "p-molduras", "da": "c-embaixo"},
     {"a": "p-radio-branco", "b": "p-contas", "da": "c-embaixo"},
     {"a": "p-radio-branco", "b": "p-cabos", "da": "c-embaixo"},
-    {"a": "p-cartas", "b": "p-chaves", "da": "c-chale"}
+    {"a": "p-cartas", "b": "p-chaves", "da": "c-chale"},
+    {"a": "p-viga", "b": "p-mancha", "da": "c-acidente"},
+    {"a": "p-relogio-q", "b": "p-mancha", "da": "c-acidente"},
+    {"a": "p-relogio-q", "b": "p-viga", "da": "c-acidente"},
+    {"a": "p-ultimo", "b": "p-viga", "da": "c-acidente"},
+    {"a": "p-ultimo", "b": "p-relogio-q", "da": "c-acidente"},
+    {"a": "p-bota", "b": "p-pegadas", "da": "c-lodo"},
+    {"a": "p-medidor", "b": "p-contas", "da": "c-embaixo"},
+    {"a": "p-medidor", "b": "p-9645", "da": "c-embaixo"},
+    {"a": "p-setimo", "b": "p-contas", "da": "c-embaixo"},
+    {"a": "p-setimo", "b": "p-9645", "da": "c-embaixo"},
+    {"a": "p-setimo", "b": "p-medidor", "da": "c-embaixo"},
+    {"a": "p-alcapao", "b": "p-cabos", "da": "c-embaixo"},
+    {"a": "p-alcapao", "b": "p-medidor", "da": "c-embaixo"},
+    {"a": "p-planta", "b": "p-alcapao", "da": "c-embaixo"},
+    {"a": "p-planta", "b": "p-etiqueta", "da": "c-embaixo"},
+    {"a": "p-planta", "b": "p-molduras", "da": "c-embaixo"},
+    {"a": "p-10473", "b": "p-pneus", "da": "c-volta"},
+    {"a": "p-10473", "b": "p-livro", "da": "c-volta"},
+    {"a": "p-10473", "b": "p-pinha", "da": "c-volta"},
+    {"a": "p-gerador", "b": "p-faisca", "da": "c-corrente"},
+    {"a": "p-gerador", "b": "p-sineta", "da": "c-corrente"},
+    {"a": "p-relogio-q", "b": "p-10137", "da": "c-intervalo"}
   ],
   "contatos": {
     "pousada": {"nome": "Pousada Vale do Cedro", "sobre": "Mensagem automática"},
@@ -118,7 +158,8 @@
       {"id": "b-chave", "requer": ["b-falou", "p-chaves"], "eu": "Quem está com a chave do chalé 06?", "respostas": ["Os hóspedes do 06.", "Quem está perguntando?"]},
       {"id": "b-data", "requer": ["b-acredita", "p-livro"], "eu": "Por que o livro só tem uma data?", "respostas": ["Não mexa no livro.", "Por favor."]},
       {"id": "b-meninas", "requer": ["b-acredita", "p-meninas"], "eu": "Quem é a outra garota da foto?", "respostas": ["Você entrou no escritório.", "É a Lívia. A gente cresceu aqui."]},
-      {"id": "b-pendulo", "requer": ["b-falou", "p-pendulo"], "eu": "O que é Projeto Pêndulo?", "respostas": ["Fecha essa gaveta.", "Por favor. Fecha."], "da": ["b-assustada"]}
+      {"id": "b-pendulo", "requer": ["b-falou", "p-pendulo"], "eu": "O que é Projeto Pêndulo?", "respostas": ["Fecha essa gaveta.", "Por favor. Fecha."], "da": ["b-assustada"]},
+      {"id": "b-maquinas", "requer": ["b-acredita", "c-acidente"], "eu": "O que aconteceu na casa de máquinas?", "respostas": ["Quem te contou?", "Não deixa ela ir até lá."]}
     ],
     "mauro": [
       {"id": "m-oi", "eu": "Mauro?", "respostas": ["Opa. Quem fala?", "O sinal tá ruim aqui, tá chegando com atraso."], "da": ["m-falou"]},
@@ -127,7 +168,9 @@
       {"id": "m-manual", "requer": ["m-falou", "p-manual"], "eu": "Achei seu livro de eletrônica.", "respostas": ["Na sala? Deixa lá.", "Aqueles horários eu anotei antes de acontecer."]},
       {"id": "m-embaixo", "requer": ["m-falou", "c-embaixo"], "eu": "O que tem embaixo da pousada?", "respostas": ["Também queria saber.", "O medidor roda com tudo desligado."]},
       {"id": "m-cabos", "requer": ["m-falou", "p-cabos"], "eu": "Tem cabos descendo atrás do alvo de dardos.", "respostas": ["Fiação antiga.", "Não fui eu que passei aquilo."]},
-      {"id": "m-radio", "requer": ["m-falou", "p-radio-branco"], "eu": "O rádio da cozinha fala mesmo sem luz.", "respostas": ["Aquele rádio não tem pilha.", "Sai de perto dele."]}
+      {"id": "m-radio", "requer": ["m-falou", "p-radio-branco"], "eu": "O rádio da cozinha fala mesmo sem luz.", "respostas": ["Aquele rádio não tem pilha.", "Sai de perto dele."]},
+      {"id": "m-caderno", "requer": ["m-falou", "p-caderno"], "eu": "Por que você riscou a última frequência?", "respostas": ["Fecha esse caderno.", "Não fui eu que risquei."]},
+      {"id": "m-setimo", "requer": ["m-falou", "p-setimo"], "eu": "O que o sétimo disjuntor liga?", "respostas": ["Nada.", "Já desliguei. Continua puxando."]}
     ],
     "helena": [
       {"id": "h-oi", "eu": "Helena?", "respostas": ["Oi! Quem é?", "Você tá no grupo da confraternização?"], "da": ["h-falou"]},
@@ -148,6 +191,11 @@
     {"as": 1234, "onde": "sala_estar", "falas": [{"quem": "Helena", "texto": "Antes de abrir qualquer coisa: discurso."}, {"quem": "Helena", "texto": "Não adianta revirar os olhos, é tradição."}]},
     {"as": 1292, "onde": "recepcao", "falas": [{"quem": "Osvaldo", "texto": "Se alguém pensava em descer pra cidade, esquece."}, {"quem": "Osvaldo", "texto": "Com essa água a estrada vira sabão."}]},
     {"as": 1364, "onde": "recepcao", "falas": [{"quem": "Beatriz", "texto": "Lívia, fica aqui. Na recepção."}, {"quem": "Beatriz", "texto": "Não sai daqui, tá me ouvindo?"}]},
+    {"as": 1066, "onde": "maquinas", "falas": [{"quem": "Mauro", "texto": "Quem é que tá gastando tudo isso?"}, {"quem": "Mauro", "texto": "Nem o forno tá ligado."}]},
+    {"as": 1222, "onde": "maquinas", "falas": [{"quem": "Mauro", "texto": "Circuito principal desligado. Tudo desligado."}, {"quem": "Mauro", "texto": "Então para de girar."}]},
+    {"as": 1376, "onde": "servico", "falas": [{"quem": "Lívia", "texto": "Mauro? Você tá aí?"}]},
+    {"as": 1392, "onde": "maquinas", "falas": [{"quem": "Lívia", "texto": "Mauro? …Não tem ninguém aqui."}]},
+    {"as": 1394, "onde": "servico", "falas": [{"quem": "Beatriz", "texto": "Lívia, sai daí."}, {"quem": "Beatriz", "texto": "Eu pedi pra você ficar na recepção."}]},
     {"as": 1430, "onde": "sala_estar", "falas": [{"quem": "Rádio", "texto": "Seis horas. Dezenove minutos."}, {"quem": "Rádio", "texto": "De novo."}]}
   ]
 }

@@ -55,7 +55,6 @@
   "externos/cabideiro": [[-0.42, 0, -3.62, 0, 1.0, 0]]
 },
 "cozinha": {
-  "arquitetura/porta_servico": [[11, 0, -6.5, -90, 1.0, 0]],
   "arquitetura/geladeira": [[4.86, 0, -9.615, 0, 1.0, 0]],
   "arquitetura/bancada_pia": [[6.62, 0, -9.65, 0, 1.0, 0]],
   "arquitetura/prateleira_temperos": [[6.62, 1.6, -10, 0, 1.0, 0]],
@@ -90,5 +89,33 @@
   "arquitetura/cervejas": [[-5.95, 1.05, -9.15, 0, 1.0, 0]],
   "arquitetura/caixa_som": [[-6.06, 1.05, -9.04, 40, 1.0, 0]],
   "objetos/tomada": [[-5, 0.35, -6.2, -90, 1.0, 0]]
+},
+"servico": {
+  "arquitetura/porta_servico": [[11, 0, -6.5, -90, 1.0, 0]],
+  "arquitetura/porta_maquinas": [[11.75, 0, -14, 0, 1.0, 0]],
+  "arquitetura/tanque": [[13.02, 0, -4.7, -90, 1.0, 0]],
+  "arquitetura/capas": [[13.298, 0, -8.3, -90, 1.0, 0]],
+  "arquitetura/botas": [[13.17, 0, -8.32, -90, 1.0, 0]],
+  "arquitetura/varal": [[13.298, 0, -10.95, -90, 1.0, 0]],
+  "arquitetura/lampada_nua": [[12.225, 2.9, -8.9, 0, 1.0, 0]],
+  "arquitetura/mariposas": [[12.15, 0, -8.95, 0, 1.0, 0]],
+  "arquitetura/pegadas_lodo": [[0, 0, 0, 0, 1.0, 0]],
+  "objetos/tomada": [[11.158, 1.1, -7.05, 90, 1.0, 0]]
+},
+"maquinas": {
+  "arquitetura/gerador": [[10.3, 0, -17.1, 0, 1.0, 0]],
+  "arquitetura/cabos": [[0, 0, 0, 0, 1.0, 0]],
+  "arquitetura/painel": [[10.0, 1.55, -19.798, 0, 1.0, 0]],
+  "arquitetura/medidor": [[9.05, 1.6, -19.798, 0, 1.0, 0]],
+  "arquitetura/bancada_mauro": [[7.625, 0, -17.2, 90, 1.0, 0]],
+  "arquitetura/armario_ferramentas": [[8.05, 0, -14.39, 180, 1.0, 0]],
+  "arquitetura/viga": [[10.3, 2.93, -15.6, 0, 1.0, 0]],
+  "arquitetura/mancha": [[10.25, 0, -15.5, 0, 1.0, 0]],
+  "arquitetura/relogio_destruido": [[10.95, 0, -14.75, 25, 1.0, 0]],
+  "arquitetura/alcapao": [[8.85, 0, -15.75, 0, 1.0, 0]],
+  "arquitetura/planta_antiga": [[13.298, 1.62, -16.55, -90, 1.0, 0]],
+  "arquitetura/lampada_grade": [[9.75, 3.204, -16.65, 0, 1.0, 0]],
+  "arquitetura/galoes": [[7.86, 0, -19.53, 0, 1.0, 0]],
+  "objetos/tomada": [[7.302, 1.1, -15.55, 90, 1.0, 0]]
 }
 }

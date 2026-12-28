@@ -96,6 +96,8 @@ def fazer(nome):
     malhas, cols, vazios = r if isinstance(r, tuple) else (r, [], [])
     malhas = malhas if isinstance(malhas, list) else [malhas]
     oclusao(malhas, chao=chao, alcance=alcance, forca=forca, raios=20)
+    for m in malhas:
+        getattr(m, "depois", lambda: None)()
     t = 0
     for m in malhas:
         m.objeto()

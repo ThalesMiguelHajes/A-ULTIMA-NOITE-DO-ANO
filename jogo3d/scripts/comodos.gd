@@ -11,6 +11,8 @@ const PORTAS := {
 	"porta_escritorio": ["porta_simples", Vector3(-3.55, 0, -3), 0.0, 0.9, Vector3(-3.1, 0, -3.07), Vector3.BACK, ["recepcao", "escritorio"], "Porta do escritório"],
 	"porta_jogos": ["", Vector3.ZERO, 0.0, 0.9, Vector3(-5.85, 0, -4.07), Vector3.BACK, ["sala_estar", "jogos"], "Porta da sala de jogos"],
 	"porta_cozinha": ["", Vector3.ZERO, 0.0, 0.9, Vector3(5.65, 0, -4.07), Vector3.BACK, ["salao", "cozinha"], "Porta da cozinha"],
+	"porta_servico": ["", Vector3.ZERO, 0.0, 0.9, Vector3(11.04, 0, -6.05), Vector3.RIGHT, ["cozinha", "servico"], "Porta de serviço"],
+	"porta_maquinas": ["", Vector3.ZERO, 0.0, 0.9, Vector3(12.2, 0, -14.07), Vector3.BACK, ["servico", "maquinas"], "Porta de metal"],
 }
 ## Por onde as pessoas andam. nome: [ponto, vizinhos…]
 const CAMINHOS := {
@@ -42,7 +44,11 @@ const CAMINHOS := {
 	"k_oeste": [Vector3(5.7, 0, -7.2), "k_norte"],
 	"k_norte": [Vector3(7.7, 0, -8.5)],
 	"k_sul": [Vector3(7.7, 0, -5.8), "k_leste"],
-	"k_leste": [Vector3(9.5, 0, -6.0)],
+	"k_leste": [Vector3(9.5, 0, -6.05), "w_porta"],
+	"w_porta": [Vector3(12.2, 0, -6.05), "w_norte"],
+	"w_norte": [Vector3(12.2, 0, -13.2), "x_maquinas"],
+	"x_maquinas": [Vector3(12.2, 0, -14.9), "m_oeste"],
+	"m_oeste": [Vector3(8.8, 0, -15.4)],
 	"e_porta": [Vector3(-3.1, 0, -3.9), "e_meio"],
 	"e_meio": [Vector3(-2.75, 0, -5.3)],
 	"v_porta": [Vector3(-2.2, 0, 4.3), "r_porta", "v_topo", "v_leste"],
@@ -56,7 +62,7 @@ const CAMINHOS := {
 	"f_chales": [Vector3(-13, -0.45, 9)],
 }
 const SOMBRA := ["sofa", "mesa_centro", "mesa_salao", "cadeira", "escrivaninha", "poltrona", "aparador", "mesa_sinuca", "mesa_preparo", "mesa_bistro"]
-const GRANDES := ["porta_simples", "tapete_grande", "estante", "lustre", "abajur", "arquivo_metal", "chave_pequena", "luminaria_sinuca", "luminaria_fluorescente", "panelas_penduradas", "bolas_sinuca", "geladeira"]
+const GRANDES := ["porta_simples", "tapete_grande", "estante", "lustre", "abajur", "arquivo_metal", "chave_pequena", "luminaria_sinuca", "luminaria_fluorescente", "panelas_penduradas", "bolas_sinuca", "geladeira", "gerador", "varal"]
 const APELIDO := {"sala_jogos": "jogos"}      # nome no arquivo de montagem -> cômodo
 const TACADA := {"bola_branca": Vector2(0.10, 0.10), "bola_8": Vector2(1.04, 0.0)}   # onde as bolas param
 const QUEDA := 1363                          # 22h43
@@ -84,6 +90,7 @@ var _casas := {}                      # peça que se mexe -> transformação de 
 var _gota := MeshInstance3D.new()
 var _luz_geladeira: OmniLight3D
 var _placar_novo := Node3D.new()
+var maquinas := Maquinas.new()
 var _t := 0.0
 var _desde_camera := 9.0
 
@@ -101,6 +108,10 @@ func _ready() -> void:
 	_montar_cameras()
 	_montar_sons()
 	_registrar()
+	maquinas.mundo = mundo
+	maquinas.comodos = self
+	add_child(maquinas)
+	maquinas.montar()
 
 
 # ---------------------------------------------------------------- lugares e caminhos
@@ -108,6 +119,10 @@ func _ready() -> void:
 static func de(p: Vector3) -> String:
 	if p.z > 3.07:
 		return "fora"
+	if p.x > 4.0 and p.z < -14.07:
+		return "maquinas"
+	if p.x > 11.07 and p.z < -4.07:
+		return "servico"
 	if p.x < -4.0:
 		return "sala_estar" if p.z > -4.07 else "jogos"
 	if p.x > 4.0:
@@ -173,7 +188,14 @@ func _montar_salas() -> void:
 					_sem_sombra(p)
 					if not nome in GRANDES:
 						_miudos[sala].append(p)
-				if nome == "porta_simples":
+				if nome.begins_with("porta_"):           # a porta é dos dois lados: não some com o cômodo
+					_miudos[sala].erase(p)
+					p.reparent(self)
+				if nome in ["porta_servico", "porta_maquinas"]:
+					for b in p.find_children("*", "StaticBody3D", true, false):
+						b.free()
+					portas[nome] = {"folhas": [p.find_child("folha", true, false)]}
+				elif nome == "porta_simples":
 					portas["porta_jogos" if sala == "sala_estar" else "porta_cozinha"] = {"folhas": [p.find_child("porta_simples", true, false)]}
 				elif nome == "chave_pequena":
 					_chave = p
@@ -466,7 +488,6 @@ func _registrar() -> void:
 	m.registrar("torneira", Vector3(6.62, 1.05, -9.74), "Torneira", "Olhar", _olhar_torneira)
 	m.registrar("escala", Vector3(4.17, 1.64, -7.3), "Escala de funcionários", "Ler", _olhar_quadro_funcionarios, 2.0)
 	m.registrar("panela", Vector3(8.76, 1.0, -9.47), "Panela", "Olhar", func(): m.pensa("Entrevero, no fogo baixo. A colher ficou dentro." if Estado.noites == 0 else "A mesma colher, esquecida na mesma panela."))
-	m.registrar("porta_servico", func(): return m.ponto_na_porta(Vector3(10.96, 1.05, -6.05), Vector3.LEFT, 0.38), "Porta de serviço", "Abrir", func(): m.pensa("Trancada por fora. Dá para ouvir a chuva."))
 	m.registrar("tomada_cozinha", Vector3(9.75, 1.18, -9.97), "Tomada", "Carregar", _carregar.bind("cozinha"))
 
 	# sala de jogos
@@ -501,6 +522,15 @@ func _abrir(id: String) -> void:
 			if Estado.dar("atalho-escritorio"):
 				mundo.sons.toca("porta_destranca")
 				mundo.pensa("Destranquei por dentro.")
+		"porta_maquinas":
+			var mauro: Pessoa = mundo.pessoas["mauro"]
+			var la_dentro := mauro.visible and de(mauro.position) == "maquinas"
+			if aqui == "servico" and not la_dentro and not Estado.tem("atalho-maquinas"):
+				mundo.pensa("Trancada. Cheiro de diesel. O chão vibra.")
+				return
+			if aqui == "maquinas" and Estado.dar("atalho-maquinas"):
+				mundo.sons.toca("porta_destranca")
+				mundo.pensa("Tirei o trinco por dentro. Agora abre dos dois lados.")
 	portas[id]["pedida"] = 4.0
 
 
@@ -522,7 +552,7 @@ func _abrir_gaveta() -> void:
 
 
 func _carregar(onde: String) -> void:
-	if not mundo.recepcao.energia:
+	if not (mundo.recepcao.energia or (onde in Maquinas.SALAS and maquinas.girando)):
 		mundo.pensa("Sem energia.")
 		return
 	Estado.salvar(onde)
@@ -801,10 +831,12 @@ func situar(minuto: int) -> void:
 		if minuto >= 1112 and minuto < 1119:
 			_por_bola(n, 1.0)
 	_placar_novo.visible = Estado.noites > 1
+	maquinas.situar(minuto)
 	_energia(minuto < QUEDA)
 
 
 func no_minuto(minuto: int) -> void:
+	maquinas.no_minuto(minuto)
 	match minuto:
 		1130:
 			_tirar_foto()
