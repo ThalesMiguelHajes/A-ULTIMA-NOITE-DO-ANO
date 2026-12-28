@@ -36,6 +36,7 @@ var carro: Abertura                  # enquanto estamos nele
 var _arvore: Node3D
 var _seguindo: Pessoa
 var _desde := 0.0
+var _folga := 0.0
 var _coracao := AudioStreamPlayer.new()
 var _sombra: Sprite3D
 var _isqueiro: Node3D
@@ -44,6 +45,11 @@ var _farol: SpotLight3D              # quem ilumina as cenas do portão
 
 func montar() -> void:
 	mundo.cenas.acoes = self
+	mundo.cenas.acabou.connect(func(_id):
+		_folga = 5.0
+		for p: String in _postos:
+			mundo.pessoas[p].situar(Estado.hora())
+		_postos = {})
 	if ResourceLoader.exists("res://sons/coracao.ogg"):
 		_coracao.stream = load("res://sons/coracao.ogg")
 	add_child(_coracao)
@@ -72,6 +78,7 @@ func conversar(id: String) -> void:
 	var c := mundo.cenas.conversa_de(id)
 	Estado.marcas.get_or_add("conhece-" + id, Estado.marcas.size())
 	if c != "":
+		mundo.pessoas[id].olhar(mundo.jogador.camera.global_position, 3.0)
 		mundo.cenas.rodar(c)
 		return
 	var l: Array = DE_PASSAGEM[id]
@@ -96,7 +103,10 @@ func _pode(id: String, de: int, ate: int) -> bool:
 
 func _process(delta: float) -> void:
 	_seguir()
-	if not vale() or not mundo.jogando or not mundo.jogador.livre or mundo.cenas.ativa != "" or not Estado.correndo:
+	if not vale() or not mundo.jogando or not mundo.jogador.livre or mundo.cenas.ocupada() or not Estado.correndo:
+		return
+	_folga -= delta                              # depois de uma conversa, um tempo só seu
+	if _folga > 0.0 and Estado.hora() < 1437:
 		return
 	_desde += delta
 	if _desde < 0.2:
@@ -205,8 +215,8 @@ func _montar_rotinas() -> void:
 		[1328, "w_norte", Vector3(12.2, 0, -9.0), Vector3(12.2, 0, -14), "kaio-foi"], [1364, "r_leste", Vector3(1.5, 0, 1.9), Vector3(-0.2, 0, 0.4)],
 		[1398, "f_carro", Vector3(-7.8, -0.45, 13.4), Vector3(-2.2, 0, 3), "plano-sair"]])
 	P.call("osvaldo", [[1337, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)], [1342, "f_portao", null, null, "", some]])
-	P.call("mauro", [[1230, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)], [1241, "w_norte", Vector3(12.2, 0, -9.0), Vector3(12.2, 0, -5)]])
-	P.call("livia", [[1368, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"], [1386, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"]])
+	P.call("mauro", [[1207, "l_cozinha", Vector3(7.3, 0, -3.1), Vector3(8.7, 0, -0.6)], [1230, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)], [1241, "w_norte", Vector3(12.2, 0, -9.0), Vector3(12.2, 0, -5)]])
+	P.call("livia", [[1178, "l_cozinha", Vector3(6.6, 0, -3.0), Vector3(8.7, 0, -0.6)], [1206, "k_norte", Vector3(6.5, 0, -8.8), Vector3(6.6, 0, -10)], [1368, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"], [1386, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"]])
 	P.call("beatriz", [[1386, "r_balcao", Vector3(1.53, 0, -1.61), Vector3(-2.2, 0, 3), "livia-fica"]])
 
 
@@ -324,6 +334,7 @@ func faz_hora(a: Array) -> void:
 		Estado.minuto = float(Estado.hora() + 1)
 		Estado.minuto_mudou.emit(Estado.hora())
 	mundo.situar_tudo()
+	_por_pessoas(_postos)                        # a hora pulou, mas a cena ainda é a mesma
 
 
 func faz_apagao3(_a: Array) -> void:
@@ -432,8 +443,8 @@ func _procurar_isqueiro() -> void:
 
 func faz_tacas(a: Array) -> void:
 	if a[0] == "quebram":
-		mundo.exterior.quebrar_tacas(false)
-		await get_tree().create_timer(0.6).timeout
+		await mundo.exterior.quebrar_tacas(false)
+		await get_tree().create_timer(0.5).timeout
 
 
 func faz_pose(a: Array) -> void:
@@ -526,7 +537,10 @@ func situar(minuto: int) -> void:
 			_sombra = null
 
 
+var _postos := {}                    # quem foi posto num lugar só para esta cena
+
 func _por_pessoas(l: Dictionary) -> void:
+	_postos = l
 	for id: String in l:
 		var p: Pessoa = mundo.pessoas[id]
 		p.visible = true

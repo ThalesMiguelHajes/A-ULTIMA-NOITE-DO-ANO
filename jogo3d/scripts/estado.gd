@@ -33,6 +33,7 @@ var mudou := false                           # algo novo desde a última gravaç
 var nome := ""                               # como a pessoa se chamou, no celular
 var fatos := {}                              # o que aconteceu nesta noite; some no recomeço
 var lacos := {}                              # quanto cada um gosta de você, nesta noite
+var ritmo := 0                               # do texto: índice em Interface.RITMOS; vale para todos os jogos salvos
 var feitos := {}                             # caminhos já vividos em qualquer noite, para o diagrama do fim
 var queda := ""                              # como terminou a última vez, se o jogo fechou sozinho
 
@@ -40,6 +41,7 @@ var queda := ""                              # como terminou a última vez, se o
 func _ready() -> void:
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://dados/mundo.json"))
 	_ler_sessao()
+	_ler_opcoes()
 
 
 func tem(id: String) -> bool:
@@ -289,6 +291,21 @@ func carregar() -> bool:
 	lacos = d.get("lacos", {})
 	feitos = d.get("feitos", {})
 	return true
+
+
+const OPCOES := "user://opcoes.cfg"
+
+func guardar_opcoes() -> void:
+	if salvar_ligado:
+		var c := ConfigFile.new()
+		c.set_value("texto", "ritmo", ritmo)
+		c.save(OPCOES)
+
+
+func _ler_opcoes() -> void:
+	var c := ConfigFile.new()
+	if c.load(OPCOES) == OK:
+		ritmo = clampi(int(c.get_value("texto", "ritmo", 0)), 0, 2)
 
 
 func recomecar_do_zero() -> void:

@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Durante uma cena o relógio espera e a câmera acompanha quem fala.
 
 signal acabou(id: String)
+signal falou(quem: String, texto: String, perto: bool)      # para os testes
 
 const AMBAR := Color("#e8b75c")
 const FRIO := Color("#9fd4cf")
@@ -34,6 +35,10 @@ var _alvo: Variant = null            # Pessoa ou Vector3 para onde a câmera vai
 var _presos := {}                    # Pessoa -> caminho que ela ia fazer
 var _lembra := {}                    # aviso "Fulano vai lembrar disso"
 var _t := 0.0
+var _esperando := false              # alguém ainda está falando: a cena começa quando terminar
+var _ultimo := ""                    # quem falou por último
+var _idade := 0.0                    # há quanto tempo a frase está na tela
+var _toques := {}                    # dedo -> [quando, onde]
 
 
 func _ready() -> void:
@@ -59,11 +64,19 @@ func conversa_de(quem: String) -> String:
 
 
 func rodar(id: String) -> void:
-	if ativa != "" or not roteiro.cenas.has(id):
+	if ocupada() or not roteiro.cenas.has(id):
 		return
 	_vez += 1
 	var vez := _vez
+	if mundo.ui.falando() and not olha_livre:     # ninguém corta ninguém
+		_esperando = true
+		await mundo.ui.calar(id.begins_with("final"))
+		if vez != _vez:
+			return
+		_esperando = false
 	ativa = id
+	_ultimo = ""
+	_ver_quem_esta_perto()
 	Estado.fato("cena:" + id)
 	var corria := Estado.correndo
 	if not olha_livre:
@@ -88,8 +101,24 @@ func rodar(id: String) -> void:
 	acabou.emit(id)
 
 
+## Há uma cena no ar, ou uma prestes a começar?
+func ocupada() -> bool:
+	return ativa != "" or _esperando
+
+
+## "perto-agnes" e companhia, para o roteiro.
+func _ver_quem_esta_perto() -> void:
+	var j := mundo.jogador.position
+	for id: String in mundo.pessoas:
+		var p: Pessoa = mundo.pessoas[id]
+		Estado.fatos.erase("perto-" + id)
+		if p.visible and p.position.distance_to(j) < 9.0 and Comodos.de(p.position) == Comodos.de(j):
+			Estado.fatos["perto-" + id] = true
+
+
 func cancelar() -> void:
 	_vez += 1
+	_esperando = false
 	if ativa != "":
 		_limpar()
 
@@ -144,6 +173,7 @@ func corpo(quem: String) -> Pessoa:
 ## O silêncio entre um assunto e outro.
 func _respiro(vez: int) -> void:
 	mundo.ui.legenda("", "")
+	_ultimo = ""
 	var falta := 1.1
 	while falta > 0.0 and vez == _vez:
 		await get_tree().process_frame
@@ -156,12 +186,28 @@ func _fala(quem: String, texto: String, vez: int) -> void:
 	if p and mundo.jogador.global_position.distance_to(p.global_position) < 9.0:
 		prender(p)
 		_alvo = p
+		Estado.marcas.get_or_add("conhece-" + p.id, Estado.marcas.size())
+	falou.emit(quem, texto, p != null and mundo.jogador.global_position.distance_to(p.global_position) < 9.0)
+	if _ultimo != "" and _ultimo != quem:            # trocou quem fala: a câmera chega antes da voz
+		mundo.ui.legenda("", "")
+		await _espera(0.45, vez)
+	_ultimo = quem
+	if vez != _vez:
+		return
 	mundo.ui.legenda(quem, texto)
 	_pula = false
-	var falta := 1.3 + 0.052 * texto.length()
-	while falta > 0.0 and not _pula and vez == _vez:
+	_idade = 0.0
+	var falta := mundo.ui.tempo_de(texto)
+	while (falta > 0.0 or Estado.ritmo == 2) and not _pula and vez == _vez:
 		await get_tree().process_frame
 		falta -= get_process_delta_time()
+		_idade += get_process_delta_time()
+
+
+func _espera(seg: float, vez: int) -> void:
+	while seg > 0.0 and vez == _vez:
+		await get_tree().process_frame
+		seg -= get_process_delta_time()
 
 
 ## Quem está na conversa para, e olha para você.
@@ -200,7 +246,12 @@ func _escolher(p: Dictionary, vez: int) -> String:
 		_opcoes.append({"texto": str(l[i]["texto"]).replace("{nome}", Estado.nome), "calado": l[i]["calado"], "ret": Rect2()})
 	_arrumar()
 	_escolhida = -1
-	_seg = p["seg"]
+	_seg = 0.0
+	if p["seg"] > 0.0 and Estado.ritmo < 2:          # tempo de ler todas, e mais um pouco para escolher
+		var letras := 0
+		for o in _opcoes:
+			letras += o["texto"].length()
+		_seg = maxf(p["seg"], 5.0 + 0.085 * letras) * float(mundo.ui.RITMOS[Estado.ritmo][1])
 	_seg_total = _seg
 	var solto := Input.mouse_mode
 	if mundo.jogador.no_pc:
@@ -322,8 +373,13 @@ func _toque(i: int, p: Vector2, desce: bool) -> bool:
 		for o in _opcoes:
 			o["dedo"] = false
 		return not olha_livre
-	if desce and not olha_livre:
-		_pula = true                             # um toque adianta a fala
+	# Um toque curto e parado adianta a fala. O dedo que anda ou vira a cabeça, não.
+	if desce:
+		_toques[i] = [_t, p]
+	elif _toques.has(i):
+		if _t - _toques[i][0] < 0.35 and p.distance_to(_toques[i][1]) < 24.0 and _idade > 0.5:
+			_pula = true
+		_toques.erase(i)
 	return not olha_livre
 
 
@@ -350,7 +406,7 @@ func _tecla(ev: InputEventKey) -> bool:
 		_escolhida = k - KEY_1
 		return true
 	if ev.pressed and k in [KEY_SPACE, KEY_E, KEY_ENTER]:
-		_pula = true
+		_pula = _idade > 0.5
 		return true
 	return false
 
@@ -371,7 +427,7 @@ func _process(delta: float) -> void:
 	var d := p - j.camera.global_position
 	if d.length() < 0.2:
 		return
-	var f := 1.0 - exp(-4.5 * delta)
+	var f := 1.0 - exp(-3.4 * delta)
 	var sobe := 0.0                              # o rosto fica no terço de cima; a legenda, embaixo dele
 	if _alvo is Pessoa:
 		sobe = deg_to_rad(j.camera.fov) * (0.1 if _opcoes.is_empty() else 0.2)
@@ -422,6 +478,9 @@ func _desenhar() -> void:
 		_tela.draw_multiline_string(fonte, Vector2(r.position.x + 22, r.get_center().y - alt / 2 + fonte.get_ascent(tam)), o["texto"], HORIZONTAL_ALIGNMENT_LEFT, larg, tam, 2, cor)
 		if mundo.jogador.no_pc:
 			_tela.draw_string(fonte, Vector2(r.end.x - 24, r.position.y + 24), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(AMBAR, 0.8))
+	if Estado.ritmo == 2 and ativa != "" and _opcoes.is_empty() and _acao.is_empty() and _idade > 0.6 and mundo.ui.tem_legenda():
+		var c := Vector2(s.x / 2, s.y * 0.76 + 108 + sin(_t * 4.0) * 3.0)      # falta um toque
+		_tela.draw_colored_polygon([c + Vector2(-13, -7), c + Vector2(13, -7), c + Vector2(0, 9)], Color(AMBAR, 0.9))
 	if not _opcoes.is_empty() and _seg_total > 0.0:
 		var m := Vector2(s.x / 2, s.y - 92)
 		_tela.draw_arc(m, 26, 0, TAU, 40, Color(0, 0, 0, 0.5), 8, true)

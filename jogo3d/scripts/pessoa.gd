@@ -26,6 +26,10 @@ var _pressa := 1.0
 var falando := false                 # dizendo a legenda que está na tela
 var _t := randf() * 10.0
 var _base_y := 0.0
+var carga: Node3D                     # o que leva nas mãos
+var _pega := Transform3D.IDENTITY     # onde a carga está, ou estava, em relação ao corpo
+var _firmeza := 0.0                  # 1 = braços na carga; volta a 0 aos poucos quando larga
+var balanco := 0.0                    # 0 = firme; 1 = vai cair
 
 
 static func nova(pai: Node, quem: String, modelo: String, cor := Color.WHITE) -> Pessoa:
@@ -151,6 +155,63 @@ func _acomodar() -> void:
 ## Escondida atrás de uma parede ela continua vivendo, só não é desenhada.
 func desenhar(sim: bool) -> void:
 	_corpo.visible = sim
+	if carga:
+		carga.visible = sim
+
+
+# ---------------------------------------------------------------- com as mãos ocupadas
+
+const COLO := Vector3(0, 0.93, 0.36)   # o fundo da caixa, em relação aos pés
+
+## Leva um objeto nos braços. Ele passa a ser filho da pessoa até largar().
+func carregar(no: Node3D) -> void:
+	carga = no
+	no.reparent(self, false)
+	_firmar()
+
+
+## Solta o objeto onde ele está e o devolve a outro pai.
+func largar(pai: Node) -> void:
+	if carga:
+		carga.reparent(pai, true)
+	carga = null
+	balanco = 0.0
+
+
+func _firmar() -> void:
+	var anda := 1.0 if andando() else 0.25
+	carga.position = COLO + Vector3(sin(_t * 4.5) * 0.008, absf(sin(_t * 4.5)) * 0.012, 0) * anda
+	carga.rotation = Vector3(sin(_t * 5.0) * 0.10, 0, sin(_t * 6.3) * 0.3) * balanco + Vector3(0, 0, sin(_t * 4.5) * 0.02) * anda
+	_pega = carga.transform
+	_firmeza = 1.0
+
+
+## Cada braço dobra no cotovelo para a mão chegar no lado da caixa.
+func _segurar_carga() -> void:
+	for l in [["_d", -1.0], ["_e", 1.0]]:
+		var o := [_osso.find_bone("braco" + l[0]), _osso.find_bone("antebraco" + l[0]), _osso.find_bone("mao" + l[0])]
+		if -1 in o:
+			return
+		var para_osso := _osso.global_transform.affine_inverse()
+		var mao: Vector3 = para_osso * (global_transform * _pega * Vector3(l[1] * 0.2, 0.05, -0.02))
+		var fora := (para_osso.basis * (global_basis * Vector3(l[1] * 0.7, -1.0, -0.5))).normalized()
+		var ombro := _osso.get_bone_global_pose(o[0]).origin
+		var a := _osso.get_bone_rest(o[1]).origin.length()
+		var b := _osso.get_bone_rest(o[2]).origin.length()
+		var d := clampf(ombro.distance_to(mao), 0.05, a + b - 0.005)
+		var dir := (mao - ombro).normalized()
+		var ao_longo := (a * a - b * b + d * d) / (2.0 * d)
+		var cotovelo := ombro + dir * ao_longo + (fora - dir * fora.dot(dir)).normalized() * sqrt(maxf(a * a - ao_longo * ao_longo, 0.0))
+		_apontar(o[0], o[1], cotovelo)
+		_apontar(o[1], o[2], ombro + dir * d)
+
+
+func _apontar(osso: int, ponta: int, alvo: Vector3) -> void:
+	var g := _osso.get_bone_global_pose(osso)
+	var de := (_osso.get_bone_global_pose(ponta).origin - g.origin).normalized()
+	var q := Quaternion.IDENTITY.slerp(Quaternion(de, (alvo - g.origin).normalized()), _firmeza) * g.basis.get_rotation_quaternion()
+	var pai := _osso.get_bone_global_pose(_osso.get_bone_parent(osso)).basis.get_rotation_quaternion()
+	_osso.set_bone_pose_rotation(osso, pai.inverse() * q)
 
 
 func ir(pontos: Array) -> void:
@@ -189,6 +250,10 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	if carga:
+		_firmar()
+	else:
+		_firmeza = move_toward(_firmeza, 0.0, delta * 2.0)
 	if andando():
 		var d: Vector3 = _caminho[0] - position
 		var passo := PASSO * _pressa * delta
@@ -242,6 +307,8 @@ func olhar(p: Vector3, seg: float) -> void:
 
 ## Vira a cabeça depois que o clipe foi aplicado (o osso "cabeca" gira em torno do eixo vertical do corpo).
 func _olhar_osso() -> void:
+	if _firmeza > 0.0:
+		_segurar_carga()
 	var i := _osso.find_bone("cabeca")
 	var g := Quaternion.IDENTITY
 	if alvo_olhar != Vector3.INF:

@@ -173,6 +173,7 @@ var _cena := false
 
 func em_cena(sim: bool) -> void:
 	_cena = sim
+	_fechada = false
 	_fila.clear()
 	_falando = false
 	if _tw_fala:
@@ -185,7 +186,17 @@ func legenda(quem: String, texto: String) -> void:
 	_quem.text = quem.to_upper()
 	_legenda.text = texto
 	_legenda.modulate.a = 1.0
+	if texto != "":                              # entra de leve, para o olho perceber que trocou
+		_legenda.modulate.a = 0.0
+		if _tw_fala:
+			_tw_fala.kill()
+		_tw_fala = create_tween()
+		_tw_fala.tween_property(_legenda, "modulate:a", 1.0, 0.18)
 	fala_comecou.emit(quem)
+
+
+func tem_legenda() -> bool:
+	return _legenda.text != ""
 
 
 ## Com escolhas na tela, a última frase sobe para o meio.
@@ -194,21 +205,32 @@ func legenda_no_alto(sim: bool) -> void:
 	_faixa(_legenda, 0.5 if sim else 0.76, 0.5 if sim else 0.76, 0, 100)
 
 
+## Quanto tempo uma frase fica: dá para ler com calma, uma vez e meia.
+static func tempo_de(texto: String) -> float:
+	return maxf(2.4, 1.6 + 0.075 * texto.length()) * float(RITMOS[Estado.ritmo][1])
+
+
+## Uma frase nunca corta a outra: a nova espera a que está na tela terminar.
+## Conversas entram inteiras na fila. Dos pensamentos soltos à espera, só o último fica.
 func falar(linhas: Array) -> void:
-	if _cena:
+	if _cena or _fechada:
 		return
-	# um toque novo troca o comentário antigo em vez de empilhar
-	if linhas.size() == 1 and _fila.size() <= 1 and not _fila.any(func(l): return l.get("cena", false)):
-		_fila.clear()
-		_falando = false
+	if linhas.size() == 1 and _fila.any(func(l): return l["texto"] == linhas[0]["texto"]):
+		return
+	var conversa := linhas.size() > 1 or str(linhas[0]["quem"]) != ""
+	if not conversa:
+		for k in range(_fila.size() - 1, 0, -1):
+			if _fila[k]["quem"] == "" and not _fila[k]["cena"]:
+				_fila.remove_at(k)
 	for l in linhas:
 		var c: Dictionary = l.duplicate()
-		c["cena"] = linhas.size() > 1
+		c["cena"] = conversa
 		_fila.append(c)
 	_proxima()
 
 
 var _tw_fala: Tween
+var _fechada := false                # uma cena vai começar: termina o que está na tela e não aceita mais
 
 func _proxima() -> void:
 	if _falando:
@@ -228,12 +250,25 @@ func _proxima() -> void:
 	_tw_fala = create_tween()
 	_legenda.modulate.a = 0.0
 	_tw_fala.tween_property(_legenda, "modulate:a", 1.0, 0.2)
-	_tw_fala.tween_interval(1.5 + 0.05 * str(l["texto"]).length())
+	_tw_fala.tween_interval(tempo_de(str(l["texto"])))
 	_tw_fala.tween_property(_legenda, "modulate:a", 0.0, 0.25)
+	_tw_fala.tween_interval(0.15)
 	_tw_fala.tween_callback(func():
 		_fila.pop_front()
 		_falando = false
 		_proxima())
+
+
+## Espera a conversa que está no ar acabar. Enquanto espera, nada novo entra na fila.
+## Com pressa (o fim da noite), só a frase da tela termina.
+func calar(pressa := false) -> void:
+	_fechada = true
+	for k in range(_fila.size() - 1, 0, -1):
+		if pressa or not _fila[k]["cena"]:
+			_fila.remove_at(k)
+	while not _fila.is_empty():
+		await get_tree().process_frame
+	_fechada = false
 
 
 func falando() -> bool:
@@ -322,10 +357,18 @@ func pausar() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var voltar := func(): get_tree().paused = false
 	mundo.guardar()
-	_abrir_menu("Pausa", [["Voltar", voltar], ["Salvar e sair", _sair], ["Créditos", _creditos], ["Começar do zero", func(): _confirmar(func():
+	_abrir_menu("Pausa", [["Voltar", voltar], ["Texto: %s" % RITMOS[Estado.ritmo][0], _trocar_ritmo], ["Salvar e sair", _sair], ["Créditos", _creditos], ["Começar do zero", func(): _confirmar(func():
 		get_tree().paused = false
 		Estado.recomecar_do_zero()
 		get_tree().reload_current_scene(), pausar)]])
+
+
+const RITMOS := [["normal", 1.0], ["devagar", 1.6], ["espera o meu toque", 1.6]]
+
+func _trocar_ritmo() -> void:
+	Estado.ritmo = (Estado.ritmo + 1) % RITMOS.size()
+	Estado.guardar_opcoes()
+	pausar()
 
 
 func _creditos() -> void:

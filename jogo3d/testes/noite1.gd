@@ -99,13 +99,13 @@ func _robo() -> void:
 ## Espera a cena passar (ou não existir).
 func passou(id: String, seg := 25.0) -> bool:
 	var t := 0.0
-	while t < seg and not (Estado.fatos.has("cena:" + id) and mundo.cenas.ativa == ""):
+	while t < seg and not (Estado.fatos.has("cena:" + id) and not mundo.cenas.ocupada()):
 		await get_tree().process_frame
 		t += get_process_delta_time()
-	return Estado.fatos.has("cena:" + id) and mundo.cenas.ativa == ""
+	return Estado.fatos.has("cena:" + id) and not mundo.cenas.ocupada()
 
 func hora(m: float) -> void:
-	while mundo.cenas.ativa != "":
+	while mundo.cenas.ocupada():
 		await get_tree().process_frame
 	while Estado.hora() < int(m):
 		Estado.minuto = float(Estado.hora() + 1)
@@ -122,7 +122,7 @@ func fala(quem: String) -> void:
 	await espera(0.1)
 	mundo.noite1.conversar(quem)
 	await get_tree().process_frame
-	while mundo.cenas.ativa != "":
+	while mundo.cenas.ocupada():
 		await get_tree().process_frame
 
 func _ready() -> void:
@@ -135,6 +135,13 @@ func _ready() -> void:
 	add_child(mundo)
 	await get_tree().process_frame
 	_integridade()
+	mundo.cenas.falou.connect(func(quem: String, texto: String, perto: bool):       # quem fala está ali, e ninguém mais está falando
+		if mundo.ui.falando():
+			ok(false, "%s: duas conversas ao mesmo tempo (%s)" % [mundo.cenas.ativa, texto])
+		if quem in ["", "Rádio", "Voz", "Todos"] or perto or mundo.cenas.ativa in ["carro", "ligacao", "final-estrada", "fim-noite"]:
+			return
+		if not mundo.cenas.corpos.has(quem.to_lower().replace("í", "i")):
+			ok(false, "%s: %s fala sem estar ali (%s)" % [mundo.cenas.ativa, quem, texto]))
 	_robo()
 	while not mundo.jogando:
 		await get_tree().process_frame
@@ -192,7 +199,7 @@ func _integridade() -> void:
 		for c in u.split(" ", false):
 			if not (">=" in c or "<" in c or "=" in c):
 				var n := c.trim_prefix("!")
-				ok(dados.has(n) or n.begins_with("cena:") and r.cenas.has(n.substr(5)) or Estado.dados["pistas"].has(n), "%s: condição %s vem de algum lugar" % [usados[u], n])
+				ok(dados.has(n) or n.begins_with("perto-") and mundo.pessoas.has(n.substr(6)) or n.begins_with("cena:") and r.cenas.has(n.substr(5)) or Estado.dados["pistas"].has(n), "%s: condição %s vem de algum lugar" % [usados[u], n])
 	ok(falhas == antes, "tudo que o roteiro cita existe")
 
 func _acompanhado() -> void:
@@ -201,7 +208,7 @@ func _acompanhado() -> void:
 	por(Vector3(-3.4, 0.05, 5.0))
 	ok(await passou("tacas"), "Lívia e as taças")
 	ok(Estado.fatos.has("tacas-salvas"), "salvei as taças")
-	ok(not mundo.exterior._caixa.visible, "e a caixa não está no chão")
+	ok(mundo.pessoas["livia"].carga != null, "e a caixa continua nos braços dela")
 	await hora(1072)
 	por(Vector3(-0.5, 0.05, 1.6))
 	ok(await passou("checkin"), "check-in")

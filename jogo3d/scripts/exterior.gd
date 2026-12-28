@@ -7,6 +7,8 @@ const CHAO := -0.45
 var mundo: Mundo
 var _taca: Node3D
 var _caixa: Node3D
+var _forma: CollisionShape3D
+var _queda: Tween
 var _luzes: Array[OmniLight3D] = []
 var _casa: Node3D
 var _varanda: Node3D
@@ -206,6 +208,7 @@ func zona(dentro: bool, na_estrada: bool) -> void:
 func _objetos() -> void:
 	var m := mundo
 	_caixa = Pecas.por(self, "exterior/caixa_tacas", Vector3(-1.3, 0, 4.35), 25, Vector3(0.4, 0.28, 0.3), true, "mat_madeira_clara")
+	_forma = _caixa.find_child("CollisionShape3D", true, false)
 	_taca = _caixa.find_child("taca", true, false)
 	_taca.reparent(self)
 	_taca.rotation = Vector3(PI / 2, 0.6, 0)       # deitada, como quem rolou
@@ -242,10 +245,45 @@ func _falar_com(id: String) -> void:
 
 func situar(minuto: int) -> void:
 	var caiu := minuto >= 1063 and not Estado.fatos.has("tacas-salvas")
-	_caixa.visible = caiu
+	_na_mao(false)
+	_caixa.visible = true
+	_caixa.position = Vector3(-1.3, 0, 4.35) if caiu else PERTO_DO_BALCAO
+	_caixa.rotation = Vector3(0, 0.44, 0)
+	if minuto < 1063 or not caiu and minuto < 1070:
+		_na_mao(true)
 	_taca.visible = caiu
 	_taca.position = Vector3(-2.0, 0.045, 5.3)
 	_luz(minuto < 1363)
+
+
+const PERTO_DO_BALCAO := Vector3(3.35, 0, -0.35)     # onde Lívia pousa a caixa, se ela chegar inteira
+
+## A caixa das taças vai nos braços de Lívia até cair, ou até o balcão.
+func _na_mao(sim: bool) -> void:
+	var l: Pessoa = mundo.pessoas.get("livia")
+	if _queda:
+		_queda.kill()
+	if l == null:
+		return
+	if sim and l.carga == null:
+		l.carregar(_caixa)
+	elif not sim and l.carga:
+		l.largar(self)
+	if _forma:
+		_forma.set_deferred("disabled", sim)
+
+
+func _process(delta: float) -> void:
+	var l: Pessoa = mundo.pessoas.get("livia")
+	if l == null or l.carga == null:
+		return
+	var na_cena := mundo.cenas.ativa == "tacas" and not Estado.fatos.has("tacas-salvas")
+	l.balanco = move_toward(l.balanco, 1.0 if na_cena else 0.0, delta * (0.35 if na_cena else 1.5))
+	if Estado.fatos.has("tacas-salvas") and not l.andando() and not l.conversando and l.position.distance_to(Vector3(2.7, l.position.y, -0.5)) < 0.4:
+		_na_mao(false)
+		_queda = create_tween().set_trans(Tween.TRANS_SINE).set_parallel()
+		_queda.tween_property(_caixa, "position", PERTO_DO_BALCAO, 0.8)
+		_queda.tween_property(_caixa, "rotation", Vector3(0, 0.44, 0), 0.8)
 
 
 func no_minuto(minuto: int) -> void:
@@ -263,18 +301,28 @@ func _luz(ligada: bool) -> void:
 
 
 func quebrar_tacas(com_fala := true) -> void:
-	mundo.sons.toca("vidro_quebra")
+	_na_mao(false)
+	var l: Pessoa = mundo.pessoas["livia"]
+	var chao := l.position + l.basis.z.normalized() * 0.55 if l.visible else Vector3(-1.3, 0, 4.4)
+	chao.y = 0.0
 	_caixa.visible = true
-	_taca.visible = true
-	_taca.position = Vector3(-1.3, 0.045, 4.4)
-	# rola até você, se você estiver na varanda; senão, até a escada
+	_queda = create_tween()                      # escapa das mãos, tomba e bate
+	_queda.set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_queda.tween_property(_caixa, "position", chao, 0.42)
+	_queda.tween_property(_caixa, "rotation", Vector3(0.12, _caixa.rotation.y + 0.5, 0.2), 0.42)
+	_queda.chain().tween_property(_caixa, "rotation", Vector3(0, _caixa.rotation.y + 0.6, 0), 0.16)
 	var j := mundo.jogador.global_position
+	await get_tree().create_timer(0.42).timeout
+	mundo.sons.toca("vidro_quebra")
+	_taca.visible = true
+	_taca.position = chao + Vector3(0, 0.045, 0)
+	# rola até você, se você estiver na varanda; senão, até a escada
 	var alvo := Vector3(-2.0, 0, 5.3)
 	if j.z > 3.3 and j.z < 6.0:
-		alvo = Vector3(j.x, 0, j.z) + (Vector3(-1.3, 0, 4.4) - Vector3(j.x, 0, j.z)).normalized() * 0.35
-	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(_taca, "position", alvo + Vector3(0, 0.045, 0), 2.6).set_delay(0.5)
+		alvo = Vector3(j.x, 0, j.z) + (chao - Vector3(j.x, 0, j.z)).normalized() * 0.35
+	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(_taca, "position", alvo + Vector3(0, 0.045, 0), 2.6).set_delay(0.3)
 	if com_fala and j.distance_to(Vector3(-1.2, 0, 4.7)) < 12.0:
 		mundo.ui.falar([{"quem": "Lívia", "texto": "Ah, não. De novo." if Estado.noites > 0 else "Meu Deus! Desculpa! Eu juro que normalmente sou mais cuidadosa."}])
 	for p in ["osvaldo", "kaio", "agnes"]:
 		if mundo.pessoas[p].visible:
-			mundo.pessoas[p].olhar(Vector3(-1.2, 1, 4.6), 3.0)
+			mundo.pessoas[p].olhar(chao + Vector3(0, 1, 0), 3.0)
