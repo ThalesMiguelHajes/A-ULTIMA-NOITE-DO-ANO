@@ -1168,135 +1168,173 @@ Helena: Eu queria que esta noite não acabasse.
 
 == kim-recepcao | kim | 21h30-22h43 |
 @ olha kim
+. Kim escolheu o canto de onde dá para ver todas as portas.
+Kim: Mania de trabalho. Não conta pra Helena.
 se atendeu
-	Kim: Você tá com cara de quem atendeu um telefone.
+	Kim: E você tá com cara de quem quer me contar uma coisa.
 senao
-	Kim: Você ouviu? O relógio parou.
+	Kim: E você? Fugiu da guitarra do Leroy?
 > kim-noite
 
 == kim-noite
 ?
--1 Recebi uma ligação. "Não deixa ela descer." {atendeu}
+-1 Me ligaram: "Quando a luz acabar, não deixa ela ir lá atrás." {atendeu}
 	Kim: Ela quem?
-	Kim: …Descer pra onde? Não tem nada embaixo daqui.
+	. Eu não sei. A ligação caiu.
+	Kim: Lá atrás é cozinha, corredor e casa de máquinas. Só o Mauro vai pra lá.
+	se combinado-kim
+		Kim: Valeu por contar pra mim primeiro. Combinado é combinado.
+	Kim: Se a luz cair, eu conto as cabeças. Você vê quem tá faltando.
 	& kim +2
 	! kim-sabe
 	> kim-noite
 -1 Você tem medo de quê?
-	Kim: De deixar gente pra trás.
+	Kim: Cachorro pequeno. Eles não avisam.
 	se kim-parceiro
-		. O isqueiro abre. Fecha.
-		Kim: O dono disto. Eu voltei sem ele.
+		. O isqueiro abre, fecha, abre.
+		Kim: E do dono disto. Uma noite saímos em dois e eu voltei.
+		Kim: Ferido, correndo. Quando dei por mim, já não dava pra buscar ele.
 		! kim-contou
 		& kim +2
 	> kim-noite
 -1 E se a gente fosse embora agora?
-	Kim: Com esta chuva? O senhor Osvaldo disse que a estrada vira sabão.
-	Kim: Mas se você disser "vamos", eu pego a chave.
+	se hora>=1338
+		Kim: Com uma árvore no portão? Só se a gente for voando.
+	senao
+		Kim: Com esta chuva? O seu Osvaldo disse que a estrada vira sabão.
+	Kim: Mas se você disser "vamos", eu pego a chave. Nem pergunto por quê.
 	! kim-chave
 	& kim +1
 	> kim-noite
--1 Eu acho que vocês vão me esquecer. {p-borrao}
+-1 A foto me esqueceu. E se vocês esquecerem também? {p-borrao}
 	Kim: Que papo é esse?
 	se kim>=5
-		Kim: Olha pra mim. {nome}. Pronto, decorei. Ninguém esquece um nome que decorou.
+		Kim: Olha pra mim.
+		Kim: {nome}. {nome}. Pronto, decorei.
+		Kim: Eu esqueço aniversário, senha, guarda-chuva. Nome, não.
 		! kim-decorou
 		& kim +2
 	senao
-		Kim: Ninguém vai esquecer ninguém. Vai dormir um pouco.
+		Kim: É uma câmera velha. Ela esqueceu metade do meu cabelo também. Bebe uma água.
 	> kim-noite
 -~ Vou dar uma volta.
-	Kim: Leva a lanterna.
+	Kim: Leva a lanterna. Se a luz cair, volta pra cá.
 
 == gustavo-varanda | gustavo | 21h30-22h43 |
-. Gustavo e Caio pararam de falar quando eu cheguei.
-Gustavo: Frio, né?
+se perto-caio
+	. Gustavo e Caio cochicham. Helena está logo ali, olhando a chuva.
+	Caio: Fala pra ela. Ela tá bem ali.
+	Gustavo: Depois. …Opa, {nome}! Frio, né?
+senao
+	. Gustavo olha a chuva com as mãos no bolso. Quieto. Isso não é normal.
+	Gustavo: Frio, né?
 ? 8
 - Atrapalhei?
-	Gustavo: Não. É que tem conversa que a gente ensaia tanto que não sai.
+	Gustavo: Nada. Tô ensaiando uma piada faz três semanas.
+	Gustavo: Ninguém vai rir. É esse o problema dela.
 	& gustavo +1
 - Tá tudo bem?
-	Gustavo: Tá. Aproveita a noite. É sério. Aproveita.
+	Gustavo: Tá. …Tá.
+	Gustavo: Se a Helena quiser tirar mais uma foto hoje, deixa ela tirar.
 	& gustavo +1
 -~ (Voltar para dentro)
-	. Atrás de mim, a conversa recomeça, mais baixa.
+	se perto-caio
+		. Atrás de mim, Caio insiste baixinho. Gustavo responde "amanhã".
+	senao
+		. Ele não faz piada nenhuma sobre isso.
 
-# ------------------------------------------------------------ 22h04, MAURO DESCE
+# ------------------------------------------------------------ 22h04, MAURO VAI À CASA DE MÁQUINAS
 
 == mauro-desce
 @ olha mauro
-. Mauro passa com uma lanterna e um molho de chaves. Ele não olha para ninguém.
+. Mauro cruza a recepção depressa: lanterna, molho de chaves, rádio no ombro.
 @ olha livia
-Lívia: Mauro? Aonde você vai?
-Mauro: Ver uma coisa.
+Lívia: Mauro? Aonde você vai a esta hora?
+Mauro: Casa de máquinas. Tem barulho lá que não é meu.
 ? 9
 - Eu vou com você.
 	se mauro>=2
-		Mauro: …Vem. Mas quando eu mandar voltar, você volta.
+		Mauro: Vem. Mas quando eu mandar voltar, você volta.
+		Mauro: Salão, cozinha, corredor até o fim. Eu vou na frente.
 		! desceu-mauro
 		& mauro +1
 	senao
-		Mauro: Não. Gente demais naquela sala já me deu trabalho.
-- Não desce sozinho. {atendeu}
-	Mauro: Quem te falou pra dizer isso?
-	. Pela primeira vez ele olha para mim de verdade.
+		Mauro: Não. Mal te conheço, e lá tem coisa que dá choque.
+		! mauro-negou
+- Não vai lá atrás sozinho, Mauro. {atendeu}
+	. As chaves param de balançar.
+	Mauro: Quem te mandou me dizer isso?
 	se mauro>=3
-		Mauro: Toma. Se eu não responder em vinte minutos, tranca aquela porta e não abre pra mim.
+		. Ele tira um segundo rádio do cinto e põe na minha mão.
+		Mauro: Fica com este. Chia, mas fala. Eu tô no outro.
+		Mauro: Se eu não responder em vinte minutos, ninguém vai me buscar. Ninguém.
 		! tem-radio
 		& mauro +1
 	senao
-		Mauro: Eu faço isso faz onze anos.
-- Leva alguém com você, Kaio vai.
-	Kaio: Vou?
-	Kaio: …Vou.
+		Mauro: Faz onze anos que eu vou sozinho. Dá licença.
+- Leva o Kaio com você.
+	Kaio: Eu?
+	Mauro: Esse aí pelo menos sabe segurar uma lanterna.
+	Kaio: Tá. Mas eu fico no corredor. Alguém tem que anotar a hora.
 	! kaio-foi
 	& kaio -1
 -~ (Deixar ele ir)
-	. O molho de chaves some na direção da cozinha.
+	. As chaves vão tilintando pelo salão, até eu não ouvir mais.
 	@ olha livia
-	Lívia: Ele nunca desce de noite.
+	Lívia: Ele não vai lá de noite. Nunca. Ele mesmo diz isso.
 
 == mauro-embaixo
 @ olha mauro
-Mauro: Tá ouvindo? Não é o gerador. É embaixo dele.
-. Alguma coisa bate, devagar, no tempo de um relógio grande.
-Mauro: Eu achei de onde vem, e eu vou cortar. Se eu estiver certo, isso para.
+se mauro-negou
+	Mauro: Eu falei que não. …Já que veio, fecha a porta.
+senao
+	Mauro: Fecha a porta. Agora escuta.
+. Uma batida embaixo do piso. Depois outra. No compasso de um relógio grande.
+Mauro: Não é o gerador. Vem de baixo dele.
+Mauro: Eu vou desligar tudo aqui, um por um, até isso parar.
 ? 12
-- E se você estiver errado?
-	Mauro: Aí ninguém vai lembrar.
+- E se não parar?
+	Mauro: Aí ninguém vai ficar sabendo que eu tentei.
+	. Ele espera eu rir. Eu não rio.
 	! mauro-ninguem
-- Não mexe nisso. Alguém ligou me avisando.
+- Não mexe nisso. Alguém me ligou avisando. {atendeu}
 	se mauro>=4
-		Mauro: …
-		Mauro: Avisando de quê? "Não deixa ela descer"?
-		. Ele sabe a frase inteira.
-		Mauro: Eu já ouvi isso. No meu rádio. Com a sua voz.
+		Mauro: Ligou e falou o quê? "Não deixa ela ir lá atrás"?
+		. Eu não tinha contado essa parte.
+		Mauro: Ouvi isso ontem, neste rádio. Eu nem sabia quem você era.
+		Mauro: Era a sua voz.
 		!! p-ligacao-mauro
 		& mauro +1
 	senao
-		Mauro: Ninguém liga pra cá. Não tem sinal.
+		Mauro: Aqui não pega telefone. Nem pra notícia boa.
 - Me mostra como faz.
+	Mauro: Trava, alavanca, segura. Nessa ordem.
 	acao toque:1.4 repete:4:10 segura:2
 		certo
 			! desligou-junto
-			Mauro: Boa. Mais um.
+			Mauro: Boa. Faltam cinco.
 			& mauro +1
 		errou
 			Mauro: Deixa que eu faço. Fica perto da porta.
 -~ (Ficar na porta)
-	. Ele trabalha de costas para mim. As mãos dele tremem.
-Mauro: Se acontecer alguma coisa, cuida da Lívia. Ela não sabe ficar parada.
+	. Ele trabalha de costas para mim. A lanterna treme na mão dele.
+...
+Mauro: Se acontecer alguma coisa comigo, cuida da Lívia.
+Mauro: Ela vai querer vir atrás. Ela não sabe ficar parada.
 ! prometeu-livia
 
 # ------------------------------------------------------------ 22h17, A ÁRVORE
 
 == arvore
-. Um estrondo comprido, como madeira partindo por dentro. Vem da estrada.
+. Lá fora, um estalo comprido de madeira grossa. Depois, o baque. O chão sente.
+se !perto-osvaldo
+	. A voz do Osvaldo vem da recepção.
 @ olha osvaldo
-Osvaldo: Caiu uma árvore no portão. Das grandes. Preciso de braço!
-Caio: Eu vou.
-Leroy: Eu também.
-Caio: {nome}? Quanto mais gente, melhor.
+Osvaldo: Caiu uma araucária no portão! Com ela ali, carro nenhum sai.
+Osvaldo: Preciso de braço!
+Caio: Tenho dois.
+Leroy: Eu seguro a lanterna. …Tá. Eu empurro também.
+Caio: {nome}? Vem com a gente?
 ? 12
 - Vou com vocês.
 	! foi-arvore
@@ -1304,13 +1342,13 @@ Caio: {nome}? Quanto mais gente, melhor.
 	& osvaldo +2
 	& leroy +1
 	> arvore-forca
-- Alguém tem que ficar com a Lívia.
+- Eu fico cuidando da casa.
 	! ficou-casa
-	Caio: Tá certo. Fica de olho em todo mundo.
+	Caio: Boa. Faz companhia pra Lívia. Ela finge que não tem medo de trovão.
 	& livia +1
--~ (Ficar)
+-~ (Olhar para a chuva e não responder)
 	! ficou-casa
-	Caio: …Tá. A gente se vira.
+	Caio: Tá. A gente se vira.
 	& caio -1
 
 == arvore-forca
@@ -1319,9 +1357,9 @@ Caio: {nome}? Quanto mais gente, melhor.
 @ cena_arvore
 @ clareia 1.0
 @ olha 0 0.4 31
-. Uma araucária inteira, atravessada na estrada. A chuva bate de lado.
+. O portão. Uma araucária inteira atravessada na estrada. A chuva bate de lado.
 @ olha osvaldo
-Osvaldo: A corda já tá na caminhonete! No três, todo mundo empurra! Um, dois…
+Osvaldo: A corda já tá presa na caminhonete! No três, todo mundo empurra! Um, dois…
 acao repete:4.5:16
 	certo
 		Osvaldo: Tá indo! De novo!
@@ -1329,22 +1367,25 @@ acao repete:4.5:16
 			certo
 				! arvore-fora
 				@ arvore sai
-				Caio: ISSO! Alguém viu isso? Alguém filmou?
+				Caio: ISSO! Alguém filmou? Fala que alguém filmou!
+				Leroy: Com que mão, Caio?
 				& caio +1
 				& osvaldo +1
 				Osvaldo: Passa um carro. Apertado, mas passa.
 			errou
 				. A corda escorrega. O tronco volta para o lugar, pesado.
-				Osvaldo: Deixa. Amanhã, com luz.
+				Osvaldo: Deixa. Hoje ninguém sai. Amanhã, com luz, a gente tira.
 	errou
 		. O tronco nem se mexe.
-		Osvaldo: Deixa. Amanhã, com luz.
+		Osvaldo: Deixa. Hoje ninguém sai. Amanhã, com luz, a gente tira.
+...
 @ olha 0 2.0 3
 @ hora 22h42
-Leroy: Gente. A pousada.
+. Daqui a pousada parece pequena. Todas as janelas acesas.
 @ hora 22h43
 @ espera 1.5
-. Todas as janelas apagaram ao mesmo tempo.
+. Todas apagam ao mesmo tempo.
+Leroy: Gente. A luz.
 Osvaldo: O Mauro resolve. O Mauro sempre resolve.
 @ escurece 0.6
 @ vai -2.2 1.6 180
@@ -1354,184 +1395,245 @@ Osvaldo: O Mauro resolve. O Mauro sempre resolve.
 
 == mauro-some
 @ espera 1.0
-. Mauro estava aqui. Eu estava olhando para ele.
-. A porta não abriu. Só o rádio ficou, em cima da bancada.
+. Tudo apagou de uma vez. O gerador também.
+se cena:mauro-embaixo
+	. Mauro estava ali, a três passos de mim. Não está mais.
+	. A porta não abriu. Eu teria ouvido.
+senao
+	. Mauro devia estar aqui. Não tem ninguém.
+. Em cima da bancada, o rádio dele continua ligado.
 !! p-sumiu
 ! viu-sumir
 se tem-radio
 	Rádio: …
-	. O rádio na minha mão também está ligado. Alguém respira do outro lado.
+	. O que ele me deu também chiou. Alguém respira do outro lado.
+. Longe, na recepção, a Lívia chama pelo Mauro.
 
 == livia-escuro
+. A pousada inteira ficou sem luz. Só a chuva continua.
+@ olha livia
+Lívia: O Mauro não responde. Ele tá na casa de máquinas, no escuro. Eu vou lá atrás.
+se tem-radio
+	. No rádio que ele me deu também não tem ninguém.
 @ olha beatriz
 Beatriz: Lívia, fica aqui. Na recepção. Não sai daqui, tá me ouvindo?
+se atendeu
+	. "Quando a luz acabar, não deixa ela ir lá atrás." A luz acabou. Ela é a Lívia.
+senao
+	se prometeu-livia
+		. O Mauro avisou: ela ia querer ir atrás.
 @ olha livia
-Lívia: O Mauro não responde. Ele tá lá atrás, sozinho, no escuro.
-Lívia: {nome}, vem comigo? É só até a porta.
+Lívia: {nome}, vem comigo? É só até o fim do corredor.
 ? 14
-- Fica. Eu vou no seu lugar.
+- Fica aqui. Eu vou no seu lugar.
 	! foi-no-lugar
 	se livia>=3
 		! livia-fica
-		Lívia: …Você volta?
+		Lívia: E você volta?
 		? 9
 		- Volto.
 			! prometeu-voltar
 			Lívia: Então eu espero. Mas só porque é você.
 			& livia +2
 		- Não sei.
-			Lívia: Pelo menos você não mente.
+			Lívia: Podia ter mentido, né? …Tá. Eu espero.
 			& livia +1
-		Beatriz: Obrigada.
+		Lívia: Vai pelo salão, cozinha, corredor até o fim.
 		. Beatriz segura o balcão com as duas mãos.
+		Beatriz: Obrigada.
 		& beatriz +2
 	senao
-		Lívia: Eu nem te conheço direito. Ele é minha família.
-- Alguém me ligou. "Não deixa ela descer." {atendeu}
+		Lívia: Eu te conheço faz cinco horas. O Mauro é família.
+		. Ela já está indo, sem me esperar.
+- Alguém me ligou. "Não deixa ela ir lá atrás." {atendeu}
 	@ olha beatriz
-	. Beatriz fica branca.
-	Beatriz: Quem te disse isso?
-	Beatriz: Lívia. Escuta. Por favor. Só hoje, me escuta.
+	. Beatriz para de se mexer.
+	Beatriz: Quem te falou isso?
+	Beatriz: Lívia. Hoje, só hoje, faz o que eu tô pedindo. Por favor.
 	! contou-ligacao
 	! livia-fica
 	& beatriz +3
 	@ olha livia
-	Lívia: Vocês tão me assustando.
-	Lívia: Tá. Eu fico. Mas alguém vai procurar ele.
-- Vamos juntos.
+	Lívia: Você nunca pede por favor.
+	Lívia: Tá. Eu fico. Mas alguém tem que ir procurar ele.
+- Vamos juntos, você e eu.
 	! foi-com-livia
 	& livia +2
 	& beatriz -2
 	Beatriz: Não!
 	Lívia: É a casa de máquinas, Bia. Não é o fim do mundo.
--~ (Não dizer nada)
+	Lívia: Vem! Salão, cozinha, corredor até o fim.
+- O Mauro sumiu, Lívia. Na minha frente. {viu-sumir cena:mauro-embaixo}
+	! contou-sumico
+	Lívia: Gente não some. Gente cai, se machuca e fica esperando ajuda.
+	. Ela já está indo, mais depressa do que antes.
+-~ (Não me meter)
 	Lívia: …Tá. Eu vou sozinha.
+	Beatriz: Lívia!
+	. A porta do salão bate.
 	& livia -1
 
 == livia-espera | livia | 22h50-23h59 | livia-fica | sempre
-Lívia: Achou o Mauro?
-se p-sumiu
-	? 8
-	- Ele sumiu. Eu vi.
-		Lívia: Como assim, sumiu?
-		. Ela se encolhe dentro do casaco.
-	-~ Ainda não.
-		Lívia: Ele vai aparecer reclamando do gerador. Você vai ver.
+se livia-sabe
+	Lívia: Toda hora eu acho que ouvi as chaves dele.
 senao
-	Lívia: Ele vai aparecer reclamando do gerador. Você vai ver.
+	Lívia: Achou o Mauro?
+	se p-sumiu
+		? 8
+		- Ele sumiu. Só ficou o rádio.
+			! livia-sabe
+			Lívia: Então ele não foi longe. Sem o rádio ele nem dorme.
+			. Ela cruza os braços, como se tivesse esfriado.
+		-~ Ainda não.
+			Lívia: Ele vai aparecer reclamando do gerador. Você vai ver.
+	senao
+		Lívia: Ele vai aparecer reclamando do gerador. Você vai ver.
 
-== livia-corredor | livia | 22h44-23h36 | !livia-fica |
-Lívia: Você ouviu isso? Parece um relógio. Embaixo do chão.
+== livia-corredor | livia | 22h52-23h06 | !livia-fica |
+Lívia: Tá ouvindo? Parece um relógio. Só que embaixo do chão.
 ? 9
-- Volta comigo. Agora.
+- Volta comigo pra recepção. Agora.
 	se livia>=4
 		! livia-fica
-		Lívia: …Tá. Você nunca me pediu nada. Vamos.
+		Lívia: Você não tá brincando, né? …Tá. Eu volto. Vou lá com a Bia.
 		& livia +1
 	senao
-		Lívia: Só mais um pouco. Ele deve estar logo ali.
+		Lívia: Só até a casa de máquinas. Ele deve estar logo ali.
 - Eu fico do seu lado.
 	! do-lado-livia
-	Lívia: Obrigada. Eu odeio este corredor.
+	Lívia: Obrigada. Quando eu era pequena, eu passava aqui correndo.
 	& livia +2
 -~ (Iluminar o caminho)
 	& livia +1
-	Lívia: Isso ajuda.
+	Lívia: Isso ajuda. Se eu derrubar alguma coisa, finge que não viu.
 
-== livia-maquinas | livia | 23h06-23h57 | !livia-fica | sempre
-Lívia: O rádio dele tá aqui. Ele nunca larga esse rádio.
-. Em cima dela, a viga range baixinho.
+== livia-maquinas | livia | 23h08-23h57 | !livia-fica | sempre
+Lívia: O rádio do Mauro ficou aqui. Ele não larga esse rádio nem pra tomar banho.
+@ som viga_range
+@ olha 10.0 2.9 -15.6
+. Uma viga range em cima da cabeça dela. Cai um fio de poeira.
+@ olha livia
 ? 7
 - Sai de baixo da viga!
 	se livia>=5
 		! livia-fica
-		Lívia: Quê? …Nossa. Vamos sair daqui.
+		Lívia: Quê? Que vi… Nossa. Tá. Eu espero com a Bia, na recepção.
 	senao
-		Lívia: Ela tá aí faz quarenta anos. Me ajuda a procurar.
+		Lívia: Ela range assim desde que eu era criança. Me ajuda a procurar?
 -~ (Procurar com ela)
 	& livia +1
-	. Nada. Só o cheiro de diesel.
+	. Atrás do gerador, atrás do armário. Nada. Só cheiro de diesel.
 
 # ------------------------------------------------------------ 23h06, O IMPACTO
 
 == impacto
 @ som viga_range
-. O chão bate. Uma vez só, de baixo para cima.
-se agnes>=2
+. O chão bate uma vez, de baixo para cima. Eu sinto nos joelhos.
+se perto-agnes
 	@ olha agnes
 	Agnes: Isso não foi trovão.
-	Agnes: {nome}, eu conheço esse frio. Isso é Morte. Não alguém morrendo. A outra.
-	!! p-morte
+	se agnes>=2
+		. Ela me puxa para perto e fala baixo, com a mão fechada no amuleto.
+		Agnes: Tá sentindo esse frio? No culto a gente chamava de Morte. Com letra maiúscula.
+		Agnes: Não é alguém morrendo, {nome}. É uma coisa. E ela tá aqui embaixo.
+		!! p-morte
+	senao
+		Agnes: Depois eu explico. Fica perto da gente.
 senao
-	. Os copos do salão tilintam. Depois, nada.
+	. Espero outra batida. Ela não vem, e isso é pior.
 
 == conselho
-@ olha kim
-Kim: O Mauro sumiu. A luz não volta. E tem alguma coisa batendo embaixo da gente.
-Agnes: Eu voto em ir embora.
-Kaio: Eu voto em entender o que é.
-Caio: Eu voto em ninguém ficar sozinho.
+@ olha kaio
+Kaio: Mauro sumiu, a luz não volta e o chão bateu. Eu voto em achar o Mauro.
+se kaio-foi
+	Kaio: Eu tava no corredor quando apagou. Por mim ele não passou.
+se !livia-fica
+	Caio: E a Lívia foi atrás dele e não voltou.
+@ olha agnes
+Agnes: Eu voto em pegar o carro e ir embora. Agora.
+Leroy: Eu vou onde ela for.
+@ olha caio
+Caio: Eu voto na sala. Fogo aceso, todo mundo junto.
 @ olha kim
 Kim: {nome}? Você desempata.
 ? 14
-- Vamos embora. Agora.
+- Vamos embora, no carro.
 	se arvore-fora
 		! plano-sair
-		Kim: Eu pego a chave. Cinco minutos, no carro.
+		se kim-chave
+			Kim: Eu falei que era só dizer "vamos".
+		Kim: A gente acha sinal, chama ajuda e volta pra buscar o resto.
+		Kim: Tô indo pegar o carro. Cinco minutos, lá na frente.
 		& kim +1
 		& agnes +1
 		@ carro_espera
 	senao
-		Caio: A árvore. Ela ainda tá no meio da estrada.
-		Kim: Então ficamos juntos. Na sala, perto do fogo.
+		Caio: A árvore ainda tá no portão. Não passa carro.
+		Kim: Então ninguém sai. Sala, perto do fogo. Vai na frente, a gente já vai.
 		! plano-junto
 - Eu vou procurar o Mauro.
 	! plano-procurar
-	Kim: Não sem mim.
 	se kim>=4
 		! kim-junto
 		& kim +1
-		Kim: Eu já deixei gente pra trás uma vez.
+		Kim: Não sem mim. Eu já deixei gente pra trás uma vez.
+		Kim: Casa de máquinas primeiro. Vai na frente, eu tô logo atrás.
 		@ segue kim
 	senao
-		Kim: …Dez minutos. Depois eu vou atrás de você.
+		Kim: Casa de máquinas primeiro. Salão, cozinha, corredor até o fim.
+		Kim: Eu seguro o pessoal aqui. Antes da meia-noite, volta pra sala.
 - Todo mundo na sala. Ninguém se separa.
 	! plano-junto
-	Caio: Isso. Todo mundo junto.
+	Caio: Isso! Eu levo as cobertas e o que sobrou da torta.
+	Kim: Vai na frente e guarda um lugar perto do fogo. A gente já vai.
 	& caio +1
 	& agnes +1
 	& leroy +1
 -~ (Não consigo decidir)
 	! plano-junto
-	Kim: Tá. Sala, então. Perto do fogo.
+	Kim: Tá. Então é a sala, perto do fogo. Vai na frente, a gente já vai.
 
 == kim-tarde | kim | 22h44-23h57 | | sempre
 se plano-sair
-	Kim: O carro tá pronto. É só você dizer.
+	se hora<1398
+		Kim: Tô indo pegar o carro. Me encontra lá na frente.
+	senao
+		se hora<1420
+			Kim: Motor ligado, tanque cheio. Entra e a gente vai.
+		senao
+			Kim: A gente cansou de esperar no frio. Mas o carro tá lá na frente. Entra e eu vou.
 senao
-	Kim: Eu contei todo mundo. Contei de novo. Eu sempre chego num número diferente.
+	se kim-junto
+		Kim: Pode ir andando. Eu tô atrás de você.
+	senao
+		Kim: Contei quem veio no carro. Deu cinco.
+		Kim: Contei de novo, olhando pra você. Deu seis.
 
 # ------------------------------------------------------------ OS FINAIS DA PRIMEIRA NOITE
 
 == final-estrada
 @ escurece 1.0
 @ som carro_chega
-Kim: Pronto. Tchau, pousada.
-Agnes: Ninguém olha pra trás.
-. Neblina. Araucárias. Neblina.
-Kaio: A gente já não passou por aqui?
+. Seis no carro. A gente passa raspando na árvore, e a pousada some no retrovisor.
+Caio: Tchau, pousada. A gente volta com ajuda.
+...
+. Neblina, araucária, neblina.
+Kaio: Trinta e uma curvas entre o asfalto e o portão. Eu contei na vinda.
+Kaio: Essa foi a trinta e uma.
+Kim: E cadê o asfalto?
 @ som radio_chiado
+Agnes: Ali na frente, ó. Uma luz.
+. O carro para. Todo mundo desce para olhar.
 @ cena_estrada
 @ clareia 2.0
-. Duas lanternas de ferro. O desenho de uma araucária.
-Leroy: Não. Não, não, não.
-. Pousada Vale do Cedro.
+. Duas lanternas de ferro. O desenho de uma araucária. Pousada Vale do Cedro.
+Leroy: Não. Não, não, não. Aquela é a árvore que a gente empurrou.
 !! p-estrada
 @ olha kim
-Kim: Eu vim reto. Eu juro que eu vim reto.
+Kim: Eu só fui reto, {nome}. Você viu. Eu só fui reto.
 @ hora 23h58
 @ silencio
-. A chuva para. Tudo para.
+. 23h58. A chuva para. O motor para. Ninguém desligou.
 @ olha kim
 Kim: {nome}. Fica perto.
 ! final-estrada
@@ -1539,66 +1641,103 @@ Kim: {nome}. Fica perto.
 
 == final-viga
 @ olha livia
-Lívia: Que silêncio.
-@ silencio
-. A chuva parou. O gerador parou. Até o ar parou.
+Lívia: Vou ficar mais um pouco. Ele volta pra buscar o rádio, você vai ver.
 @ som viga_range
 @ olha 10.0 2.9 -15.6
-. A viga.
+. A viga em cima dela range. No meio tem uma solda, e a solda está abrindo.
+se perto-kim
+	Kim: {nome}. Em cima dela.
+@ silencio
+. 23h58. A chuva para. A viga também, no meio do rangido.
+@ olha livia
+Lívia: Nossa. Que silêncio.
+@ som viga_range
+@ olha 10.0 2.9 -15.6
+. A viga. Agora!
 acao toque:1.1 desliza-baixo:1.2 repete:3:9
 	certo
 		! salvou-livia
 		@ puxa livia
-		. A viga desce onde ela estava. O chão treme inteiro.
 		@ som bolas
+		. Puxo a Lívia pelo braço. A viga cai onde ela estava.
 		Lívia: Você… como é que você sabia?
 		& livia +3
 		se atendeu
-			. Eu não sabia. Alguém me contou pelo telefone.
+			. "Não deixa ela ir lá atrás." Era isto.
 		!! p-viga
 	errou
 		! perdeu-livia
 		@ escurece 0.15
 		@ som bolas
 		@ espera 1.2
-		. Um segundo. Faltou um segundo.
+		. Estiquei a mão. Faltou um segundo.
+		se atendeu
+			. "Não deixa ela ir lá atrás." Eu deixei.
+		se perto-kim
+			Kim: Não olha, {nome}. Não olha.
 ! final-viga
 > fim-noite
 
 == final-juntos
-. Todo mundo na sala. O fogo está baixo.
+. Quase meia-noite. Está todo mundo em volta do fogo.
 se cantou
-	Caio: Canta aquela de novo, Leroy.
-	. Ninguém canta.
+	Caio: Canta aquela de novo, Leroy. A que todo mundo erra.
+	. Leroy passa a mão nas cordas. Não sai som nenhum.
+senao
+	Gustavo: Se a luz voltar até meia-noite, eu lavo a louça.
+	Helena: Todo mundo ouviu, hein?
 @ silencio
-. A chuva para no meio de uma gota.
+. 23h58. A chuva para. O fogo continua se mexendo, mas não faz barulho.
 @ olha agnes
 Agnes: Leroy. Me dá a mão.
 @ olha helena
-Helena: Todo mundo tá aqui, né? Um, dois, três…
-Helena: …
-Helena: Quem é você?
+Helena: Calma, gente. Tá todo mundo aqui. Kaio, Leroy, Caio, Agnes, Kim…
+. O dedo dela chega em mim e para.
+Helena: Desculpa. Quem é você?
 ! helena-quem
-se kim>=6
+se kim-decorou
 	@ olha kim
-	Kim: É {nome}, Helena. Veio com a gente.
+	Kim: É {nome}, Helena. Eu falei que tinha decorado.
 	! kim-defende
 senao
-	. Ninguém responde por mim.
+	se kim>=6
+		@ olha kim
+		Kim: É {nome}, Helena. Veio no carro com a gente.
+		! kim-defende
+	senao
+		@ olha kim
+		. Kim abre a boca para responder por mim. Ele procura o nome. Não acha.
 ! final-juntos
 > fim-noite
 
 == final-so
 @ silencio
-. A chuva para. Eu escuto o meu próprio sangue.
-. Lá na sala alguém está contando em voz alta. Um, dois, três, quatro, cinco.
-. Eles param no cinco.
+. 23h58. A chuva para. Tudo para. Só escuto a minha respiração.
+se perto-livia
+	Lívia: Ué. Parou de chover?
+se perto-kim
+	. No silêncio dá para ouvir até a sala. Helena conta as pessoas em voz alta.
+	. "Kaio, Leroy, Caio, Agnes. Só falta o Kim."
+	Kim: E {nome}, Helena.
+	. Ele fala baixo. Ela não tem como ouvir.
+senao
+	. No silêncio dá para ouvir até a sala. Helena conta as pessoas em voz alta.
+	. "Kaio, Leroy, Caio, Agnes, Kim. Pronto. Todo mundo."
 ! final-so
 > fim-noite
 
 == fim-noite
 @ sombra
-. Atrás deles tem alguém alto demais para esta casa.
+se final-so
+	. Tem alguém de pé na minha frente. Alto demais. Não vi chegar.
+senao
+	se perdeu-livia
+		. Está escuro, mas tem alguém de pé na minha frente. Alto demais para ser gente.
+	senao
+		se salvou-livia
+			. Atrás da Lívia tem alguém de pé. A cabeça quase encosta no teto.
+		senao
+			. Atrás deles tem mais alguém de pé. Alto demais. Ninguém mais viu.
 @ coracao
 se !final-so
 	? 6
@@ -1607,17 +1746,53 @@ se !final-so
 		@ olha kim
 		acao segura:4
 			certo
-				. A mão dele aperta a minha. Forte. E aí não tem mais mão nenhuma.
+				! segurou-kim
+				. Ele não pergunta nada. Aperta de volta, com força.
 			errou
-				. Os dedos escorregam.
+				. Os dedos dele escorregam dos meus.
+	- (Segurar a mão da Lívia) {salvou-livia}
+		! mao-livia
+		@ olha livia
+		. A mão dela está gelada. Ela segura a minha com as duas.
 	- (Fechar os olhos)
 		! fechou-olhos
+		se final-viga
+			. De olhos fechados, só escuto o meu coração.
+		senao
+			. De olhos fechados, escuto todo mundo respirar.
 	- (Olhar para a coisa)
 		! olhou
-		. Onde devia ter um rosto, a noite gira devagar, como um ralo.
+		. Onde devia ter um rosto, gira uma espiral. Devagar, como água no ralo.
+		. Ela para de girar. Agora está virada para mim.
 		!! p-rosto
 	-~ (Gritar)
 		! gritou
-		. Eu grito. O som sai do rádio, não da minha boca.
+		. Eu grito. Da minha boca não sai nada. Quem grita com a minha voz é o rádio.
+se !gritou
+	. Um grito, tão alto que os meus dentes vibram. Não é de ninguém daqui.
+se final-so
+	se perto-kim
+		. Kim leva a mão ao peito e cai. Na sala, o barulho dos outros caindo junto.
+	senao
+		. Na sala, um barulho de gente caindo. Todos ao mesmo tempo. Ninguém levanta.
+	. Uma dor no meio do peito. O meu coração para também.
+senao
+	se final-viga
+		se salvou-livia
+			se fechou-olhos
+				. Do meu lado, a respiração da Lívia para no meio.
+			senao
+				. Lívia leva a mão ao peito, sem entender. E cai.
+			. Não foi a viga. O meu coração para junto com o dela.
+		senao
+			. Uma dor no meio do peito. O meu coração para.
+	senao
+		se fechou-olhos
+			. Um deles para de respirar. No mesmo segundo, todos.
+		senao
+			. Kim leva a mão ao peito. Agnes, Caio, Leroy, Kaio. Todos no mesmo segundo.
+		. O coração de todo mundo para. O meu também.
+		se segurou-kim
+			. A mão dele não soltou a minha.
 . 23h59.
 @ fim_da_noite
