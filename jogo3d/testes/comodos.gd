@@ -1,6 +1,7 @@
 extends Node
 ## Sala de estar, salão e escritório: trancas, atalho, chave, gaveta, pistas, foto e apagão.
 ## godot --headless --path . --fixed-fps 60 res://testes/comodos.tscn
+const CARTAO := preload("res://scripts/celular/cartao.gd")
 var mundo: Mundo
 var falhas := 0
 
@@ -109,5 +110,26 @@ func _ready() -> void:
 	# segunda noite: o nono prato
 	hora(1100)
 	ok(c._taca_extra.visible, "na segunda noite há um lugar a mais")
+	# quem fala numa conversa ambiente está ali, à vista
+	for f: Dictionary in Estado.dados["cenas"]:
+		for n in range(int(f.get("desde", 0)), 3):
+			Estado.noites = n
+			hora(f["as"])
+			for l: Dictionary in f["falas"]:
+				var id := str(l["quem"]).to_lower().replace("í", "i")
+				if id in ["", "rádio"]:
+					continue
+				var p: Pessoa = mundo.pessoas[id]
+				if not p.visible or Comodos.de(p.position) != f["onde"]:
+					ok(false, "%s fala em %s às %s, noite %d" % [l["quem"], f["onde"], Estado.hora_texto(), n + 1])
+	# todos têm o que dizer de passagem, na festa, na tempestade e no escuro
+	for id: String in mundo.pessoas:
+		var fases: Array = Noite1.DE_PASSAGEM[id]
+		ok(fases[-1][0] == 1440 and fases.all(func(f): return f[1].size() > 1), "%s fala de passagem" % id)
+	# o bilhete só mostra o texto se ele couber (celular/cartao.gd)
+	for k: String in Estado.dados["pistas"]:
+		var q: Dictionary = Estado.dados["pistas"][k]
+		if not q.get("conclusao", false) and not k in CARTAO.FOTOS and not k in CARTAO.PAPEIS and q["texto"].length() > 95:
+			ok(false, "o texto de %s não cabe no bilhete" % k)
 	print("COMODOS: " + ("OK (0 falhas)" if falhas == 0 else "%d FALHA(S)" % falhas))
 	get_tree().quit(falhas)

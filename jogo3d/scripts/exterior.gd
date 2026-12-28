@@ -213,32 +213,55 @@ func _objetos() -> void:
 	_taca.reparent(self)
 	_taca.rotation = Vector3(PI / 2, 0.6, 0)       # deitada, como quem rolou
 
-	m.registrar("pinhas", Mundo.CARRO + Vector3(2.0, 0.15, -1.2), "Pinhas", "Olhar", func(): m.pensa("Uma acabou de cair. As outras estão aqui há mais tempo.", "p-pinha"), 2.0)
-	m.registrar("pneus", Vector3(-3, CHAO + 0.1, 21), "Marcas de pneu", "Olhar", func(): m.pensa("Vão até o portão e voltam. Muitas vezes. Sempre o mesmo pneu.", "p-pneus"), 2.4)
+	m.registrar("pinhas", Mundo.CARRO + Vector3(2.0, 0.15, -1.2), "Pinhas", "Olhar", func(): m.pensa("A que bateu no teto caiu aqui, em cima de um monte de outras. Todas lascadas do mesmo lado.", "p-pinha"), 2.0)
+	m.registrar("pneus", Vector3(-3, CHAO + 0.1, 21), "Marcas de pneu", "Olhar", func(): m.pensa("Vão até o portão e voltam, uma por cima da outra. Comparei com o nosso pneu: é o mesmo.", "p-pneus"), 2.4)
 	m.registrar("banquinho", Vector3(8.6, 0.35, 4.2), "Banquinho", "Olhar", func():
 		var novo := Estado.dar("mauro")
-		m.pensa("Um papel no chão. 96.45 e 101.37. E um telefone: Mauro, manutenção." if novo else "96.45 e 101.37.", "p-frequencias"))
-	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func(): m.pensa("A única inteira. Rolou até o meu pé.", "p-taca"), 1.8, func(): return _taca.visible)
-	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa("Estrada e neblina. Eu acabei de chegar por ali."), 2.6)
-	m.registrar("caminhonete", Vector3(10, 0.6, 14.4), "Caminhonete", "Olhar", func(): m.pensa("Vermelha, velha. O motor está frio."), 2.2)
+		m.pensa("Um papel no chão: 96.45 e 101.37, a lápis. No verso, \"Mauro, manutenção\" e um telefone." if novo else "96.45 e 101.37. Deve ser estação de rádio.", "p-frequencias"))
+	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func(): m.pensa("A caixa toda virou caco, menos esta. Rolou até aqui sem um risco.", "p-taca"), 1.8, func(): return _taca.visible)
+	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa(_ver_portao()), 2.6)
+	m.registrar("caminhonete", Vector3(10, 0.6, 14.4), "Caminhonete", "Olhar", func():
+		m.pensa("A corda na caçamba está encharcada. O motor ainda estala, esfriando." if Estado.hora() >= 1363 else "Vermelha, com mais ferrugem que tinta. Na caçamba tem lona, corda e ferramenta."), 2.2)
 	for id: String in ["livia", "osvaldo", "mauro", "helena", "gustavo", "kaio", "leroy", "caio", "agnes", "kim"]:
 		m.registrar("pessoa-" + id, func(): return m.pessoas[id].olhos() - Vector3(0, 0.5 if m.pessoas[id].sentada() else 0.1, 0), func(): return m.noite1.nome_de(id), "Falar", func(): _falar_com(id), 2.4, func(): return m.pessoas.has(id) and m.pessoas[id].visible)
+
+
+## O que se vê do portão muda com a hora: 22h17 a araucária cai na estrada.
+func _ver_portao() -> String:
+	if Estado.hora() >= 1337:
+		if Estado.fatos.has("arvore-fora"):
+			return "O tronco ficou de lado. Passa um carro, apertado, com alguém corajoso dirigindo."
+		return "Uma araucária inteira atravessada na estrada. De carro, daqui ninguém sai hoje."
+	if Estado.tem("p-estrada"):
+		return "Esta estrada eu já conheço: sai daqui e chega aqui."
+	if Estado.hora() >= 1290:
+		return "Chuva, lama e neblina. A estrada começa aqui e some em dez metros."
+	if Estado.hora() < 1100:
+		return "Duas lanternas de ferro e a estrada sumindo na neblina. A gente entrou por aqui agora há pouco."
+	return "A estrada some na neblina em dez metros. Ninguém chegou depois da gente."
 
 
 func _falar_com(id: String) -> void:
 	if Noite1.vale():
 		mundo.noite1.conversar(id)
 		return
+	var escuro := Estado.hora() >= 1363
+	var antes := "Ontem" if Estado.noites == 1 else "Na primeira noite"
 	match id:
-		"livia": mundo.pensa("Passou o olhar por mim como se eu fosse parede.")
-		"osvaldo": mundo.pensa("Ele acena. Para alguém atrás de mim.")
-		"mauro":
-			mundo.pensa("Ele bate no rádio com a palma da mão. O chiado aumenta quando eu chego perto.")
-		"helena": mundo.pensa("Está contando as pessoas. Conta duas vezes e franze a testa.")
-		"gustavo": mundo.pensa("Ri de uma piada que ninguém contou.")
+		"livia": mundo.pensa("Ela passou do meu lado chamando o Mauro. Eu respondi. Ela continuou chamando." if escuro else "Ela sorriu para a parede atrás de mim. Eu estou na frente da parede.")
+		"osvaldo": mundo.pensa("Ele acena. Para alguém atrás de mim." if Estado.hora() < 1080 else "Dei boa noite. Ele ajeitou a boina e deu boa noite para %s." % ("a chuva" if Estado.hora() >= 1290 else "o cachorro, que nem está aqui"))
+		"mauro": mundo.pensa("O rádio no cinto dele chia quando eu chego perto. Ele dá um tapa no rádio.")
+		"helena": mundo.pensa("Ela conta as pessoas nos dedos. Para no meu, franze a testa e começa de novo.")
+		"gustavo": mundo.pensa("Contei a melhor piada que eu sei. Ele riu, mas foi de outra coisa.")
 		"kim":
-			mundo.pensa("%s" % ("Ele abre e fecha o isqueiro. Olha para o lugar onde eu estou, e para um pouco depois." if Estado.feitos.has("kim-decorou") or Estado.feitos.has("mao-kim") else "Ontem ele me contou coisas. Hoje olha através de mim."))
-		_: mundo.pensa("Ontem a gente jantou na mesma mesa. Não olha para mim.")
+			if Estado.feitos.has("kim-decorou") or Estado.feitos.has("mao-kim"):
+				mundo.pensa("Ele abre e fecha o isqueiro. Olha para onde eu estou, e demora para desviar.")
+			else:
+				mundo.pensa("%s ele puxou assunto comigo no carro. Hoje olha através de mim." % antes)
+		"kaio": mundo.pensa("Perguntei a hora. Ele olhou o relógio, falou a hora, e não foi para mim.")
+		"leroy": mundo.pensa("Falei da guitarra. Ele continuou batucando no joelho, no mesmo compasso.")
+		"caio": mundo.pensa("%s ele abraçava todo mundo que passava. Eu acabei de passar." % antes)
+		"agnes": mundo.pensa("Ela esfrega os braços quando eu chego perto. Procura de onde vem o vento.")
 
 
 # ---------------------------------------------------------------- a noite passa

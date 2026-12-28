@@ -55,40 +55,40 @@ func _registrar() -> void:
 	var m := mundo
 	# área de serviço
 	m.registrar("botas", _em("bota_livia", 0.2), "Botas de borracha", "Olhar", func():
-		m.pensa("Uma, menor que as outras, tem lodo escuro seco na sola.", "p-bota"), 1.9)
+		m.pensa("A menor tem lodo escuro seco na sola. Estranho: lá fora só tem cascalho.", "p-bota"), 1.9)
 	m.registrar("varal", _em("varal", 1.6), "Panos de prato", "Olhar", func():
-		m.pensa("Pingam devagar." if Estado.noites == 0 else "Os mesmos panos, pingando nas mesmas poças."), 2.0)
-	m.registrar("capas", _em("capas", 1.3), "Capas de chuva", "Olhar", func(): m.pensa("Amarelas. Secas, com essa chuva toda."), 1.9)
+		m.pensa("Panos de prato pingando. Com esta umidade, secam em março." if Estado.noites == 0 else "Os mesmos panos, pingando nas mesmas poças."), 2.0)
+	m.registrar("capas", _em("capas", 1.3), "Capas de chuva", "Olhar", func(): m.pensa("Capas de chuva amarelas, secas. Com esta chuva toda, ninguém usou." if Estado.hora() >= 1290 else "Capas de chuva amarelas, todas no gancho. Alguém aqui não confia na previsão do tempo."), 1.9)
 	m.registrar("pegadas", Vector3(12.2, 0.05, -9.5), "Pegadas", "Olhar", func():
-		m.pensa("Pegadas de lodo. Vêm do fundo do corredor e param na porta da cozinha.", "p-pegadas"), 2.4, func(): return peca("pegadas_lodo").visible)
-	m.registrar("deposito", Vector3(11.2, 1.1, -11.95), "Porta do depósito", "Abrir", func(): m.pensa("Trancada. Cheiro de papelão molhado."))
+		m.pensa("Lodo, do fundo do corredor até a porta da cozinha. Nenhuma pegada volta.", "p-pegadas"), 2.4, func(): return peca("pegadas_lodo").visible)
+	m.registrar("deposito", Vector3(11.2, 1.1, -11.95), "Porta do depósito", "Abrir", func(): m.pensa("Depósito, trancado. Pela fresta sai cheiro de papelão molhado."))
 	# casa de máquinas
 	m.registrar("gerador", _em("gerador", 0.85), "Gerador", "Tocar", _tocar_gerador, 2.1)
 	m.registrar("painel", _em("painel", 0.0, 0.1), "Painel de disjuntores", "Mexer", _mexer_painel, 1.9)
 	m.registrar("medidor", _em("medidor", 0.0, 0.1), "Medidor de consumo", "Olhar", _olhar_medidor, 1.9)
 	m.registrar("caderno", _em("caderno", 0.03), "Caderno", "Ler", func():
-		m.pensa("Horários, frequências. 101.37, 104.73 e 106.66 estão circuladas. A quarta foi riscada até furar o papel.", "p-caderno"), 1.9)
+		m.pensa("Ele circulou três frequências: 101.37, 104.73 e 106.66. A quarta está riscada até furar o papel.", "p-caderno"), 1.9)
 	m.registrar("radio_mauro", _em("radio_mauro", 0.08), "Rádio portátil", "Tocar", _tocar_radio, 1.9, func(): return peca("radio_mauro").visible)
 	m.registrar("ferramentas", _em("armario_ferramentas", 1.0, 0.25), "Armário de ferramentas", "Abrir", func():
 		var g := peca("armario_ferramentas")
 		if absf((g.find_child("porta_e", true, false) as Node3D).rotation.y) < 0.01:
 			comodos._abre_portas(g, 4.0)
-			m.pensa("Ferramentas, luvas, óleo. O cadeado já estava aberto."), 1.9)
+			m.pensa("Ferramentas, luvas, óleo. O cadeado está aberto: aqui, ele é só enfeite."), 1.9)
 	m.registrar("viga", Vector3(9.6, 2.85, -15.6), "Viga de metal", "Olhar", func():
-		m.pensa("Amassada no meio. E uma solda bem mais nova que o resto.", "p-viga"), 2.2)
+		m.pensa("Amassada no meio, com solda nova. O resto do teto é ferrugem velha.", "p-viga"), 2.2)
 	m.registrar("relogio_q", _em("relogio_destruido", 0.06), "Relógio quebrado", "Olhar", func():
 		m.jogador.olhar_de_perto(_em("relogio_destruido"), 34.0, 2.8)
-		m.pensa("Parado em 23h59.", "p-relogio-q"), 1.9)
+		m.pensa("Quebrado no chão, parado às 23h59. Ninguém se deu ao trabalho de varrer.", "p-relogio-q"), 1.9)
 	m.registrar("mancha", Vector3(10.25, 0.02, -15.5), "Mancha no piso", "Olhar", func():
-		m.pensa("Antiga. Já esfregaram muito, e ela não saiu.", "p-mancha"), 2.1)
+		m.pensa("O piso em volta está gasto de tanto esfregar. A mancha não saiu. E a viga fica bem em cima.", "p-mancha"), 2.1)
 	m.registrar("alcapao", _em("alcapao", 0.08), "Alçapão", "Abrir", func():
 		if _treme():
-			m.pensa("Está tremendo. Alguma coisa funciona lá embaixo, sem luz nenhuma aqui em cima.", "p-alcapao")
+			m.pensa("O cadeado está batendo. Aqui em cima não tem luz, e lá embaixo tem alguma coisa ligada.", "p-alcapao")
 		else:
-			m.pensa("Cadeado. Pela fresta sobe um ar morno.", "p-alcapao"), 2.0)
+			m.pensa("Cadeado. Pela fresta sobe um ar morno, como de motor.", "p-alcapao"), 2.0)
 	m.registrar("planta_antiga", _em("planta_antiga", 0.0, 0.03), "Papel na parede", "Olhar", func():
 		m.jogador.olhar_de_perto(_em("planta_antiga"), 36.0, 3.2)
-		m.pensa("Uma planta da pousada. Tem um corredor desenhado embaixo dela. Ontem este papel não estava aqui.", "p-planta"), 2.0, func(): return peca("planta_antiga").visible)
+		m.pensa("Uma planta velha, com um corredor desenhado embaixo da casa. Antes este papel não estava aqui.", "p-planta"), 2.0, func(): return peca("planta_antiga").visible)
 	for s: String in SALAS:
 		var no: Node3D = comodos._salas[s].find_child("tomada", true, false)
 		m.registrar("tomada_" + s, no.global_position + no.global_basis.z.normalized() * 0.03, "Tomada", "Carregar", comodos._carregar.bind(s))
@@ -98,7 +98,7 @@ func _registrar() -> void:
 
 func _tocar_gerador() -> void:
 	if girando:
-		mundo.pensa("Encostei e ele engasgou. Depois voltou.")
+		mundo.pensa("Encostei e o motor engasgou. Tirei a mão, ele voltou, e eu fingi que não era comigo.")
 		_piscar()
 	elif not mundo.recepcao.energia:
 		_dar_partida()
@@ -114,15 +114,15 @@ func _dar_partida(sozinho := false) -> void:
 	if Comodos.de(mundo.jogador.position) != "maquinas":
 		return
 	if sozinho:
-		mundo.pensa("Ninguém encostou nele. Nem eu.")
+		mundo.pensa("O gerador pegou. Ninguém encostou nele, nem eu.")
 		return
-	mundo.pensa("Ele pegou na minha mão. A luz voltou, só aqui nos fundos.", "p-gerador")
+	mundo.pensa("Encostei a mão e o motor pegou. A luz voltou, só aqui nos fundos.", "p-gerador")
 	var livia: Pessoa = mundo.pessoas["livia"]
 	if livia.visible and Comodos.de(livia.position) == "maquinas":
 		livia.olhar(mundo.jogador.camera.global_position, 5.0)
 		await get_tree().create_timer(4.5).timeout
 		if noite == _noite:
-			mundo.ui.falar([{"quem": "Lívia", "texto": "Mauro? Foi você que ligou?"}])
+			mundo.ui.falar([{"quem": "Lívia", "texto": "Foi você? Como é que você fez isso?" if Noite1.vale() else "Mauro? Foi você que ligou?"}])
 
 
 func _mexer_painel() -> void:
@@ -131,34 +131,37 @@ func _mexer_painel() -> void:
 	mundo.sons.toca("disjuntor")
 	if porta.transform.basis.is_equal_approx(casa.basis):
 		create_tween().set_trans(Tween.TRANS_SINE).tween_property(porta, "rotation:y", casa.basis.get_euler().y - deg_to_rad(115), 0.6)
-		mundo.pensa("Sete disjuntores. Seis têm etiqueta.", "p-setimo")
+		mundo.pensa("Sete disjuntores, seis etiquetas. O sétimo não diz o que liga.", "p-setimo")
 		return
 	_setimo = not _setimo
 	var d := peca("disjuntor_7")
 	create_tween().tween_property(d, "rotation:x", comodos._casas[d].basis.get_euler().x + (deg_to_rad(44) if _setimo else 0.0), 0.08)
-	mundo.pensa("Desliguei o sétimo. Nada apagou. O disco do medidor disparou." if _setimo else "Liguei de volta.")
+	if not _setimo:
+		mundo.pensa("Liguei o sétimo de volta. O disco do medidor acalmou.")
+	else:
+		mundo.pensa("Desliguei o sétimo. Nada apagou, e o disco do medidor disparou." if girando else "Desliguei o sétimo. Já estava tudo escuro, e mesmo assim o disco do medidor disparou.")
 
 
 func _olhar_medidor() -> void:
 	mundo.jogador.olhar_de_perto(_em("medidor", 0.0, 0.0), 30.0, 3.2)
 	if not mundo.recepcao.energia:
-		mundo.pensa("Está tudo apagado. E o disco continua girando.", "p-medidor")
+		mundo.pensa("A pousada inteira sem luz, e o disco continua girando. Quem está gastando?", "p-medidor")
 	else:
-		mundo.pensa("O disco gira depressa demais para uma casa deste tamanho.")
+		mundo.pensa("O disco gira como se aqui fosse uma fábrica. É uma pousada com seis chalés.")
 
 
 func _tocar_radio() -> void:
 	if Estado.hora() >= Comodos.QUEDA and not Estado.tem("p-sumiu"):
-		mundo.pensa("O rádio ficou. Mauro nunca larga este rádio.", "p-sumiu")
+		mundo.pensa("O rádio do Mauro, largado na bancada. Ele não larga este rádio nem para comer.", "p-sumiu")
 		return
 	mundo.sons.toca("radio_chiado")
 	if not Estado.tem("p-caderno"):
-		mundo.pensa("Chiado. Está parado entre duas estações.")
+		mundo.pensa("Chiado. O Mauro deixou o ponteiro entre duas estações, e não parece descuido.")
 	elif Estado.noites == 0:
-		mundo.pensa("104.73. Só chiado. Ainda.")
+		mundo.pensa("104.73, uma das que ele circulou. Por enquanto, só chiado.")
 	else:
-		mundo.ui.falar([{"quem": "104.73", "texto": "Falta muito?"}, {"quem": "104.73", "texto": "Nossa… essa pousada é no meio do nada."},
-			{"quem": "104.73", "texto": "Cinco. Todo mundo."}, {"quem": "", "texto": "São eles. No carro, chegando."}])
+		mundo.ui.falar([{"quem": "104.73", "texto": "Nem sinal pega aqui."}, {"quem": "104.73", "texto": "Melhor. Uma noite sem ninguém ligar pra gente."},
+			{"quem": "104.73", "texto": "Desceu todo mundo? …Cinco. Todo mundo."}, {"quem": "", "texto": "É a conversa do carro. A chegada, palavra por palavra."}])
 		comodos._achar("p-10473")
 
 
@@ -189,14 +192,17 @@ func no_minuto(minuto: int) -> void:
 			var livia: Pessoa = mundo.pessoas["livia"]
 			if aqui == "maquinas" and livia.visible and Comodos.de(livia.position) == "maquinas":
 				mundo.sons.toca("viga_range")
-				mundo.pensa("A viga estalou. Ela está bem embaixo.", "p-ultimo")
+				if Noite1.vale():                    # na primeira noite, a cena final começa agora e fala por si
+					comodos._achar("p-ultimo")
+				else:
+					mundo.pensa("A viga estalou. A Lívia está bem embaixo dela.", "p-ultimo")
 
 
 func _mauro_sumiu() -> void:
 	var noite := _noite
 	await get_tree().create_timer(2.5).timeout
 	if noite == _noite:
-		mundo.pensa("Mauro estava aqui agora. A porta não abriu.", "p-sumiu")
+		mundo.pensa("A luz caiu e o Mauro sumiu. A porta não abriu. O rádio dele ficou na bancada.", "p-sumiu")
 
 
 func _ligar(sim: bool) -> void:
