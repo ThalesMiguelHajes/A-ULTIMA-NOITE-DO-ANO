@@ -81,10 +81,10 @@ func _ready() -> void:
 	Estado.noites = 2
 	hora(1150, 2)
 	for id: String in ["botas", "varal", "capas", "pegadas", "deposito", "tomada_servico", "gerador", "painel", "medidor", "caderno", "ferramentas", "viga", "relogio_q", "mancha", "alcapao", "planta_antiga", "tomada_maquinas"]:
-		var p := mundo.ponto_de(id)
+		var p: Vector3 = mundo.ponto_de(id)
 		var achou := ""
 		for i in 24:
-			var a := p + Vector3(cos(i * TAU / 8), 0, sin(i * TAU / 8)) * [0.9, 1.3, 1.65][i / 8]
+			var a: Vector3 = p + Vector3(cos(i * TAU / 8), 0, sin(i * TAU / 8)) * [0.9, 1.3, 1.65][i / 8]
 			a.y = 0.02
 			if Comodos.de(a) != Comodos.de(p) or not _livre(a):
 				continue
