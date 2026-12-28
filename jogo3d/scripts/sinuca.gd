@@ -847,6 +847,10 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouse and ev.device == InputEvent.DEVICE_ID_EMULATION:
 		get_viewport().set_input_as_handled()    # o clique falso que o Godot cria para cada toque
 		return
+	if estado == FIM and _t > 0.4 and Cenas._aperto(ev):     # já viu quem venceu
+		_t = 3.0
+		get_viewport().set_input_as_handled()
+		return
 	if ev is InputEventScreenTouch:
 		mundo.jogador.no_pc = false
 		_toque(ev)

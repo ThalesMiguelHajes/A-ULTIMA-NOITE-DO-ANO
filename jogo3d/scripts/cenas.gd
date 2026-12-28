@@ -433,6 +433,11 @@ func _input(ev: InputEvent) -> void:
 		if not _opcoes.is_empty() or not _acao.is_empty():
 			get_viewport().set_input_as_handled()
 		return
+	if mundo.ui.foto_aberta and _aperto(ev):         # a foto na mão: fecha, e este aperto não vale mais nada
+		if mundo.ui.fechar_foto():
+			_toques.clear()
+		get_viewport().set_input_as_handled()
+		return
 	var usado := false
 	if ev is InputEventScreenTouch:
 		mundo.jogador.no_pc = false
@@ -449,6 +454,11 @@ func _input(ev: InputEvent) -> void:
 		usado = _tecla(ev)
 	if usado:
 		get_viewport().set_input_as_handled()
+
+
+static func _aperto(ev: InputEvent) -> bool:
+	return ev.is_pressed() and not ev.is_echo() and (ev is InputEventScreenTouch or ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT
+		or ev is InputEventKey and tecla_de(ev) in [KEY_E, KEY_SPACE, KEY_ENTER])
 
 
 func _toque(i: int, p: Vector2, desce: bool) -> bool:

@@ -78,7 +78,9 @@ func _ready() -> void:
 	add_child(noite1)
 	noite1.montar()
 
-	jogador.usar.connect(func(): if ui.falando(): ui.adiantar() elif foco_id != "": usar(foco_id))
+	jogador.usar.connect(func(): if not largar() and foco_id != "": usar(foco_id))
+	jogador.passou.connect(ui.adiantar)
+	jogador.ao_pousar = func() -> bool: return ui.fechar_foto() or jogador.afastar()
 	jogador.tocou_na_tela.connect(_toque)
 	ui.fala_comecou.connect(func(quem: String):
 		for p: Pessoa in pessoas.values():
@@ -189,6 +191,8 @@ func _minuto(m: int) -> void:
 
 func _fim_da_noite() -> void:
 	jogando = false
+	ui.fechar_foto(true)
+	jogador.afastar(true)
 	jogador.livre = false
 	jogador.soltar_dedos()
 	if celular:
@@ -522,11 +526,20 @@ func _perto(id: String) -> bool:
 	return Vector2(p.x - jogador.global_position.x, p.z - jogador.global_position.z).length() < itens[id]["alcance"]
 
 
+## Já viu, já leu: E, clique ou toque larga de uma vez a foto, a aproximação e a frase da tela.
+## Se havia o que largar, o mesmo aperto não escolhe mais nada.
+func largar() -> bool:
+	var havia := ui.foto_aberta != null or jogador.de_perto() or ui.falando()
+	ui.fechar_foto()
+	jogador.afastar()
+	ui.adiantar()
+	return havia
+
+
 func _toque(pos: Vector2) -> void:
-	if not jogando or not jogador.livre:
+	if not jogando or not (jogador.livre or jogador.de_perto() or ui.foto_aberta):
 		return
-	if not atento():
-		ui.adiantar()                        # o toque passa a frase; não escolhe mais nada
+	if largar() or not atento():
 		return
 	var cam := jogador.camera
 	_dedo = cam.project_ray_normal(pos)
@@ -571,6 +584,8 @@ func _montar_celular() -> void:
 	add_child(celular)
 	celular.mostrar_botao(false)
 	celular.connect("abriu", func():
+		ui.fechar_foto(true)
+		jogador.afastar(true)
 		jogador.livre = false
 		jogador.soltar_dedos())
 	for n in ["mensagem", "digitar", "ligar_ok", "ligar_erro"]:
