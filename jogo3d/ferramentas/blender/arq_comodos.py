@@ -1,6 +1,6 @@
 """sala_estar.glb, salao.glb e escritorio.glb: as cascas do trecho 2, nas coordenadas do mundo (MUNDO.md).
 
-Uso: python arq_comodos.py [sala_estar] [salao] [escritorio] [cozinha] [sala_jogos]
+Uso: python arq_comodos.py [sala_estar] [salao] [escritorio] [cozinha] [sala_jogos] [servico] [maquinas]
 Tudo que tem o mesmo material vira um objeto so (um desenho). Paredes divididas com a recepcao ficam 5 mm
 para dentro das faces de `paredes_fora`, para nenhuma face coincidir.
 """
@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arq_base import *  # noqa: E402,F403
 
+ACO_ = "mat_cor_aco"
 ESC, CLA, PEDRA, FER = "mat_madeira_escura", "mat_madeira_clara", "mat_cor_pedra", "mat_metal_escuro"
 H, ALISAR = 2.9, 0.082
 JUNTO = 0.005      # folga para as paredes que ja existem na recepcao
@@ -213,15 +214,19 @@ class Comodo:
             portas = sorted(v[:4] for v in self.v[p] if v[4].tipo != "janela")
             x, i = 0.0, 1
             for v in portas + [None]:
-                caixa(f"col_parede_{p}{i}", x, v[0] if v else larg, 0, H)
+                caixa(f"col_parede_{p}{i}", x, v[0] if v else larg, 0, max(H, getattr(self, "ALTURA", H)))
                 if v:
                     caixa(f"col_verga_{p}{i}", v[0], v[1], v[3], H)
                     x = v[1]
                 i += 1
 
+    def gastar(self):
+        pass
+
     def salvar(self):
         partes = [self.piso, self.parede, self.lambri, self.forro, self.vigas] + self.extras
         oclusao(partes, alcance=0.55, forca=0.5, raios=24)
+        self.gastar()
         total, desenhos = 0, 0
         for m in partes + [self.vidro]:
             if m.f:
@@ -410,13 +415,162 @@ def escritorio():
     exportar("escritorio.glb")
 
 
+def onda3(x, y, z):
+    """Ruido suave de senos, de -1 a 1, para manchas sem emenda."""
+    return (math.sin(1.7 * x + 2.3 * z + 0.6) + math.sin(3.1 * z - 1.3 * x + 1.9 * y) + math.sin(4.3 * x + 0.8 * z - 2.2 * y + 2.0) + math.sin(6.1 * z + 5.2 * x + 1.1)) / 4
+
+
+def tom_chao(x, z):
+    return 0.86 + 0.13 * onda3(x * 1.3, 0, z * 1.1)
+
+
+class Servico(Comodo):
+    """Alvenaria de servico: cimento no chao, reboco umido, laje. Os batentes vem com as portas."""
+    ALTURA, BARRA = 2.9, 1.22
+    TINTA, CLARO = cor("#8fa196"), cor("#cfc9b8")
+
+    def montar(self):
+        q = Quadro((0, 0, 0), (1, 0, 0), (0, 0, -1), (0, 1, 0))
+        # o chao entra 16 cm nos vaos abertos para o norte e para o oeste, por baixo das portas
+        self.piso.placa(q, self.x0, self.x1, -self.z1, -self.z0, 0, "mat_ext_cimento", passo=0.36)
+        for p in "nsol":
+            for a0, a1, b0, b1, v in self.v[p]:
+                qw = self.q[p][0]
+                self.piso.placa(Quadro(qw.o, qw.a, -qw.c, qw.b), a0, a1, 0, self.esp[p], 0, "mat_ext_cimento", passo=0.5)
+            qw, larg = self.q[p]
+            fu = [v[:4] for v in self.v[p]]
+            jun = [x for v in self.v[p] for x in v[:2]]
+            self.parede.placa(qw, 0, larg, 0, self.BARRA, 0, "mat_parede", passo=0.42, furos=fu, tom=self.TINTA, cortes_b=(0.14,))
+            self.parede.placa(qw, 0, larg, self.BARRA, self.ALTURA, 0, "mat_parede", passo=0.46, furos=fu, tom=self.CLARO)
+            for a0, a1 in self.livres(p, 0.0):
+                self.parede.ext(qw, "a", [(0.09, 0), (0.085, 0.012), (0, 0.016)], a0, a1, "mat_parede", segs=max(1, round((a1 - a0) / 0.9)), fechado=False, tom=cor("#7c8078"), liso=30)
+            for v in self.v[p]:              # espessura da parede no vao, caso a porta nao cubra
+                self.parede.moldura(qw, v[0], v[1], 0, v[3], [(0, 0), (0, -self.esp[p])], "mat_parede", "esd", tom=self.CLARO)
+            self._cascas(p)
+        self._teto()
+
+    def _cascas(self, p):
+        """Placas em que a tinta soltou: manchas irregulares de reboco."""
+        q, larg = self.q[p]
+        m = self.parede
+        for _ in range(round(larg * 1.1)):
+            a, b, r = m.rnd.uniform(0.3, larg - 0.3), m.rnd.choice((m.rnd.uniform(0.25, 1.1), m.rnd.uniform(1.3, 2.5))), m.rnd.uniform(0.06, 0.20)
+            if any(v[0] - r * 2 < a < v[1] + r * 2 for v in self.v[p]):
+                continue
+            n = 13
+            vs = [q.p(a, b, 0.0016)]
+            for k in range(n):
+                t, d = math.tau * k / n, r * m.rnd.uniform(0.72, 1.15)
+                vs.append(q.p(a + d * math.cos(t) * 1.25, b + d * math.sin(t), 0.0016))
+            k = m.rnd.uniform(0.86, 1.0)
+            c = cor("#a8a696") if b < self.BARRA else cor("#b9b3a2")
+            m.peca(vs, [(0, k + 1, (k + 1) % n + 1) for k in range(n)], "mat_parede", (0, 1, 0), tuple(x * k for x in c))
+
+    def _teto(self):
+        self.forro.placa(Quadro((0, self.ALTURA, 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)), self.x0, self.x1, self.z0, self.z1, 0, "mat_parede", passo=0.7, tom=cor("#b5b0a2"))
+
+    def gastar(self):
+        def parede(v):
+            o = onda3(v.x, v.y, v.z)
+            u = max(0.0, min(1.0, 1 - v.y / (0.55 + 0.38 * o)))          # umidade que sobe do chao
+            t = max(0.0, min(1.0, (v.y - 2.45 - 0.3 * o) / 0.45))         # e a que desce da laje
+            k = 1 - 0.50 * u - 0.30 * t + 0.05 * o
+            return (k * (1 - 0.05 * u), k, k * (1 - 0.10 * u - 0.06 * t))
+
+        def chao(v):
+            k = tom_chao(v.x, v.z) - self.mancha(v)
+            return (k, k, k * 0.98)
+        sujar(self.parede, parede)
+        sujar(self.piso, chao)
+        sujar(self.forro, lambda v: (0.92 + 0.10 * onda3(v.x, 1, v.z),) * 3)
+
+    def mancha(self, v):
+        return 0.0
+
+
+class Maquinas(Servico):
+    ALTURA = 3.62
+    TINTA, CLARO = cor("#8b8c86"), cor("#b3aea2")
+    Y0, Y1 = 3.12, 3.48                   # agua do telhado: norte e sul
+
+    def alto(self, z):
+        return self.Y0 + (self.Y1 - self.Y0) * (z - self.z0) / (self.z1 - self.z0)
+
+    def _teto(self):
+        """Telha de zinco trapezoidal por baixo, tercas em X e tesouras curtas."""
+        m = self.forro
+        n = round((self.x1 - self.x0) / 0.25)
+        w = (self.x1 - self.x0) / n
+        pf = []
+        for i in range(n):
+            x = self.x0 + i * w
+            pf += [(x, 0.0), (x + w * 0.52, 0.0), (x + w * 0.64, 0.036), (x + w * 0.88, 0.036)]
+        pf.append((self.x1, 0.0))
+        cortes = [self.z0, self.z0 + 1.9, self.z0 + 1.92, self.z0 + 3.8, self.z0 + 3.82, self.z1]
+        for k, (za, zb) in enumerate(zip(cortes, cortes[1:])):
+            if zb - za < 0.05:
+                continue
+            for i in range(len(pf) - 1):      # cada chapa com um tom, e ferrugem em faixas
+                if i % 16 == 0:
+                    t = m.rnd.uniform(0.72, 0.96)
+                    c = (t, t * m.rnd.uniform(0.93, 1.0), t * m.rnd.uniform(0.84, 0.98))
+                (xa, ya), (xb, yb) = pf[i], pf[i + 1]
+                d = 0.004 * k
+                m.peca([(xa, self.alto(za) + ya + d, za), (xb, self.alto(za) + yb + d, za), (xb, self.alto(zb) + yb + d, zb), (xa, self.alto(zb) + ya + d, zb)],
+                       [(0, 1, 2, 3)], "mat_cor_aco", (0, 0, 1), c, 20)
+        for z in (-19.4, -18.05, -16.65, -15.25, -14.45):
+            y = self.alto(z)
+            self.vigas.ext(GLOBAL, "a", [(y - 0.003, z + 0.05), (y - 0.115, z + 0.05), (y - 0.115, z + 0.035), (y - 0.015, z + 0.035), (y - 0.015, z - 0.05), (y - 0.003, z - 0.05)],
+                           self.x0, self.x1, ACO_, segs=5, tom=(0.40, 0.355, 0.33), liso=20)
+
+    def mancha(self, v):
+        """Oleo: em volta do gerador e pingos perto da bancada."""
+        r = 0.0
+        for x, z, a, k in ((10.3, -17.1, 1.25, 0.34), (11.9, -18.5, 0.6, 0.20), (8.3, -17.4, 0.55, 0.22), (12.2, -14.9, 0.5, 0.10)):
+            d = math.hypot(v.x - x, v.z - z) / (a * (1 + 0.3 * onda3(v.x * 2, 3, v.z * 2)))
+            r = max(r, k * max(0.0, 1.25 - d) if d < 1.25 else 0)
+        return r
+
+
+def servico():
+    limpar()
+    c = Servico("servico", 11.15 + JUNTO, 13.3, -14, -4.16, [Vao("o", -6.5, -5.6, 0, 2.1, "livre"), Vao("n", 11.75, 12.65, 0, 2.1, "livre")], (), dict.fromkeys("nsol", 0.15), 301)
+    c.montar()
+    # porta do deposito: folha e batente encostados na parede oeste, sempre fechada
+    q, m = c.q["o"][0], c.vigas
+    a0, a1 = c.loc("o", -12.4, -11.5)
+    pint, bat = cor("#6d7a72"), cor("#5a645f")
+    T = "mat_cor_tinta"
+    m.moldura(q, a0 - 0.07, a1 + 0.07, -0.07, 2.17, [(0, 0), (0, 0.045), (0.006, 0.050), (0.064, 0.050), (0.070, 0.044), (0.070, 0.012)], T, "esd", tom=bat, liso=30)
+    m.placa(q, a0, a1, 0.008, 2.1, 0.014, T, passo=0.6, tom=pint)
+    for b0, b1 in ((0.18, 0.92), (1.08, 1.96)):
+        m.moldura(q, a0 + 0.11, a1 - 0.11, b0, b1, [(0, 0.0145), (0.006, 0.020), (0.018, 0.020), (0.024, 0.0145)], T, tom=tuple(x * 0.92 for x in pint), liso=20)
+    m.placa(q, a0 + 0.03, a1 - 0.03, 0.02, 0.16, 0.0155, ACO_, tom=0.6)
+    m.caixa(q, (a1 - 0.095, a1 - 0.045), (0.95, 1.13), (0.014, 0.022), ACO_, 0.002, eixo="b", tom=0.6)
+    m.tubo([q.p(a1 - 0.07, 1.06, 0.02), q.p(a1 - 0.07, 1.06, 0.062), q.p(a1 - 0.18, 1.06, 0.062)], 0.009, ACO_, 6, tom=0.75)
+    m.caixa(q, (a1 - 0.13, a1 + 0.03), (1.30, 1.335), (0.014, 0.020), ACO_, 0.002, tom=0.5)     # ferrolho com cadeado
+    m.caixa(q, (a1 - 0.045, a1 - 0.005), (1.245, 1.295), (0.022, 0.040), "mat_latao", 0.003, eixo="b")
+    m.tubo([q.p(a1 - 0.038, 1.292, 0.031), q.p(a1 - 0.036, 1.318, 0.031), q.p(a1 - 0.014, 1.318, 0.031), q.p(a1 - 0.012, 1.292, 0.031)], 0.0032, ACO_, 5)
+    # eletroduto aparente com caixa de luz
+    m.tubo([(12.225, 2.885, -8.9), (12.225, 2.885, -13.985), (12.225, 2.30, -13.985)], 0.011, ACO_, 6, tom=0.62)
+    m.caixa(GLOBAL, (12.185, 12.265), (2.20, 2.31), (-13.999, -13.955), ACO_, 0.004, eixo="b", tom=0.6)
+    c.salvar()
+    exportar("servico.glb")
+
+
+def maquinas():
+    limpar()
+    c = Maquinas("maquinas", 7.3, 13.3, -19.8, -14.15 - JUNTO, [Vao("s", 11.75, 12.65, 0, 2.1, "livre")], (), dict.fromkeys("nsol", 0.15), 321)
+    c.montar()
+    c.salvar()
+    exportar("maquinas.glb")
+
+
 def cozinha():
     limpar()
     c = Cozinha("cozinha", 4.15, 11, -10, -4.15 - JUNTO, [Vao("s", 5.2, 6.1, 0, 2.1, "feito"), Vao("l", -6.5, -5.6, 0, 2.1, "porta")],
                 (5.05, 7.0, 8.95, 10.6), dict.fromkeys("nsol", 0.15), 161)
     c.montar()
-    # fundo escuro atras da porta de servico, para nenhuma fresta mostrar o vazio
-    c.vigas.placa(c.q["l"][0], *c.loc("l", -6.5, -5.6), 0, 2.1, -0.149, ESC, tom=0.05)
     c.salvar()
     exportar("cozinha.glb")
 
@@ -430,6 +584,6 @@ def sala_jogos():
 
 
 if __name__ == "__main__":
-    TODOS = {"sala_estar": sala, "salao": salao, "escritorio": escritorio, "cozinha": cozinha, "sala_jogos": sala_jogos}
+    TODOS = {"sala_estar": sala, "salao": salao, "escritorio": escritorio, "cozinha": cozinha, "sala_jogos": sala_jogos, "servico": servico, "maquinas": maquinas}
     for n in sys.argv[1:] or TODOS:
         TODOS[n]()

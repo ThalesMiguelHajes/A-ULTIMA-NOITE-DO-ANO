@@ -54,12 +54,14 @@ MATERIAIS = {
     "mat_ext_ladrilho": ((1.0, 1.0, 1.0), 0.42, 0.0, "ladrilho.jpg"),
     "mat_ext_jogos": ((1.0, 1.0, 1.0), 0.7, 0.0, "jogos.jpg"),
     "mat_ext_escala": ((1.0, 1.0, 1.0), 0.35, 0.0, "escala.jpg"),
+    "mat_ext_cimento": ((1.0, 1.0, 1.0), 0.55, 0.0, "cimento.jpg"),
+    "mat_ext_papeis": ((1.0, 1.0, 1.0), 0.85, 0.0, "papeis.jpg"),
     "mat_ext_fotos": ((1.0, 1.0, 1.0), 0.45, 0.0, "fotos.jpg"),
 }
 
 
 # metros cobertos por uma repeticao das texturas que vao dentro do GLB
-ESCALA_UV = {"mat_ext_azulejo": 1.2, "mat_ext_ladrilho": 1.6}
+ESCALA_UV = {"mat_ext_azulejo": 1.2, "mat_ext_ladrilho": 1.6, "mat_ext_cimento": 2.0}
 
 
 def linear(c):
@@ -380,7 +382,8 @@ class Malha:
                 uv.data[li].uv = self.uv[k][i]
                 s = self.ao[k][i] if hasattr(self, "ao") else 1.0
                 t = self.t[k] if isinstance(self.t[k], tuple) else (self.t[k],) * 3
-                cor.data[li].color = (*(max(0.0, min(1.0, x * s)) for x in t), 1.0)
+                s = s if isinstance(s, tuple) else (s,) * 3
+                cor.data[li].color = (*(max(0.0, min(1.0, x * y)) for x, y in zip(t, s)), 1.0)
                 ln.append(b(self.n[k][i]))
         me.normals_split_custom_set(ln)
         me.color_attributes.active_color = cor
@@ -430,6 +433,17 @@ def oclusao(malhas, chao=False, alcance=0.7, forca=0.6, raios=28):
                     cache[k] = 1 - forca * min(1.0, oc / raios * 1.25)
                 linha.append(cache[k])
             m.ao.append(linha)
+
+
+def sujar(m, f):
+    """Depois da oclusao: multiplica a cor de cada vertice por f(ponto) -> (r, g, b), sem emenda entre faces."""
+    memo = {}
+    for k, fc in enumerate(m.f):
+        for i, v in enumerate(fc):
+            if v not in memo:
+                memo[v] = f(m.v[v])
+            s = m.ao[k][i]
+            m.ao[k][i] = tuple(x * s for x in memo[v])
 
 
 def colisao(nome, a, b, c, pai=None):

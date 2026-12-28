@@ -341,14 +341,129 @@ def jogos():
     return folha
 
 
+def nuvem(n, celulas, semente):
+    """Ruido suave de `celulas` x `celulas` nos, que emenda nas quatro bordas (0 a 255)."""
+    r = random.Random(semente)
+    k = celulas
+    g = [[r.uniform(0, 255) for _ in range(k)] for _ in range(k)]
+    im = Image.new("F", (k * 3, k * 3))
+    im.putdata([g[j % k][i % k] for j in range(k * 3) for i in range(k * 3)])
+    return im.resize((n * 3, n * 3), Image.BICUBIC).crop((n, n, 2 * n, 2 * n))
+
+
+def cimento():
+    """Cimento queimado gasto (2 x 2 m), sem emenda."""
+    n = 512
+    a, b, c = nuvem(n, 5, 21).load(), nuvem(n, 17, 22).load(), nuvem(n, 200, 23).load()
+    im = Image.new("RGB", (n, n))
+    p = im.load()
+    for y in range(n):
+        for x in range(n):
+            v = 158 + (a[x, y] - 128) * 0.15 + (b[x, y] - 128) * 0.12 + (c[x, y] - 128) * 0.07
+            p[x, y] = (int(v), int(v * 0.985), int(v * 0.945))
+    d = ImageDraw.Draw(im)
+    r = random.Random(24)
+    for _ in range(5):                      # trincas finas, longe das bordas
+        x, y, t = r.randint(120, 390), r.randint(120, 390), r.uniform(0, 6.3)
+        for _ in range(r.randint(8, 18)):
+            t += r.uniform(-0.5, 0.5)
+            u, w = x + 9 * math.cos(t), y + 9 * math.sin(t)
+            if not (6 < u < n - 6 and 6 < w < n - 6):
+                break
+            d.line((x, y, u, w), fill=(104, 101, 95))
+            x, y = u, w
+    for _ in range(26):                     # riscos de arrastar coisa
+        x, y, t = r.randint(40, 470), r.randint(40, 470), r.uniform(-0.4, 0.4)
+        l = r.randint(12, 60)
+        d.line((x, y, x + l * math.cos(t), y + l * math.sin(t)), fill=(176, 173, 165))
+    return im.filter(ImageFilter.GaussianBlur(0.4))
+
+
+def papeis():
+    """1024 x 512. Esquerda: caderno espiral aberto (rabiscos e tres frequencias). Direita: planta antiga, sem nomes."""
+    im = Image.new("RGB", (1024, 512), (226, 218, 194))
+    d = ImageDraw.Draw(im)
+    r = random.Random(31)
+    grafite = (74, 72, 74)
+    for pg in range(2):
+        x0 = 256 * pg
+        d.rectangle((x0, 0, x0 + 255, 511), fill=(228, 221, 200) if pg else (222, 214, 192))
+        for y in range(40, 512, 25):
+            d.line((x0 + 8, y, x0 + 248, y), fill=(176, 188, 200))
+        d.line((x0 + (30 if pg else 226), 0, x0 + (30 if pg else 226), 511), fill=(206, 150, 140))
+
+    def rabisco(x, y, l, alt=8):
+        """linha de letra ilegivel"""
+        pts, u = [], x
+        while u < x + l:
+            if r.random() < 0.16:
+                if len(pts) > 1:
+                    d.line(pts, fill=grafite, width=2)
+                pts, u = [], u + 9
+            pts.append((u, y - r.uniform(0, alt)))
+            u += r.uniform(3, 6)
+        if len(pts) > 1:
+            d.line(pts, fill=grafite, width=2)
+    f = letra(MAO, 46)
+    for i, t in enumerate(("101.37", "104.73", "106.66")):
+        y = 34 + i * 104
+        d.text((52, y), t, font=f, fill=(52, 50, 54))
+        for k in range(3):                  # circulada varias vezes
+            e = [r.randint(-5, 5) for _ in range(4)]
+            d.ellipse((34 + e[0], y - 6 + e[1], 196 + e[2], y + 58 + e[3]), outline=grafite, width=2)
+        rabisco(30, y + 82, 180)
+    for y in range(372, 500, 25):
+        rabisco(22, y - 3, r.randint(110, 200))
+    for y in (62, 87, 112, 137):
+        rabisco(296, y - 3, r.randint(120, 190))
+    pts = [(292 + i * 2.1, 226 - 34 * math.sin(i * 0.22) * (0.35 + 0.65 * abs(math.sin(i * 0.043)))) for i in range(100)]
+    d.line(pts, fill=grafite, width=2)
+    d.line((292, 226, 502, 226), fill=grafite)
+    for y in range(275, 425, 25):
+        rabisco(296, y - 3, r.randint(90, 200))
+    for k in range(16):                     # canto riscado com forca
+        d.line((420 + r.randint(-6, 6), 448 + k * 3, 492 + r.randint(-6, 6), 440 + k * 3), fill=(92, 90, 92), width=2)
+    # planta: papel azulado velho, traco claro
+    p = Image.new("RGB", (512, 512), (58, 86, 108))
+    q = ImageDraw.Draw(p)
+    cl, fr = (196, 208, 206), (122, 146, 158)
+    for k in range(0, 512, 32):
+        q.line((k, 0, k, 511), fill=(66, 95, 117))
+        q.line((0, k, 511, k), fill=(66, 95, 117))
+    q.rectangle((20, 20, 491, 491), outline=cl, width=3)
+    for a in ((70, 80, 230, 210), (230, 80, 300, 210), (300, 110, 440, 210), (70, 300, 190, 420), (320, 300, 440, 420)):
+        q.rectangle(a, outline=cl, width=4)
+        q.rectangle((a[0] + 7, a[1] + 7, a[2] - 7, a[3] - 7), outline=fr)
+    for a in ((190, 340, 320, 340), (190, 372, 320, 372)):
+        q.line(a, fill=cl, width=4)
+    for x, y in ((150, 210), (370, 210), (130, 300), (380, 300)):     # portas
+        q.rectangle((x - 14, y - 3, x + 14, y + 3), fill=(58, 86, 108))
+        q.arc((x - 14, y - 28, x + 42, y + 28), 180, 270, fill=fr, width=2)
+    for y, a, b in ((54, 70, 440), (448, 70, 190), (448, 320, 440)):  # cotas sem numero
+        q.line((a, y, b, y), fill=fr, width=2)
+        for x in (a, b):
+            q.line((x - 6, y + 6, x + 6, y - 6), fill=cl, width=2)
+    q.rectangle((342, 446 + 14, 484, 484), outline=cl, width=2)
+    for k in range(3):
+        q.line((350, 466 + 6 * k, 350 + r.randint(60, 120), 466 + 6 * k), fill=fr)
+    m = nuvem(512, 7, 33).convert("L")
+    p = Image.composite(p, Image.new("RGB", p.size, (120, 122, 104)), m.point(lambda v: 160 + v * 95 // 255))
+    q = ImageDraw.Draw(p)
+    for k in (170, 341):                    # dobras
+        q.line((k, 0, k, 511), fill=(136, 146, 142), width=2)
+    q.line((0, 256, 511, 256), fill=(136, 146, 142), width=2)
+    im.paste(p, (512, 0))
+    return im
+
+
 def arquivo(nome):
     os.makedirs(PASTA, exist_ok=True)
     c = os.path.join(PASTA, nome)
     if not os.path.exists(c) or os.path.getmtime(c) < os.path.getmtime(os.path.abspath(__file__)):
-        {"fotos.jpg": fotos, "avisos.jpg": avisos, "azulejo.jpg": azulejo, "ladrilho.jpg": ladrilho, "jogos.jpg": jogos, "escala.jpg": escala}[nome]().save(c, quality=88)
+        {"fotos.jpg": fotos, "avisos.jpg": avisos, "azulejo.jpg": azulejo, "ladrilho.jpg": ladrilho, "jogos.jpg": jogos, "escala.jpg": escala, "cimento.jpg": cimento, "papeis.jpg": papeis}[nome]().save(c, quality=88)
     return c
 
 
 if __name__ == "__main__":
-    for n in ("fotos", "avisos", "azulejo", "ladrilho", "escala", "jogos"):
+    for n in ("fotos", "avisos", "azulejo", "ladrilho", "escala", "jogos", "cimento", "papeis"):
         print(arquivo(n + ".jpg"))

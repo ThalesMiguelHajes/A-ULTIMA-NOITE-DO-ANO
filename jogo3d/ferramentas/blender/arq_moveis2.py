@@ -510,28 +510,6 @@ def fluorescente():
     return [m, t]
 
 
-@movel("porta_servico", False, 0.09, 0.55)
-def servico():
-    """Porta pesada pintada, com chapa de aco, barra e mola aerea. Mesma origem e medida da porta_simples (0,9 x 2,1)."""
-    m = Malha("porta_servico", semente=235)
-    c = cor("#7c8a84")
-    f, L, h = FOLGA, 0.9, 2.1
-    m.caixa(G, (f, L - f), (PISO, h - f), (-E, 0), TIN, 0.004, eixo="b", segs=4, tom=c)
-    for q in (G, Quadro((L, 0, -E), (-1, 0, 0), (0, 1, 0), (0, 0, -1))):
-        m.moldura(q, 0.10, 0.80, 1.18, 1.98, [(0, 0.0005), (0.006, 0.006), (0.020, 0.006), (0.026, 0.0005)], TIN, tom=tuple(v * 0.9 for v in c), liso=20)
-        m.moldura(q, 0.10, 0.80, 0.36, 1.00, [(0, 0.0005), (0.006, 0.006), (0.020, 0.006), (0.026, 0.0005)], TIN, tom=tuple(v * 0.9 for v in c), liso=20)
-        m.placa(q, 0.03, 0.87, 0.03, 0.28, 0.0012, ACO, passo=0.5, tom=0.8)
-    m.tubo([(0.10, 1.05, 0), (0.10, 1.05, 0.055), (0.80, 1.05, 0.055), (0.80, 1.05, 0)], 0.012, ACO, 7)
-    m.caixa(G, (0.80, 0.845), (0.90, 1.12), (0, 0.006), ACO, 0.002, eixo="b", tom=0.7)
-    m.torno((0.822, 0.945, 0.006), [(0, 0.001), (0.009, 0.001)], BRI, 7, (0, 0, 1), tom=cor("#141414"))
-    # mola aerea
-    m.caixa(G, (0.10, 0.36), (1.995, 2.055), (0.002, 0.052), ACO, 0.006, tom=0.6)
-    m.tubo([(0.22, 2.062, 0.027), (0.42, 2.066, 0.13), (0.55, 2.070, 0.02)], 0.008, ACO, 5, tom=0.55)
-    for y in (0.24, 1.08, 1.88):
-        m.torno((0.002, y, 0.005), [(0, 0.056), (0.0075, 0.047), (0.0075, -0.047), (0, -0.056)], FER, 7)
-    return m, [((f, L - f), (PISO, h - f), (-E, 0))], []
-
-
 @movel("limpeza_canto")
 def limpeza_canto():
     """Lixeira de pedal, vassoura e balde no canto da porta de servico."""
@@ -914,17 +892,17 @@ def cervejas():
 
 # Menos desenhos: materiais parecidos da mesma peca viram um so, com a cor levada para o vertice.
 JUNTAR = {"bancada_pia": {TIN: BRI}, "bancada_gaveta": {CLA: BRI}, "mesa_preparo": {TIN: BRI}, "preparo": {TIN: BRI, ACO: BRI}, "prateleira_temperos": {TIN: BRI},
-          "quadro_funcionarios": {BRI: ACO}, "estante_mantimentos": {BRI: TIN, ACO: TIN}, "porta_servico": {BRI: ACO, FER: ACO}, "limpeza_canto": {TIN: BRI, FER: BRI, ACO: BRI},
+          "quadro_funcionarios": {BRI: ACO}, "estante_mantimentos": {BRI: TIN, ACO: TIN}, "limpeza_canto": {TIN: BRI, FER: BRI, ACO: BRI},
           "radio_branco": {ACO: BRI}, "panelas_fogao": {ACO: BRI, TIN: BRI}, "cervejas": {TIN: BRI}, "caixa_som": {TIN: BRI}, "mesa_sinuca": {TIN: BRI}}
 
 
-def juntar(nome, f):
+def juntar(nome, f, tabela=JUNTAR):
     def nova():
         r = f()
         ms = r[0] if isinstance(r, tuple) else r
         for m in ms if isinstance(ms, list) else [ms]:
             for k, velho in enumerate(m.m):
-                novo = JUNTAR[nome].get(velho)
+                novo = tabela[nome].get(velho)
                 if novo:
                     a, b = MATERIAIS[velho][0], MATERIAIS[novo][0]
                     t = m.t[k] if isinstance(m.t[k], tuple) else (m.t[k],) * 3

@@ -78,7 +78,6 @@ ESCRITORIO = {
 
 CX, CZ = 7.7, -7.1            # mesa de preparo
 COZINHA = {
-    A + "porta_servico": [p(11, 0, -6.5, -90)],
     A + "geladeira": [p(4.86, 0, -9.615)],
     A + "bancada_pia": [p(6.62, 0, -9.65)],
     A + "prateleira_temperos": [p(6.62, 1.60, -10)],
@@ -116,8 +115,38 @@ JOGOS = {
     O + "tomada": [p(-5, 0.35, -6.2, -90)],
 }
 
+SERVICO = {
+    A + "porta_servico": [p(11, 0, -6.5, -90)],
+    A + "porta_maquinas": [p(11.75, 0, -14)],
+    A + "tanque": [p(13.02, 0, -4.70, -90)],
+    A + "capas": [p(13.298, 0, -8.30, -90)],
+    A + "botas": [p(13.17, 0, -8.32, -90)],
+    A + "varal": [p(13.298, 0, -10.95, -90)],
+    A + "lampada_nua": [p(12.225, 2.9, -8.9)],
+    A + "mariposas": [p(12.15, 0, -8.95)],
+    A + "pegadas_lodo": [p(0, 0, 0)],
+    O + "tomada": [p(11.158, 1.10, -7.05, 90)],
+}
+GX, GZ = 10.3, -17.1          # gerador
+MAQUINAS = {
+    A + "gerador": [p(GX, 0, GZ)],
+    A + "cabos": [p(0, 0, 0)],
+    A + "painel": [p(10.0, 1.55, -19.798)],
+    A + "medidor": [p(9.05, 1.60, -19.798)],
+    A + "bancada_mauro": [p(7.625, 0, -17.2, 90)],
+    A + "armario_ferramentas": [p(8.05, 0, -14.39, 180)],
+    A + "viga": [p(10.3, 2.93, -15.60)],
+    A + "mancha": [p(10.25, 0, -15.50)],
+    A + "relogio_destruido": [p(10.95, 0, -14.75, 25)],
+    A + "alcapao": [p(8.85, 0, -15.75)],
+    A + "planta_antiga": [p(13.298, 1.62, -16.55, -90)],
+    A + "lampada_grade": [p(9.75, 3.204, -16.65)],
+    A + "galoes": [p(7.86, 0, -19.53)],
+    O + "tomada": [p(7.302, 1.10, -15.55, 90)],
+}
+
 if __name__ == "__main__":
-    comodos = {"sala_estar": SALA, "salao": SALAO, "escritorio": ESCRITORIO, "cozinha": COZINHA, "sala_jogos": JOGOS}
+    comodos = {"sala_estar": SALA, "salao": SALAO, "escritorio": ESCRITORIO, "cozinha": COZINHA, "sala_jogos": JOGOS, "servico": SERVICO, "maquinas": MAQUINAS}
     txt = "{\n" + ",\n".join(f'"{n}": {{\n' + ",\n".join(f'  "{m}": {json.dumps(v)}' for m, v in d.items()) + "\n}" for n, d in comodos.items()) + "\n}\n"
     json.loads(txt)
     open(SAIDA, "w").write(txt)
