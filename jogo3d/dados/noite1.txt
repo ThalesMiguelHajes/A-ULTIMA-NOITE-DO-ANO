@@ -476,180 +476,257 @@ Helena: Você veio! Eu tava com medo de você desistir.
 
 == foto
 @ olha helena
-Helena: Vamos tirar uma foto. Todo mundo junto. Vai que ano que vem a gente não consegue reunir todo mundo de novo.
-Gustavo: Que otimismo.
-Helena: {nome}, onde você vai ficar?
+Helena: Vamos tirar uma foto. Todo mundo junto.
+Helena: Vai que ano que vem a gente não consegue reunir todo mundo de novo.
+@ olha gustavo
+Gustavo: …Credo, Helena. É foto ou é velório?
+@ olha helena
+Helena: Quieto. {nome}, só falta você. Onde quer ficar?
 ? 12
 - Do lado do Kim.
 	! foto-kim
 	& kim +1
 	@ pose kim
-	Kim: Se eu sair de olho fechado, ninguém vai notar.
+	Kim: Eu pisco em toda foto. Com um olho só, estrago metade.
 - No meio de todo mundo.
 	! foto-meio
 	@ pose meio
-	Caio: Aí sim! Chega mais!
+	Caio: Aí sim! Vem cá, me dá esse ombro!
 	& caio +1
 	& helena +1
 - Eu tiro a foto.
 	! foto-tirou
 	@ pose camera
-	Helena: Então cuidado que ela é velhinha. Um olho só, igual o Kim.
+	Helena: Tá, mas cuidado que ela é velhinha. Um olho só, igual o Kim.
 	Kim: Eu ouvi.
 	& helena +1
 -~ (Ficar na ponta)
 	! foto-ponta
 	@ pose ponta
-Helena: Um… dois… Gustavo, olha pra cá… três!
+Helena: Um… dois… Gustavo, olha pra câmera… três!
 @ foto
-. A foto sai branca. Helena sacode o papel no ar.
 se foto-tirou
+	Kaio: Ficou dois graus torta. Mas ficou boa.
 	Helena: Ficou ótima! Todo mundo aqui.
-	Agnes: Falta {nome}.
+	Agnes: Menos {nome}, né.
 	Helena: Quem?
-	Helena: …Nossa. Que horror. Claro. Vem, a gente tira outra depois.
+	...
+	Helena: Nossa. Que horror. Claro! Você tava com a câmera. Depois a gente faz outra.
 	! helena-quem
 	@ olha kim
-	. Kim ouviu. Ele não riu.
+	. Todo mundo riu. Kim, não.
 senao
-	Helena: Ficou ótima! Só você que… ué.
-	. Todo mundo saiu nítido. Eu saí como um borrão escuro.
+	Helena: Ficou ótima! Tá todo mundo lindo. E você… ué.
+	. Todo mundo saiu nítido. No meu lugar tem um borrão escuro.
 	Helena: Você se mexeu!
 	? 9
 	- Eu não me mexi.
-		Kim: Não se mexeu mesmo. Eu tava olhando.
+		Kim: Não se mexeu mesmo. Eu vi.
 		& kim +1
 		! kim-viu
+		Helena: Então foi a câmera. Ela é mais velha que o Gustavo, coitada.
 	- Devo ter me mexido.
-		Helena: A próxima vai sair melhor.
+		Helena: Ano que vem eu amarro você numa cadeira.
 	-~ (Olhar a foto de novo)
-		. O borrão tem dois braços compridos demais.
-!! p-borrao
+		. O borrão tem cabeça, ombro, braço. Só não tem cara.
+	!! p-borrao
 
 # ------------------------------------------------------------ DEPOIS DA FOTO
 
 == kim-foto | kim | 18h52-19h33 |
-Kim: Me mostra a foto.
-se kim-viu
-	Kim: Eu tava do lado. Você não se mexeu.
-Kim: Eu conheço gente que some de foto. Não costuma ser defeito da câmera.
+se foto-sem
+	Kim: A foto tá ali na mesinha. A gente esperou você um tempo.
+	Kim: Todo mundo sabia que faltava alguém. Demorou pra alguém lembrar quem.
+senao
+	se foto-tirou
+		Kim: A Helena olhou a foto e perguntou "quem?". De você.
+		Kim: Ela planeja esta festa faz três meses. Ela sabe a alergia de cada um.
+	senao
+		Kim: Olha a foto de novo, ali na mesinha. Pegou até a poeira da lareira.
+		Kim: Só não pegou você.
+Kim: No trabalho eu já vi gente sumir aos poucos. Começa pequeno assim.
 ? 10
-- Some como?
-	Kim: Primeiro da foto. Depois da conversa. Depois ninguém guarda lugar pra pessoa.
+- Sumir como?
+	Kim: Primeiro some da foto. Depois, da conversa. Aí um dia ninguém guarda lugar na mesa.
+	Kim: Hoje eu guardo o seu. Só por garantia.
 	& kim +1
 	! kim-some
 - Você tá tentando me assustar?
-	Kim: Tô tentando não me assustar.
+	Kim: Tô tentando não me assustar. Falar em voz alta ajuda.
+	Kim: Não ajudou.
 	& kim +1
-- Lembra do nosso combinado. {combinado-kim}
-	Kim: Lembro. Por isso eu tô te contando.
+- A gente combinou de contar um pro outro. {combinado-kim}
+	Kim: Por isso você tá sabendo e a Agnes não.
+	Kim: E na hora do jantar eu guardo o seu lugar. Só por garantia.
 	& kim +2
 	! kim-some
--~ É só uma foto velha.
-	Kim: É. Só uma foto.
+-~ Hoje é festa, Kim.
+	Kim: É. Festa. Vai lá comer um pinhão.
 
 == agnes-foto | agnes | 18h52-19h33 |
-Agnes: O Leroy saiu sorrindo. Você viu? Ele nunca sorri em foto.
+se foto-sem
+	Agnes: Você perdeu! O Leroy sorriu na foto. Pequeno, mas eu vi.
+senao
+	se foto-tirou
+		Agnes: Você conseguiu fotografar o Leroy sorrindo. Eu não sabia que dava.
+	senao
+		Agnes: O Leroy sorriu na hora da foto. Pequeno, mas eu vi.
 ? 9
-- Você é que devia guardar essa foto.
-	Agnes: Vou pedir pra Helena. Boa ideia.
+- Pede essa foto pra Helena.
+	Agnes: Já pedi. Ela disse que tem fila. A fila sou eu.
 	& agnes +2
-- O que você tem nesse cordão?
+- Por que você não larga esse cordão?
 	Agnes: É um amuleto. Ele esquenta quando… quando eu fico nervosa.
-	. Ela tira a mão dele, rápido demais.
+	. Ela solta o cordão, rápido demais.
 	! agnes-amuleto
 -~ (Sorrir)
-	Agnes: Para. Não conta pra ele.
+	Agnes: Pode tirar esse sorriso da cara. E não conta pra ele.
 	& agnes +1
 
 == sala-depois | caio | 18h52-19h33 |
-Caio: Oito e meia tem amigo secreto. Eu tirei… não, não posso falar.
-Caio: É a Helena. Eu tirei a Helena. Não conta pra Helena.
-& caio +1
+se foto-sem
+	Caio: Você não tava na foto! Eu deixei um espaço embaixo do meu braço e tudo.
+Caio: Oito e meia tem amigo secreto. Não pergunta quem eu tirei, que eu não posso falar.
+Caio: …É a Helena. Você perguntou com o olho.
 ! caio-contou
+& caio +1
+? 9
+- E o que você comprou pra ela?
+	Caio: Uma agenda. Ela já tem três. Essa é pra organizar as outras.
+- Eu não conto pra ninguém.
+	Caio: Eu sei. Em você eu confio. O problema sou eu.
+-~ (Rir)
+	Caio: Não ri! Ela tá olhando pra cá? Finge que a gente tá falando de comida.
 
 == leroy-foto | leroy | 18h52-19h33 |
-Leroy: Eu sorri na foto. Se alguém perguntar, foi o flash.
+se foto-sem
+	Leroy: Eu sorri na foto. Você não tava lá, então não tem como provar.
+senao
+	se foto-tirou
+		Leroy: Você apertou na hora errada. Eu tava sorrindo.
+	senao
+		Leroy: Eu sorri na foto. Se a Agnes perguntar, foi o flash.
 & leroy +1
 
 # ------------------------------------------------------------ 19h15, O RÁDIO DE MAURO
 
 == radio | mauro | 19h08-19h37 |
+@ olha kaio
+Kaio: Chegou na hora. Tem uma voz escondida no chiado desse rádio.
+Kaio: Eu tentei pegar três vezes e perdi as três. Não comenta com o Leroy.
 @ olha mauro
-Kaio: Chegou na hora. Ele tá quase pegando.
-Mauro: Segura aqui. Devagar. Quando ouvir gente, para.
+Mauro: Mão pesada. Passa direto por ela.
+Mauro: Tenta você. Vai girando o botão bem devagar, até o chiado virar gente.
+Mauro: Achou a voz, para ali e segura. Se correr, perde.
 @ radio
 se radio-ouviu
 	Rádio: …todo mundo inteiro?
 	Rádio: Menos o meu coração.
-	Kaio: …
-	Kaio: Isso sou eu. Isso foi hoje. No carro.
+	@ olha kaio
+	Kaio: Essa voz é minha.
+	Kaio: Eu falei isso hoje, no carro, depois da freada. E a outra é a Agnes.
 	!! p-voz
 	? 10
 	- Alguém gravou a gente?
-		Mauro: Gravar com o quê? Aqui não pega nem telefone.
+		Mauro: Gravar com o quê? Aqui não pega nem telefone direito.
+		Kaio: E a gente tava na estrada, de vidro fechado.
 		& kaio +1
 	- Isso já aconteceu antes, Mauro?
-		Mauro: Toda semana. Só que normalmente é a voz dos outros.
+		Mauro: Toda semana. Mas é sempre voz de gente que eu não conheço.
+		Mauro: Nunca de quem tá em pé do meu lado.
 		& mauro +2
 		! mauro-conta
 	- Desliga isso.
-		. Mauro desliga. O chiado leva um segundo a mais para parar.
+		. Mauro desliga. O chiado ainda dura um segundo.
 		& mauro +1
 	-~ (Ouvir até o fim)
 		Rádio: Seis. Todo mundo.
-		. A última voz fala bem perto do microfone.
+		. Depois vem outra voz, colada no microfone.
 		Rádio: Cinco.
 		! radio-cinco
-	Mauro: Você tem mão pra isso. Se eu precisar de alguém esta noite, eu te chamo.
+		Kaio: Essa última voz não tava no carro.
+	...
+	@ olha mauro
+	Mauro: Você tem mão boa pra isso. Se eu precisar de alguém hoje, eu chamo.
 	& mauro +2
 	! mauro-confia
 senao
-	Mauro: Perdeu. Ele não gosta de pressa.
-	Kaio: Tinha uma voz ali. Eu ouvi.
-	Mauro: Tinha. Amanhã a gente tenta.
+	Mauro: Passou. Ele não gosta de pressa.
+	Kaio: Mas tinha uma voz ali. Eu não tô inventando.
+	Mauro: Tinha. Amanhã a gente tenta de novo.
 
 # ------------------------------------------------------------ 19h40, O JANTAR
 
 == jantar
 @ olha helena
-Helena: Senta, senta! Tem um lugar aqui do meu lado.
+se kim-some
+	Helena: Senta aqui, {nome}! O Kim não deixou ninguém pegar essa cadeira.
+	Kim: É uma cadeira boa.
+senao
+	Helena: Senta aqui, {nome}! Guardei um lugar do meu lado.
 @ senta 10.02 0.08 0
-@ olha livia
-Lívia: Pinhão, entrevero, polenta frita e carne assada. A torta é da minha avó. Quem falar mal da torta dorme na varanda.
+@ olha osvaldo
+Osvaldo: Tem pinhão, entrevero, polenta frita e carne assada. Sem cerimônia.
+Osvaldo: E a torta é da avó da Lívia. Quem falar mal dorme na varanda com o Tico.
+? 9
+- (Atacar o pinhão)
+	Caio: Calma! Tem que tirar a casca! …Tá, assim também vai.
+	& caio +1
+- O que é entrevero?
+	Osvaldo: É briga, na língua daqui. Bota tudo na mesma panela e deixa se entender.
+	& osvaldo +1
+-~ (Esperar todo mundo se servir)
+	Helena: Come, {nome}! Aqui, quem espera o Caio terminar não janta.
 se disse-contabilidade
-	Lívia: Como é que tá a contabilidade?
+	Osvaldo: A Lívia me contou que vocês são da contabilidade. E como é que anda?
 	Kim: Fechando no vermelho.
 se disse-problemas
-	Lívia: E os encanadores, precisam de mais alguma coisa?
+	Osvaldo: A Lívia me contou que vocês mexem com encanamento. Precisam de alguma coisa?
 	Leroy: Mais polenta.
 se disse-segredo
-	Lívia: Eu já descobri. Vocês são uma banda.
+	Osvaldo: A Lívia tá apostando que vocês são uma banda.
 	Leroy: …Eu queria.
+se cena:checkin !disse-contabilidade !disse-problemas !disse-segredo
+	Osvaldo: A Lívia me contou que vocês trabalham com evento. Evento de quê?
+	Caio: De… evento.
+...
 @ olha helena
-Helena: Rodada obrigatória: cada um conta a melhor lembrança do ano. Sem trabalho. Sem missão. Lembrança de gente.
+Helena: Rodada obrigatória: cada um conta a melhor lembrança do ano.
+Helena: Sem trabalho. Sem missão. Lembrança de gente.
 @ olha kaio
-Kaio: Vocês cantando no carro. Todo mundo errando a letra.
+Kaio: A gente cantando no carro. O Leroy errou a letra em quatro lugares. Eu contei.
 @ olha leroy
-Leroy: Uma noite em que eu e a Agnes ficamos esperando um ônibus que não vinha.
+Leroy: Foram cinco.
+Leroy: A minha é uma noite que eu e a Agnes ficamos esperando um ônibus que não vinha.
 @ olha agnes
-Agnes: Veio, sim. Três ônibus. A gente é que não subiu.
+Agnes: Vieram três. A gente é que não subiu. E essa era a minha, ladrão.
 @ olha caio
-Caio: O dia em que a minha mãe abriu o olho no hospital. Desculpa. Alguém passa a polenta?
-. Kim passa a polenta. Ninguém fala por um instante, e é um silêncio bom.
+Caio: O dia que a minha mãe abriu o olho no hospital.
+Caio: …Desculpa. Alguém passa a polenta?
+? 10
+- (Passar a travessa inteira)
+	Caio: Inteira? Agora é que eu choro mesmo.
+	& caio +1
+- E como ela tá?
+	Caio: Mandona! Acordou e a primeira coisa que falou foi do meu cabelo.
+	& caio +1
+-~ (Ficar em silêncio)
+	. Kim empurra a travessa até o prato dele e não diz nada.
 @ olha kim
-Kim: Comida fria, quatro da manhã, vocês.
+Kim: A minha é uma pizza fria, às quatro da manhã, com vocês.
+Kim: Ninguém falou nada. E ninguém foi embora.
 @ olha helena
-Helena: E você, {nome}?
+Helena: E a sua, {nome}?
 ? 14
 - Vir pra cá com vocês.
 	! lembranca-aqui
-	Helena: Ai, gente. Vou chorar em cima do entrevero.
+	Helena: Ai, não. Eu vou chorar em cima do entrevero.
+	Gustavo: Chora pro lado, que eu ainda vou repetir.
 	& helena +1
 	& caio +1
 	& agnes +1
 	& kim +1
-- A mão do Kim quase perdendo aquele isqueiro. {isqueiro-salvo}
+- A cara do Kim quando o isqueiro voou da mão dele. {isqueiro-salvo}
 	! lembranca-isqueiro
 	Kim: Isso foi hoje.
 	Agnes: Então hoje já ganhou do ano inteiro.
@@ -657,41 +734,48 @@ Helena: E você, {nome}?
 - Eu… não consigo lembrar de nenhuma.
 	! lembranca-nenhuma
 	. Eu procuro. Janeiro, março, agosto. Não tem nada lá.
-	Helena: De nenhuma?
-	Kim: Dá um tempo pra pessoa, Helena. Foi um ano longo.
+	Helena: Nenhuma? Nem uma pequenininha?
+	Kim: Deixa, Helena. O ano foi comprido.
+	Caio: Pega a minha emprestada. Minha mãe não vai ligar.
 	& kim +1
 	!! p-ano
 -~ (Levantar a taça)
 	Todos: A nós!
 	& helena +1
+...
 @ olha gustavo
-Gustavo: E o ano que vem, hein? Alguém já tem plano?
-. Ele pergunta olhando para o próprio prato.
+Gustavo: E ano que vem, hein? O que é que cada um vai fazer?
+@ olha helena
+Helena: Isto aqui. De novo. Já tô vendo data.
+. Gustavo ri, um pouco atrasado.
 @ hora 20h12
+...
 @ olha mauro
 @ apagao3
-. As luzes enfraquecem. Um. Dois. Três segundos.
+. Três segundos quase no escuro. Aí a luz voltou, e Mauro está na porta da cozinha.
 Mauro: Essa instalação elétrica ainda vai matar alguém.
-. O relógio da recepção parou de bater.
 se mauro-confia
-	Mauro: {nome}. Me ajuda lá atrás? São dois minutos.
+	Mauro: {nome}. Você, que tem mão boa. Vem ver uma coisa comigo lá atrás?
 	?
 	- Vamos.
 		! foi-mauro
 		& mauro +1
 		@ levanta 11.2 1.0
 		@ segue mauro
-		Mauro: Pela cozinha, porta de serviço, corredor até o fim. Vou na frente.
+		Mauro: É na casa de máquinas. Passa pela cozinha e pega a porta de serviço.
+		Mauro: Aí é o corredor, até a última porta. Eu vou na frente e deixo aberta.
 		fim
 	- Vai você. Eu ainda não provei a torta.
-		Mauro: Hum. A torta é boa mesmo.
+		Mauro: Hum. Contra a torta eu não discuto.
 		! ficou-torta
+@ olha helena
+Helena: Gente, oito e meia, todo mundo na sala! Tem presente!
 @ levanta 11.2 1.0
-. A torta é boa mesmo.
+. Comi dois pedaços da torta. A avó da Lívia pode ficar tranquila.
 
 == jantar-tarde
-. A mesa já está posta, e todo mundo já começou.
-Helena: Olha quem apareceu! Senta aqui, eu guardei o seu lugar.
+. Todo mundo já está comendo.
+Helena: Até que enfim! O Caio já tava de olho no seu prato.
 > jantar
 
 # ------------------------------------------------------------ 20h20, COM MAURO NA CASA DE MÁQUINAS
@@ -699,164 +783,232 @@ Helena: Olha quem apareceu! Senta aqui, eu guardei o seu lugar.
 == maquinas-mauro
 @ olha mauro
 Mauro: Fecha essa porta. O barulho incomoda os hóspedes.
-Mauro: Segura a lanterna em cima do medidor. Firme.
+Mauro: Tá vendo aquela caixa ali na parede? É o relógio de luz da pousada.
+@ olha 9.05 1.58 -19.7
+Mauro: Tem um disco dentro. Alguém gasta luz, ele gira. Apagou tudo, ele para.
+Mauro: O vidro tá sujo. Bota a lanterna em cima. Firme.
 acao segura:3
 	certo
 		& mauro +1
-		Mauro: Assim. Olha o disco.
+		Mauro: Assim. Olha ele rodando.
 	errou
 		Mauro: Firme, eu falei. Deixa. Dá pra ver assim mesmo.
-@ olha 9.05 1.58 -19.7
-Mauro: Eu desliguei o circuito principal. A pousada inteira. Então por que isso ainda gira?
+@ olha mauro
+Mauro: Ontem, de madrugada, eu desliguei os sete disjuntores. A pousada inteira no breu.
+Mauro: Vim aqui com a lanterna, e o disco rodando. Ligeiro, desse jeito aí.
 ? 12
-- Tem mais alguma coisa ligada nesta rede.
-	Mauro: Eu passei cada fio desta casa. Não tem.
+- Deve ter mais alguma coisa ligada.
+	Mauro: Eu passei cada fio desta casa na mão. Não tem.
 	Mauro: Só se for por baixo.
+	. Ele olha para o alçapão. Depois faz de conta que não olhou.
 	! mauro-baixo
 	& mauro +1
-- O que o sétimo disjuntor faz?
-	Mauro: Nada. É isso que me tira o sono.
+- Os sete? O que o sétimo disjuntor liga?
+	Mauro: Nada. Desligo, não apaga nada. Ligo, não acende nada.
+	Mauro: Quem pôs isso aí não deixou nem etiqueta. É isso que me tira o sono.
 	!! p-setimo
 	! mauro-setimo
 - Chama um eletricista.
 	Mauro: Eu sou o eletricista.
 	& mauro -1
 -~ (Olhar o disco)
-	. Ele gira sem parar, sempre na mesma velocidade.
+	. Ele não para. Nem engasga.
 !! p-medidor
-Mauro: Escuta. Se a luz cair esta noite, ninguém desce aqui. Ninguém. Nem você.
+Mauro: Agora escuta. Se a luz cair hoje, ninguém vem aqui. Ninguém. Nem você.
 ! mauro-avisou
+Mauro: Vai lá. Tão te esperando com presente.
 
 # ------------------------------------------------------------ 20h30, AMIGO SECRETO
 
 == amigo
 @ olha helena
-Helena: Antes de abrir qualquer coisa: discurso. Não adianta revirar os olhos, é tradição.
-Helena: Este ano a gente perdeu muita coisa. Mas olha só. A gente tá aqui. Todo mundo.
-@ olha leroy
-Leroy: Eu tirei a Agnes.
-@ olha agnes
-Agnes: AH! Eu sabia! Eu não sabia!
+Helena: Antes de abrir qualquer coisa: discurso.
+Helena: Não adianta revirar os olhos, é tradição.
 @ olha gustavo
-Gustavo: O meu é pro Caio. Eu embrulhei com sacola do posto porque é ecológico.
-@ olha caio
-Caio: É um livro! Você lembrou! É… um manual de geladeira.
-@ olha kim
-Kim: Uma câmera. Agnes… Obrigado. Eu vou estragar todos os filmes.
-. Os pacotes acabam. Ninguém tirou o meu nome.
+Gustavo: Tradição é quando acontece mais de uma vez.
 @ olha helena
-Helena: Calma. Tem mais um. As contas não fechavam, sobrava uma pessoa. Então eu comprei dois.
-. É uma caneca branca. Tem um nome pintado à mão: {nome}.
+Helena: Foi um ano ruim. E tá todo mundo aqui. Eu contei duas vezes. Pronto, acabou.
+@ olha gustavo
+Gustavo: Então eu começo. O meu é pro Caio. Embrulhei com sacola do posto, pelo planeta.
+@ olha caio
+Caio: É um livro! Você lembrou! …É um manual de geladeira.
+Gustavo: Tem começo, meio e garantia.
+? 9
+- Lê um pedaço, Caio.
+	Caio: "Nunca encoste o aparelho numa parede úmida." Nossa. Eu precisava ouvir isso.
+- Você achou isso no posto também?
+	Gustavo: No posto foi só a sacola. O livro veio com a geladeira.
+-~ (Rir)
+	Caio: Não ri! Eu vou ler inteiro!
+...
+@ olha leroy
+Leroy: Eu tirei a Agnes. É um disco.
+@ olha agnes
+Agnes: Leroy! Você tem que deixar eu abrir antes de contar!
+Agnes: Tá. O meu é o Kim. Cuidado, que esse quebra.
+@ olha kim
+Kim: Uma câmera. De filme. …Obrigado, Agnes.
+se p-borrao
+	Kim: A primeira foto é sua, {nome}. E vai sair nítida.
+senao
+	Kim: E na primeira foto, {nome} vai aparecer.
+? 9
+- Eu vou cobrar essa foto.
+	Kim: Cobra. O filme dá vinte e quatro chances.
+- Deixa eu tirar uma sua antes.
+	Kim: Pega o lado bom. Só tem um.
+-~ (Fazer pose)
+	Kim: Clique. …Ainda tá sem filme.
+@ olha kaio
+Kaio: O Kim me deu uma prensa de café. São quatro minutos de infusão, cravados.
+Kaio: Nesses quatro minutos ninguém fala comigo.
+@ olha leroy
+Leroy: E o Kaio me deu uma camiseta de banda. Acertou a banda.
+...
+. Os pacotes acabaram. Ninguém falou o meu nome.
+@ olha helena
+Helena: Calma, tem mais um. Eu sorteei cinco vezes, {nome}. Em todas sobrava o seu papel.
+Helena: Aí eu comprei o seu por minha conta. Abre!
+. É uma caneca branca. Pintaram um nome nela, à mão: {nome}.
 !! p-caneca-nome
 ! ganhou-caneca
 ? 10
 - Helena, eu amei.
 	& helena +2
-	Helena: Eu pintei três vezes. A tinta não queria pegar.
-- Como assim, as contas não fechavam?
-	Helena: Eu sorteei cinco vezes. Sempre sobrava alguém.
-	Helena: Sempre você. Que azar, né?
+	Helena: Que bom! Eu pintei três vezes. A tinta secava e o seu nome sumia.
+	Helena: Dessa vez pegou. Mas lava com carinho, tá?
+- Por que sobrava sempre eu?
+	Helena: Não sei. Eu contava as pessoas, contava os papéis, e dava certo. Aí sorteava e sobrava.
+	Helena: Na quinta vez eu falei: chega, então eu fico com você.
 	! sobrava
 	& helena +1
 -~ (Abraçar a Helena)
 	& helena +2
-	. Ela tem cheiro de fumaça e canela.
-Leroy: Tá. Agora alguém liga essa guitarra.
+	. Ela cheira a canela. E aperta mais forte do que eu esperava.
+	Helena: Pronto. Agora ninguém esquece o seu nome.
+@ olha leroy
+Leroy: Tá. Chega de choro. Alguém quer música?
 
 == kaio-sala | kaio | 20h34-21h29 |
-Kaio: Eu tô com aquela gravação na cabeça.
 se p-voz
-	Kaio: Era a gente. Com atraso de duas horas e meia. Rádio não faz isso.
+	Kaio: Eu não paro de pensar naquele rádio.
+	Kaio: A gente falou aquilo no carro, e ele repetiu uma hora e meia depois.
+	Kaio: Rádio não faz isso. Rádio não guarda nada. Entrou, saiu.
 	? 10
-	- E se não for atraso? E se for ensaio?
-		Kaio: …Eu não precisava dessa frase hoje.
+	- E se foi a gente que repetiu o rádio?
+		Kaio: …Me dá um guardanapo. Eu preciso fazer uma conta.
 		& kaio +2
 	- Você acredita em mim se eu disser que tem algo errado?
-		Kaio: Eu acredito em medição. E a medição tá errada.
+		Kaio: Eu acredito em medição. E a medição tá do seu lado.
 		& kaio +1
-	-~ Descansa. Hoje é festa.
-		Kaio: É. Festa.
+	-~ Esquece isso. Hoje é festa.
+		Kaio: Tá. Vou esquecer em cinco minutos. Tô contando.
 senao
-	Kaio: Tinha uma voz naquele rádio. Uma voz conhecida.
+	se cena:radio
+		Kaio: Eu não paro de pensar naquele rádio. Tinha uma voz ali, você sabe que tinha.
+	senao
+		Kaio: Passei meia hora com o Mauro, tentando achar uma voz no rádio dele.
+	Kaio: Eu conheço aquela voz. E não consigo lembrar de quem é.
 
 == agnes-noite | agnes | 20h34-22h40 |
-Agnes: Ele me deu um disco. Eu nem tenho vitrola.
+Agnes: O Leroy me deu um disco. Eu não tenho onde tocar um disco.
 ? 9
-- Então ele vai ter que te dar uma no ano que vem.
-	Agnes: Ano que vem. Gostei de como isso soa.
+- Então ano que vem ele te dá a vitrola.
+	Agnes: Um presente em duas parcelas. Isso é quase um noivado.
+	Agnes: …Ano que vem. Gostei.
 	& agnes +2
 - O seu amuleto ainda tá quente? {agnes-amuleto}
 	Agnes: …Desde que a gente chegou. Eu não queria estragar a noite de ninguém.
-	Agnes: Tem alguma coisa aqui, {nome}. Aqui embaixo. Ela não tá com fome, nem com raiva. Ela tá esperando.
+	Agnes: Tem alguma coisa aqui, {nome}. Embaixo da casa.
+	Agnes: Eu já senti coisa com fome e já senti coisa com raiva. Essa tá só esperando.
 	& agnes +2
 	!! p-amuleto
 -~ (Rir com ela)
 	& agnes +1
-	Agnes: Para, ele tá ouvindo!
+	Agnes: Se ele perguntar, eu já ouvi duas vezes e chorei nas duas.
 
 == caio-noite | caio | 20h34-22h14 |
-Caio: O bichinho dormiu. Olha a carinha dele.
-. A tela mostra 17:40. São mais de oito e meia.
+se caio-bichinho
+	Caio: Olha, o bichinho dormiu. Comeu e dormiu. É igual a mim.
+senao
+	Caio: Quer ver uma coisa? É um bichinho virtual, daqueles antigos. É da minha irmã.
+	Caio: Fala baixo, que ele acabou de dormir.
+	! caio-bichinho
+Caio: Só o relógio dele que endoidou. Tá marcando cinco e quarenta.
+. Já passou das oito e meia.
 ! bichinho-hora
-Caio: Ele tá com o relógio meio doido hoje.
 & caio +1
+? 9
+- Já tentou trocar a pilha?
+	Caio: Já. Ele acorda, toca a musiquinha e volta pras cinco e quarenta.
+- Dá pra ver que você cuida bem dele.
+	Caio: Eu nunca deixei morrer. Nem uma vez.
+-~ (Só olhar)
+	Caio: Né? Olha essa carinha.
 
 == leroy-noite | leroy | 20h34-22h14 |
-Leroy: Pede uma.
+Leroy: Pede uma música. O Caio pediu pagode e perdeu a vez.
 ? 10
-- Uma antiga, que todo mundo saiba.
-	. Todo mundo canta. Todo mundo erra a letra.
+- Uma velha, que todo mundo saiba.
+	. Ele toca. Quem está na sala canta junto, e ninguém acerta a segunda parte.
+	Leroy: Horrível. De novo.
 	& leroy +1
 	& kaio +1
 	& caio +1
 	& agnes +1
 	! cantou
-- Aquela das três notas.
+- Toca aquela das três notas. {ouviu-notas}
 	Leroy: Que três notas?
+	. Eu cantarolo. Ele escuta com a cabeça baixa.
 	Leroy: …Eu tava tocando isso? Eu não conheço essa música.
 	! leroy-notas
--~ Toca pra Agnes.
-	Leroy: …Tá.
+-~ Toca uma pra Agnes.
+	Leroy: …Tá. Mas a ideia foi sua. Se ela perguntar.
 	& leroy +2
 	& agnes +1
 
 == helena-noite | helena | 20h34-21h29 |
-Helena: Olha pra eles. Eu queria que esta noite não acabasse.
+Helena: Olha pra eles. Faz uma hora que ninguém fala de trabalho.
+Helena: Eu queria que esta noite não acabasse.
 ? 9
 - Cuidado com o que você pede.
-	Helena: Que foi? Virou a Agnes?
+	Helena: Que foi? Virou a Agnes agora?
 - Eu também.
 	& helena +1
 	Helena: Então fica combinado. Não acaba.
 -~ (Ficar ao lado dela)
 	& helena +1
+	Helena: Se eu chorar, você fala que é a fumaça da lareira.
 
 # ------------------------------------------------------------ 21h07, A LIGAÇÃO
 
 == ligacao
 @ celular
-. Número desconhecido. Sem DDD.
+. Alguém está me ligando. Número desconhecido, sem DDD.
 ? 9
 - (Atender)
 	! atendeu
 	@ som telefone_chiado
-	Voz: Você consegue me ouvir?
+	Voz: Você consegue me ouvir? Responde logo.
 	? 9
 	- Quem fala?
 		Voz: Não dá tempo.
 	- Consigo.
-		Voz: Que bom. Que bom. Desta vez você atendeu.
-		! desta-vez
+		Voz: Ótimo. Não fala, só escuta.
 	-~ (Não dizer nada)
-		. Do outro lado chove também. A mesma chuva.
-	Voz: Não deixa ela descer.
+		Voz: Tá, não precisa falar. Eu tô ouvindo a chuva daí.
+	Voz: Desta vez você atendeu, então presta atenção.
+	! desta-vez
+	Voz: Quando a luz acabar, não deixa ela ir lá atrás.
+	Voz: Decorou? Tenho que desligar.
 	@ para telefone_chiado
 	@ som telefone_desliga
 	!! p-ligacao
-	. Procuro o número no histórico. Não está lá.
+	. Ela quem?
+	. Procuro a chamada no histórico. Não está lá.
 - (Recusar)
 	! recusou
-	. O celular continua vibrando por mais três segundos. Com a tela apagada.
+	. Recusei. O celular ainda vibra por três segundos, com a tela apagada.
 
 # ------------------------------------------------------------ 21h30, A TEMPESTADE
 
