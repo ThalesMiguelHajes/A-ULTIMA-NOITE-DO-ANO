@@ -224,7 +224,10 @@ func _ready() -> void:
 
 	# desistir em cada pedaço da partida
 	s.semente = 3
+	s.momento.connect(func(n): if n == "desistiu": s.desistir())      # chamar de novo não pode dar volta
+	s.acabou.connect(func(_v): momentos.append("acabou"))
 	for quando in ["na chegada", "com o taco puxado", "com as bolas rolando", "na vez do Gustavo"]:
+		momentos.clear()
 		s.jogar()
 		if quando != "na chegada":
 			await espera(1.5)
@@ -255,6 +258,7 @@ func _ready() -> void:
 		else:
 			s.desistir()
 		ok(not s.jogando(), "desistir %s encerra na hora" % quando)
+		ok(momentos.slice(-2) == ["desistiu", "acabou"] and momentos.count("desistiu") == 1, "avisa \"desistiu\" uma vez, antes de acabar")
 		compara(antes, quando)
 		await get_tree().process_frame
 	ok(mundo.ui._menu == null, "o toque em Sair não chega ao botão de pausa embaixo dele")

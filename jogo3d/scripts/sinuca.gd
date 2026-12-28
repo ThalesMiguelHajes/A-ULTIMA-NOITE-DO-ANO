@@ -11,7 +11,7 @@ extends Node3D
 ## Tudo que ela muda (câmera, bolas do modelo, pessoas, relógio, mouse) volta como estava.
 
 signal acabou(venceu: bool)
-## comecou, jogador_encacapou, gustavo_encacapou, jogador_errou, gustavo_errou, branca_caiu
+## comecou, jogador_encacapou, gustavo_encacapou, jogador_errou, gustavo_errou, branca_caiu, desistiu
 signal momento(nome: String)
 
 const PANO := 0.765                          # altura do pano, medida no modelo
@@ -54,6 +54,7 @@ var _camada := CanvasLayer.new()
 var _hud := Control.new()
 var _montada := false
 var _venceu := false
+var _desistindo := false
 var _sobra := 0.0
 var _t := 0.0                                # tempo dentro do estado
 var _queda := PackedFloat32Array([0, 0, 0, 0, 0, 0])
@@ -100,11 +101,15 @@ func jogar() -> bool:
 	return _venceu
 
 
-## Larga o taco agora. Tudo volta como estava antes de qualquer outra coisa.
+## Larga o taco agora: avisa "desistiu", devolve tudo e só então acaba.
 func desistir() -> void:
-	if estado != PARADA:
-		_venceu = false
-		_desmontar()
+	if estado == PARADA or _desistindo:
+		return
+	_desistindo = true                           # quem ouve o aviso pode chamar de novo
+	momento.emit("desistiu")
+	_desistindo = false
+	_venceu = false
+	_desmontar()
 
 
 func jogando() -> bool:
