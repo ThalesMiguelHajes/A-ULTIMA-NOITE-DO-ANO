@@ -38,7 +38,6 @@ var _seguindo: Pessoa
 var _desde := 0.0
 var _coracao := AudioStreamPlayer.new()
 var _sombra: Sprite3D
-var _isqueiro: Node3D
 var _farol: SpotLight3D              # quem ilumina as cenas do portão
 
 
@@ -345,6 +344,7 @@ func faz_carro_espera(_a: Array) -> void:
 
 # ---- no carro
 
+## Com nome: a pessoa roda no banco e o seu olhar vai até ela. Sem nome: todos olham a estrada, e você também.
 func faz_vira(a: Array) -> void:
 	if not carro:
 		return
@@ -352,10 +352,10 @@ func faz_vira(a: Array) -> void:
 		p.alvo_olhar = Vector3.INF
 	var j := mundo.jogador
 	var alvo := j.camera.global_position + carro.frente() * 5.0
+	carro.virar_banco(a[0] if a.size() > 0 else "")
 	if a.size() > 0:
-		var p: Pessoa = mundo.cenas.corpos[a[0]]
-		p.alvo_olhar = j.camera.global_position
-		alvo = p.global_position + Vector3(0, 1.12, 0)
+		alvo = carro.rosto(a[0])
+	carro.aproximar(48.0 if a.size() > 0 else 0.0)
 	var d := alvo - j.camera.global_position
 	var yaw := j.rotation.y + wrapf(atan2(-d.x, -d.z) - j.rotation.y, -PI, PI)
 	var ini := Vector2(j.rotation.y, j.camera.rotation.x)
@@ -365,57 +365,87 @@ func faz_vira(a: Array) -> void:
 	tw.tween_method(func(f: float):                 # soma ao giro do carro e ao do dedo, sem brigar
 		var v := ini.lerp(fim, f)
 		j.virar_para(j.rotation.y + v.x - antes[0].x, j.camera.rotation.x + v.y - antes[0].y)
-		antes[0] = v, 0.0, 1.0, 0.7)
+		antes[0] = v, 0.0, 1.0, 0.8)
+	await get_tree().create_timer(0.8).timeout
+
+
+func faz_radio_falha(_a: Array) -> void:
+	if carro:
+		await carro.radio_falha()
 
 
 func faz_pinha(_a: Array) -> void:
-	mundo.sons.toca("porta_destranca")
-	mundo.jogador.camera.rotation.x -= 0.02
-	await get_tree().create_timer(0.7).timeout
+	if carro:
+		await carro.pinha()
 
 
+## Põe o isqueiro na mão de Kim. "@ vira kim" mostra.
 func faz_isqueiro(_a: Array) -> void:
-	if not carro:
-		return
-	_isqueiro = Node3D.new()
-	Pecas.caixa(_isqueiro, Vector3.ZERO, Vector3(0.036, 0.055, 0.014), "mat_metal")
-	carro.no_carro(_isqueiro, Vector3(0.36, 1.12, 0.78))
-	faz_vira(["kim"])
+	if carro:
+		carro.isqueiro()
 
 
+## Volta quando o bicho já está na luz dos faróis.
 func faz_cachorro(_a: Array) -> void:
 	if carro:
-		faz_vira([])
-		carro.cachorro()
-		await get_tree().create_timer(1.0).timeout
+		await carro.cachorro()
 
 
-func faz_freada(_a: Array) -> void:
-	if not carro:
-		return
-	carro.frear()
-	mundo.ui.legenda("", "O isqueiro!")
-	if _isqueiro:
-		var tw := _isqueiro.create_tween().set_parallel()
-		tw.tween_property(_isqueiro, "position", Vector3(0.1, 1.3, 1.12), 1.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		tw.tween_property(_isqueiro, "rotation", Vector3(5, 3, 7), 1.4)
-		tw.chain().tween_property(_isqueiro, "position", Vector3(0.1, 0.3, 1.2), 0.4)
-	await get_tree().create_timer(0.45).timeout
-
-
-func faz_portao(_a: Array) -> void:
-	if carro and OS.has_feature("editor"):
-		print("carro: a conversa chegou ao portão com a viagem em %.0f s" % carro.t)
-	if _isqueiro:
-		_isqueiro.queue_free()
-		_isqueiro = null
+## "freada fica": o cachorro não foge; olha para dentro do carro.
+func faz_freada(a: Array) -> void:
 	if carro:
-		await carro.ate(Abertura.PORTAO - 9.0)
+		await carro.frear(a.has("fica"))
+
+
+func faz_voa_isqueiro(_a: Array) -> void:
+	if carro:
+		mundo.ui.legenda("", "O isqueiro!")
+		await carro.voa_isqueiro()
+
+
+func faz_isqueiro_pego(_a: Array) -> void:
+	if carro:
+		await carro.fim_do_voo(true)
+
+
+func faz_isqueiro_cai(_a: Array) -> void:
+	if carro:
+		await carro.fim_do_voo(false)
+
+
+func faz_volta(_a: Array) -> void:
+	if carro:
+		await carro.voltar()
+
+
+func faz_arranca(_a: Array) -> void:
+	if carro:
+		await carro.arrancar()
+
+
+## A placa da pousada entra na luz dos faróis.
+func faz_portao(_a: Array) -> void:
+	if carro:
+		if OS.has_feature("editor"):
+			print("carro: a conversa chegou ao portão com a viagem em %.0f s" % carro.t)
+		await carro.ate(Abertura.PORTAO - 7.0)
+
+
+func faz_avista(_a: Array) -> void:
+	if carro:
+		await carro.avistar()
+
+
+func faz_osvaldo_acena(_a: Array) -> void:
+	if carro:
+		await carro.aceno()
 
 
 func faz_parou(_a: Array) -> void:
 	if carro:
 		await carro.ate(Abertura.PARADA + 1.0)
+		if carro:
+			await carro.descer()
 
 
 func faz_sai_do_carro(_a: Array) -> void:
