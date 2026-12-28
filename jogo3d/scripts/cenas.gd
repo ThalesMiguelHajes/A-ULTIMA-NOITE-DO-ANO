@@ -1,0 +1,450 @@
+class_name Cenas
+extends CanvasLayer
+## Conversas com escolha, ações rápidas e o que elas mudam. O texto vem de Roteiro.
+## Durante uma cena o relógio espera e a câmera acompanha quem fala.
+
+signal acabou(id: String)
+
+const AMBAR := Color("#e8b75c")
+const FRIO := Color("#9fd4cf")
+const CLARO := Color("#efe8da")
+const ROXO := Color("#c9a4d8")
+const TECLAS := {"toque": KEY_E, "segura": KEY_E, "repete": KEY_E, "desliza-cima": KEY_W, "desliza-baixo": KEY_S, "desliza-esq": KEY_A, "desliza-dir": KEY_D}
+const RUMO := {"desliza-cima": Vector2.UP, "desliza-baixo": Vector2.DOWN, "desliza-esq": Vector2.LEFT, "desliza-dir": Vector2.RIGHT}
+
+var mundo: Mundo
+var roteiro := Roteiro.ler("res://dados/noite1.txt")
+var ativa := ""                      # id da cena que está rodando
+var corpos := {}                     # quem fala, quando não é a Pessoa do mundo (dentro do carro)
+var olha_livre := false              # no carro a cabeça é do jogador
+var acoes: Object                    # quem sabe fazer os "@ nome": Noite1
+
+var _tela := Control.new()
+var _vez := 0                        # muda quando a cena é cancelada
+var _opcoes: Array = []              # [{texto, ret, i}] na tela
+var _escolhida := -1
+var _seg := 0.0
+var _seg_total := 0.0
+var _acao := {}                      # a ação rápida na tela
+var _dedo := -99
+var _dedo_ini := Vector2.ZERO
+var _segurando := false
+var _pula := false
+var _alvo: Variant = null            # Pessoa ou Vector3 para onde a câmera vai
+var _presos := {}                    # Pessoa -> caminho que ela ia fazer
+var _lembra := {}                    # aviso "Fulano vai lembrar disso"
+var _t := 0.0
+
+
+func _ready() -> void:
+	layer = 6
+	for e in roteiro.erros:
+		push_error("noite1.txt: " + e)
+	_tela.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tela.draw.connect(_desenhar)
+	add_child(_tela)
+	Estado.laco_mudou.connect(func(quem: String, n: int): _lembra = {"quem": quem, "n": n, "t": 3.2})
+
+
+# ---------------------------------------------------------------- rodar
+
+## A conversa que esta pessoa tem para agora, ou "".
+func conversa_de(quem: String) -> String:
+	for id: String in roteiro.ordem:
+		var c: Dictionary = roteiro.cenas[id]
+		if c["quem"] == quem and Estado.hora() >= c["de"] and Estado.hora() < c["ate"] and (c["sempre"] or not Estado.fatos.has("cena:" + id)) and Estado.vale(c["se"]):
+			return id
+	return ""
+
+
+func rodar(id: String) -> void:
+	if ativa != "" or not roteiro.cenas.has(id):
+		return
+	_vez += 1
+	var vez := _vez
+	ativa = id
+	Estado.fato("cena:" + id)
+	var corria := Estado.correndo
+	if not olha_livre:
+		Estado.correndo = false
+		mundo.jogador.livre = false
+		mundo.jogador.soltar_dedos()
+	if mundo.celular and mundo.celular.aberto():
+		mundo.celular.fechar()
+		mundo.jogador.livre = olha_livre
+	mundo.ui.em_cena(true)
+	var r: String = await _passos(roteiro.cenas[id]["passos"], vez)
+	while r.begins_with(">"):
+		Estado.fato("cena:" + r.substr(1))
+		r = await _passos(roteiro.cenas[r.substr(1)]["passos"], vez)
+	if vez != _vez:
+		return
+	_limpar()
+	if corria:
+		Estado.correndo = true
+	if not olha_livre:
+		mundo.jogador.livre = mundo.jogando
+	acabou.emit(id)
+
+
+func cancelar() -> void:
+	_vez += 1
+	if ativa != "":
+		_limpar()
+
+
+func _limpar() -> void:
+	ativa = ""
+	_opcoes = []
+	_acao = {}
+	_alvo = null
+	_parada = false
+	for p: Pessoa in _presos:
+		if is_instance_valid(p):
+			p.soltar(_presos[p])
+	_presos = {}
+	mundo.ui.em_cena(false)
+	create_tween().tween_property(mundo.jogador.camera, "fov", mundo.jogador.campo_normal(), 0.5)
+
+
+## Devolve "" para seguir, "fim" para acabar, ">id" para outra cena.
+func _passos(lista: Array, vez: int) -> String:
+	for p: Dictionary in lista:
+		if vez != _vez:
+			return "fim"
+		var r := ""
+		match p["t"]:
+			"fala": await _fala(p["quem"], p["texto"], vez)
+			"fato": Estado.fato(p["id"])
+			"pista":
+				if Estado.dar(p["id"]):
+					mundo.sons.toca("ideia")
+			"laco": Estado.laco(p["quem"], p["n"])
+			"faz": await acoes.call("faz_" + p["nome"], p["args"])
+			"se": r = await _passos(p["sim"] if Estado.vale(p["se"]) else p["nao"], vez)
+			"acao": r = await _passos(p["sim"] if await agir(p["lista"]) else p["nao"], vez)
+			"escolha": r = await _escolher(p, vez)
+			"vai": r = ">" + str(p["id"])
+			"fim": r = "fim"
+		if r != "":
+			return r
+	return ""
+
+
+func corpo(quem: String) -> Pessoa:
+	var k := quem.to_lower().replace("í", "i")
+	if corpos.has(k):
+		return corpos[k]
+	var p: Pessoa = mundo.pessoas.get(k)
+	return p if p and p.visible else null
+
+
+func _fala(quem: String, texto: String, vez: int) -> void:
+	texto = texto.replace("{nome}", Estado.nome)
+	var p := corpo(quem)
+	if p and mundo.jogador.global_position.distance_to(p.global_position) < 9.0:
+		prender(p)
+		_alvo = p
+	mundo.ui.legenda(quem, texto)
+	_pula = false
+	var falta := 1.3 + 0.052 * texto.length()
+	while falta > 0.0 and not _pula and vez == _vez:
+		await get_tree().process_frame
+		falta -= get_process_delta_time()
+
+
+## Quem está na conversa para, e olha para você.
+func prender(p: Pessoa) -> void:
+	if not _presos.has(p) and not p in corpos.values():
+		_presos[p] = p.segurar()
+	p.alvo_olhar = mundo.jogador.camera.global_position
+
+
+## Um minijogo toma a tela por um tempo; a cena continua depois.
+var _parada := false
+
+func pausar(sim: bool) -> void:
+	_parada = sim
+	_alvo = null
+	mundo.ui.legenda("", "")
+
+
+## O relógio vai pular: ninguém volta para o caminho que fazia antes.
+func largar() -> void:
+	for p: Pessoa in _presos:
+		p.alvo_olhar = Vector3.INF
+	_presos = {}
+
+
+func olhar(onde: Variant) -> void:
+	_alvo = onde
+
+
+func _escolher(p: Dictionary, vez: int) -> String:
+	var l: Array = p["opcoes"].filter(func(o): return Estado.vale(o["se"]) and not (o["uma"] and Estado.fatos.has("dito:%d" % o.hash())))
+	if l.is_empty():
+		return ""
+	_opcoes = []
+	for i in l.size():
+		_opcoes.append({"texto": str(l[i]["texto"]).replace("{nome}", Estado.nome), "calado": l[i]["calado"], "ret": Rect2()})
+	_arrumar()
+	_escolhida = -1
+	_seg = p["seg"]
+	_seg_total = _seg
+	var solto := Input.mouse_mode
+	if mundo.jogador.no_pc:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	mundo.ui.legenda_no_alto(true)
+	while _escolhida < 0 and vez == _vez:
+		await get_tree().process_frame
+		if _seg_total > 0.0:
+			_seg -= get_process_delta_time()
+			if _seg <= 0.0:                      # ninguém respondeu: fica o silêncio, ou a última
+				_escolhida = l.size() - 1
+				for i in l.size():
+					if l[i]["calado"]:
+						_escolhida = i
+	Input.mouse_mode = solto
+	mundo.ui.legenda_no_alto(false)
+	_opcoes = []
+	if vez != _vez:
+		return "fim"
+	var o: Dictionary = l[_escolhida]
+	if o["uma"]:
+		Estado.fatos["dito:%d" % o.hash()] = true
+	mundo.sons.toca("examinar")
+	return await _passos(o["passos"], vez)
+
+
+# ---------------------------------------------------------------- ação rápida
+
+## ["toque:1.2", "desliza-cima:1.5", "segura:2", "repete:4:12"] -> acertou todas
+func agir(lista: Array) -> bool:
+	var vez := _vez
+	var s := _tela.size
+	for i in lista.size():
+		var p := str(lista[i]).split(":")
+		var lado := 1.0 if i % 2 == 0 else -1.0
+		_acao = {"tipo": p[0], "seg": float(p[1]), "total": float(p[1]), "alvo": int(p[2]) if p.size() > 2 else 1, "fez": 0.0, "ok": false, "errou": false,
+			"onde": Vector2(s.x * (0.5 + 0.29 * lado), s.y * (0.5 + 0.08 * (i % 3)))}
+		_segurando = false
+		while _acao["seg"] > 0.0 and not _acao["ok"]:
+			await get_tree().process_frame
+			if vez != _vez or _acao.is_empty():      # a cena foi cancelada no meio
+				return false
+			var d := get_process_delta_time()
+			_acao["seg"] -= d
+			if _acao["tipo"] == "segura":
+				if _segurando:
+					_acao["fez"] += d
+					_acao["seg"] += d            # enquanto segura, o tempo não foge
+				_acao["ok"] = _acao["fez"] >= _acao["total"] * 0.6
+		var foi: bool = _acao["ok"]
+		mundo.sons.toca("ligar_ok" if foi else "ligar_erro")
+		if not foi:
+			_acao["errou"] = true
+			await get_tree().create_timer(0.25).timeout
+			_acao = {}
+			return false
+		await get_tree().create_timer(0.12).timeout
+	_acao = {}
+	return true
+
+
+func _na_acao(tipo: String, forca := 1.0) -> void:
+	if _acao.is_empty() or _acao["ok"] or _acao["tipo"] != tipo:
+		return
+	_acao["fez"] += forca
+	if tipo == "repete":
+		_acao["ok"] = _acao["fez"] >= _acao["alvo"]
+	elif tipo != "segura":
+		_acao["ok"] = true
+
+
+# ---------------------------------------------------------------- dedos
+
+func _input(ev: InputEvent) -> void:
+	if ativa == "" or _parada or get_tree().paused:
+		return
+	if ev is InputEventMouse and ev.device == InputEvent.DEVICE_ID_EMULATION:
+		if not _opcoes.is_empty() or not _acao.is_empty():
+			get_viewport().set_input_as_handled()
+		return
+	var usado := false
+	if ev is InputEventScreenTouch:
+		mundo.jogador.no_pc = false
+		usado = _toque(ev.index, ev.position, ev.pressed)
+	elif ev is InputEventScreenDrag:
+		usado = _arrasto(ev.index, ev.position)
+	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		usado = _toque(-1, ev.position, ev.pressed)
+	elif ev is InputEventMouseMotion and _dedo == -1:
+		usado = _arrasto(-1, ev.position)
+	elif ev is InputEventKey and not ev.echo:
+		usado = _tecla(ev)
+	if usado:
+		get_viewport().set_input_as_handled()
+
+
+func _toque(i: int, p: Vector2, desce: bool) -> bool:
+	if not _acao.is_empty():
+		if desce:
+			_dedo = i
+			_dedo_ini = p
+			_segurando = p.distance_to(_acao["onde"]) < 190.0
+			if _segurando:
+				_na_acao("toque")
+				_na_acao("repete")
+		elif i == _dedo:
+			_dedo = -99
+			_segurando = false
+		return true
+	if not _opcoes.is_empty():
+		for k in _opcoes.size():
+			if _opcoes[k]["ret"].grow(6).has_point(p):
+				if desce:
+					_dedo = i
+					_opcoes[k]["dedo"] = true
+				elif _opcoes[k].get("dedo", false):
+					_escolhida = k
+				return true
+		for o in _opcoes:
+			o["dedo"] = false
+		return not olha_livre
+	if desce and not olha_livre:
+		_pula = true                             # um toque adianta a fala
+	return not olha_livre
+
+
+func _arrasto(i: int, p: Vector2) -> bool:
+	if not _acao.is_empty():
+		var d := p - _dedo_ini
+		if i == _dedo and d.length() > 70.0:
+			for t: String in RUMO:
+				if d.normalized().dot(RUMO[t]) > 0.75:
+					_na_acao(t)
+		return true
+	return not _opcoes.is_empty() or not olha_livre
+
+
+func _tecla(ev: InputEventKey) -> bool:
+	var k := ev.physical_keycode
+	if not _acao.is_empty():
+		if k == TECLAS.get(_acao["tipo"], KEY_E):
+			_segurando = ev.pressed
+			if ev.pressed:
+				_na_acao(_acao["tipo"])
+		return true
+	if ev.pressed and not _opcoes.is_empty() and k >= KEY_1 and k < KEY_1 + _opcoes.size():
+		_escolhida = k - KEY_1
+		return true
+	if ev.pressed and k in [KEY_SPACE, KEY_E, KEY_ENTER]:
+		_pula = true
+		return true
+	return false
+
+
+# ---------------------------------------------------------------- câmera e tela
+
+func _process(delta: float) -> void:
+	_t += delta
+	if not _lembra.is_empty():
+		_lembra["t"] -= delta
+		if _lembra["t"] <= 0.0:
+			_lembra = {}
+	_tela.queue_redraw()
+	if ativa == "" or _alvo == null or olha_livre:
+		return
+	var j := mundo.jogador
+	var p: Vector3 = _alvo.olhos() + Vector3(0, 0.08 if _alvo.sentada() == false else -0.38, 0) if _alvo is Pessoa else _alvo
+	var d := p - j.camera.global_position
+	if d.length() < 0.2:
+		return
+	var f := 1.0 - exp(-4.5 * delta)
+	var sobe := 0.0                              # o rosto fica no terço de cima; a legenda, embaixo dele
+	if _alvo is Pessoa:
+		sobe = deg_to_rad(j.camera.fov) * (0.1 if _opcoes.is_empty() else 0.2)
+	var yaw := lerp_angle(j.rotation.y, atan2(-d.x, -d.z), f)
+	j.virar_para(yaw, lerpf(j.camera.rotation.x, atan2(d.y, Vector2(d.x, d.z).length()) - sobe, f))
+	j.camera.fov = lerpf(j.camera.fov, clampf(rad_to_deg(2.0 * atan(0.95 / d.length())), 34.0, j.campo_normal()) if _alvo is Pessoa else j.campo_normal(), f * 0.6)
+
+
+## Duas colunas, cada uma ao alcance de um polegar.
+func _arrumar() -> void:
+	var s := _tela.get_viewport_rect().size
+	var larg := minf(430.0, s.x * 0.34)
+	var linhas := ceili(_opcoes.size() / 2.0)
+	for i in _opcoes.size():
+		var x := 48.0 if i % 2 == 0 else s.x - 48.0 - larg
+		_opcoes[i]["ret"] = Rect2(x, s.y - 44.0 - 108.0 * (linhas - i / 2), larg, 94.0)
+
+
+func _desenhar() -> void:
+	var fonte := ThemeDB.fallback_font
+	var s := _tela.size
+	if not _lembra.is_empty():
+		var a := minf(_lembra["t"], 1.0) * minf((3.2 - _lembra["t"]) * 4.0, 1.0)
+		var q: String = {"livia": "Lívia"}.get(_lembra["quem"], str(_lembra["quem"]).capitalize())
+		var txt := "%s vai lembrar disso." % q if absi(_lembra["n"]) > 1 else ("%s gostou." % q if _lembra["n"] > 0 else "%s não gostou." % q)
+		var larg := fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var o := Vector2((s.x - larg) / 2, 46)
+		var cor := FRIO if _lembra["n"] > 0 else Color("#e08a76")
+		var c := o + Vector2(-20, -8)
+		var v := -7.0 if _lembra["n"] > 0 else 7.0
+		_tela.draw_colored_polygon([c + Vector2(-8, -v / 2), c + Vector2(8, -v / 2), c + Vector2(0, v)], Color(cor, a))
+		_tela.draw_string_outline(fonte, o, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 8, Color(0, 0, 0, 0.8 * a))
+		_tela.draw_string(fonte, o, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(cor, a))
+	for i in _opcoes.size():
+		var o: Dictionary = _opcoes[i]
+		var r: Rect2 = o["ret"]
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.06, 0.08, 0.86) if not o.get("dedo", false) else Color(0.35, 0.27, 0.13, 0.95)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(CLARO, 0.35) if o["calado"] else Color(AMBAR, 0.85)
+		sb.border_width_left = 5 if i % 2 == 0 else 0
+		sb.border_width_right = 0 if i % 2 == 0 else 5
+		_tela.draw_style_box(sb, r)
+		var cor := Color(CLARO, 0.62) if o["calado"] else CLARO
+		var larg := r.size.x - 44.0
+		var tam := 25
+		var alt := fonte.get_multiline_string_size(o["texto"], HORIZONTAL_ALIGNMENT_LEFT, larg, tam).y
+		_tela.draw_multiline_string(fonte, Vector2(r.position.x + 22, r.get_center().y - alt / 2 + fonte.get_ascent(tam)), o["texto"], HORIZONTAL_ALIGNMENT_LEFT, larg, tam, 2, cor)
+		if mundo.jogador.no_pc:
+			_tela.draw_string(fonte, Vector2(r.end.x - 24, r.position.y + 24), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(AMBAR, 0.8))
+	if not _opcoes.is_empty() and _seg_total > 0.0:
+		var m := Vector2(s.x / 2, s.y - 92)
+		_tela.draw_arc(m, 26, 0, TAU, 40, Color(0, 0, 0, 0.5), 8, true)
+		_tela.draw_arc(m, 26, -PI / 2, -PI / 2 + TAU * _seg / _seg_total, 40, AMBAR if _seg > 2.0 else Color("#e0705a"), 6, true)
+	if not _acao.is_empty():
+		_desenhar_acao(fonte)
+
+
+func _desenhar_acao(fonte: Font) -> void:
+	var c: Vector2 = _acao["onde"]
+	var t: String = _acao["tipo"]
+	var cor := Color("#e0705a") if _acao["errou"] else (FRIO if _acao["ok"] else AMBAR)
+	var resta: float = clampf(_acao["seg"] / _acao["total"], 0, 1)
+	_tela.draw_circle(c, 78, Color(0.03, 0.04, 0.05, 0.72))
+	_tela.draw_arc(c, 78, 0, TAU, 56, Color(cor, 0.35), 4, true)
+	if t == "segura":
+		_tela.draw_arc(c, 78, -PI / 2, -PI / 2 + TAU * minf(_acao["fez"] / (_acao["total"] * 0.6), 1.0), 56, FRIO, 10, true)
+	elif t == "repete":
+		_tela.draw_arc(c, 78, -PI / 2, -PI / 2 + TAU * minf(_acao["fez"] / _acao["alvo"], 1.0), 56, FRIO, 10, true)
+	_tela.draw_arc(c, 78 + 74 * resta, 0, TAU, 64, Color(cor, 0.95), 5, true)      # fecha até a borda: acabou
+	if RUMO.has(t):
+		var d: Vector2 = RUMO[t]
+		var o := c + d * (sin(_t * 7.0) * 9.0)
+		var n := d.orthogonal()
+		_tela.draw_line(o - d * 34, o + d * 16, CLARO, 9, true)
+		_tela.draw_colored_polygon([o + d * 44, o + d * 10 + n * 25, o + d * 10 - n * 25], CLARO)
+	else:
+		var r := 22.0 + (6.0 * absf(sin(_t * (16.0 if t == "repete" else 5.0))) if not _segurando else 9.0)
+		_tela.draw_circle(c, r, CLARO)
+	var nome: String = {"toque": "Toque", "segura": "Segure", "repete": "Toque sem parar"}.get(t, "Deslize")
+	if mundo.jogador.no_pc:
+		nome = "[%s]  %s" % [OS.get_keycode_string(TECLAS[t]), nome]
+	var larg := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var p := c + Vector2(-larg / 2, 78 + 104)
+	_tela.draw_string_outline(fonte, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 9, Color(0, 0, 0, 0.85))
+	_tela.draw_string(fonte, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CLARO)

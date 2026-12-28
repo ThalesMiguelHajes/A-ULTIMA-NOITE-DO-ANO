@@ -12,7 +12,7 @@ func _init() -> void:
 	e.set("salvar_ligado", false)
 	var d: Dictionary = e.dados
 	# integridade dos dados: todo id citado existe em algum lugar
-	var ids := {"abertura": true}
+	var ids := {"abertura": true, "noite-2": true}
 	for g in ["pistas", "contatos"]:
 		for k in d[g]:
 			ids[k] = true
@@ -37,7 +37,7 @@ func _init() -> void:
 	e.dar("p-relogio"); e.dar("p-computador")
 	ok(e.ligar("p-computador", "p-relogio")["nova"] and e.tem("c-sete"), "liga em qualquer ordem")
 	ok(not e.ligar("p-computador", "p-relogio")["nova"], "conclusão não repete")
-	e.dar("beatriz")
+	e.dar("beatriz"); e.dar("noite-2")
 	ok(e.assuntos("beatriz").map(func(m): return m["id"]) == ["b-oi"], "só um assunto no começo")
 	ok(e.enviar("beatriz", "b-luz") == [], "não manda assunto que não conhece")
 	e.enviar("beatriz", "b-oi"); e.dar("p-faisca")

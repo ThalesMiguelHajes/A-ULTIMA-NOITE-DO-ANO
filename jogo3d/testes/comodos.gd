@@ -29,6 +29,8 @@ func _ready() -> void:
 			a.t = Abertura.FIM
 	while not mundo.jogando:
 		await get_tree().process_frame
+	Estado.noites = 1                            # a primeira noite tem o seu próprio teste
+	Estado.dar("noite-2")
 	var c := mundo.comodos
 	# toda pista e toda ligação dos dados existe, e toda pista tem quem a dê
 	var codigo := ""
@@ -36,6 +38,9 @@ func _ready() -> void:
 		if f.ends_with(".gd"):
 			codigo += FileAccess.get_file_as_string("res://scripts/" + f)
 	var dados := FileAccess.get_file_as_string("res://dados/mundo.json")
+	for l in FileAccess.get_file_as_string("res://dados/noite1.txt").split("\n"):
+		if l.strip_edges().begins_with("!! "):
+			codigo += '"%s"' % l.strip_edges().substr(3)
 	for p: String in Estado.dados["pistas"]:
 		ok(codigo.contains('"%s"' % p) or dados.contains('"da": "%s"' % p) or dados.contains('"da": ["%s"' % p), "alguém dá %s" % p)
 	for l in Estado.dados["ligacoes"]:
@@ -102,7 +107,6 @@ func _ready() -> void:
 	ok(c._telas[0].get_shader_parameter("ligada") < 0.5, "o apagão desliga a TV")
 	ok(c._luzes.all(func(l): return l.light_energy == 0.0) and c._fogo.light_energy > 1.0, "só a lareira continua")
 	# segunda noite: o nono prato
-	Estado.noites = 1
 	hora(1100)
 	ok(c._taca_extra.visible, "na segunda noite há um lugar a mais")
 	print("COMODOS: " + ("OK (0 falhas)" if falhas == 0 else "%d FALHA(S)" % falhas))

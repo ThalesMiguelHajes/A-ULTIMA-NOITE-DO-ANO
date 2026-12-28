@@ -168,7 +168,35 @@ func mostrar_pular(acao: Callable) -> void:
 		_pular.pressed.connect(acao)
 
 
+## Numa cena, a legenda é dela: nada do mundo passa por cima.
+var _cena := false
+
+func em_cena(sim: bool) -> void:
+	_cena = sim
+	_fila.clear()
+	_falando = false
+	if _tw_fala:
+		_tw_fala.kill()
+	legenda("", "")
+	legenda_no_alto(false)
+
+
+func legenda(quem: String, texto: String) -> void:
+	_quem.text = quem.to_upper()
+	_legenda.text = texto
+	_legenda.modulate.a = 1.0
+	fala_comecou.emit(quem)
+
+
+## Com escolhas na tela, a última frase sobe para o meio.
+func legenda_no_alto(sim: bool) -> void:
+	_faixa(_quem, 0.5 if sim else 0.76, 0.5 if sim else 0.76, -34, 0)
+	_faixa(_legenda, 0.5 if sim else 0.76, 0.5 if sim else 0.76, 0, 100)
+
+
 func falar(linhas: Array) -> void:
+	if _cena:
+		return
 	# um toque novo troca o comentário antigo em vez de empilhar
 	if linhas.size() == 1 and _fila.size() <= 1 and not _fila.any(func(l): return l.get("cena", false)):
 		_fila.clear()
@@ -420,8 +448,8 @@ func _process(delta: float) -> void:
 	for l: Label in [_legenda, _quem]:
 		l.offset_left = 60 if na_mao else 300
 		l.offset_right = -(_tela.size.x * 0.42) if na_mao else -300.0
-	_pausa.visible = mundo.jogando and jogador.livre
-	_botao.visible = not foco.is_empty() and jogador.livre and not jogador.no_pc
+	_pausa.visible = mundo.jogando and (jogador.livre or _cena)
+	_botao.visible = not _cena and not foco.is_empty() and jogador.livre and not jogador.no_pc
 	if not foco.is_empty():
 		_botao.text = foco["verbo"]
 	_tela.queue_redraw()

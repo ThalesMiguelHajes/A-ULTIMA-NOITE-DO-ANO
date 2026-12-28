@@ -179,7 +179,7 @@ func no_minuto(minuto: int) -> void:
 			_piscar()
 		Comodos.QUEDA:
 			_ligar(false)
-			if aqui == "maquinas":
+			if aqui == "maquinas" and Estado.noites > 0:
 				_mauro_sumiu()
 			if Estado.noites > 2:                    # na quarta noite ele volta sozinho
 				await get_tree().create_timer(6.0).timeout

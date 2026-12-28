@@ -68,6 +68,7 @@ const TACADA := {"bola_branca": Vector2(0.10, 0.10), "bola_8": Vector2(1.04, 0.0
 const QUEDA := 1363                          # 22h43
 const FOTO := "user://foto.png"
 
+static var SOMBRAS := not OS.has_feature("mobile")      # cada luz com sombra desenha a sala mais seis vezes
 var mundo: Mundo
 var portas := {}
 var foto: ImageTexture                # a da Helena, tirada de verdade
@@ -140,6 +141,20 @@ func rota(origem: Vector3, destino: String) -> Array:
 			melhor = q.distance_to(origem)
 			perto = i
 	return Array(_grafo.get_point_path(maxi(perto, 0), _nomes.find(destino)))
+
+
+## De um ponto qualquer a outro, pelos caminhos da casa.
+func rota_ate(origem: Vector3, alvo: Vector3) -> Array:
+	if de(origem) == de(alvo) and origem.distance_to(alvo) < 5.0:
+		return [origem.lerp(alvo, 0.65)]
+	var nome := ""
+	var melhor := INF
+	for n: String in _nomes:
+		var q: Vector3 = CAMINHOS[n][0]
+		if de(q) == de(alvo) and q.distance_to(alvo) < melhor:
+			melhor = q.distance_to(alvo)
+			nome = n
+	return rota(origem, nome)
 
 
 ## Estou junto de uma porta aberta que dá para `sala`?
@@ -294,8 +309,8 @@ func _luz(sala: String, p: Vector3, cor: String, energia: float, alcance: float,
 	l.light_color = Color(cor)
 	l.light_energy = energia
 	l.omni_range = alcance
-	l.shadow_enabled = sombra
-	l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+	l.shadow_enabled = sombra and SOMBRAS
+	l.omni_shadow_mode = OmniLight3D.SHADOW_CUBE     # o outro modo não existe neste renderizador
 	l.shadow_opacity = 0.75
 	l.set_meta("base", energia)
 	_salas[sala].add_child(l)
@@ -389,6 +404,8 @@ func _tirar_foto() -> void:
 	var onde := Vector3(-9.42, 0, -2.7)
 	if de(j) == "sala_estar" and j.z < -1.9:
 		onde = Vector3(j.x, 0, j.z)
+	elif Estado.noites == 0:                     # na primeira noite você só sai na foto se estiver nela
+		onde = Vector3(0, -50, 0)
 	var s := Sprite3D.new()
 	s.texture = load("res://texturas/silhueta.png")
 	s.pixel_size = 1.75 / 512.0
@@ -405,8 +422,11 @@ func _tirar_foto() -> void:
 	mundo.sons.toca("camera_flash")
 	if de(j) == "sala_estar":
 		mundo.ui.clarao()
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
+	for i in 2:                                      # sem tela (testes) o desenho nunca termina
+		if DisplayServer.get_name() == "headless":
+			await get_tree().process_frame
+		else:
+			await RenderingServer.frame_post_draw
 	if is_instance_valid(_foto_vp):
 		var img := _foto_vp.get_texture().get_image()
 		if img:                                      # sem tela (testes) não há imagem
@@ -439,8 +459,8 @@ func _registrar() -> void:
 	m.registrar("manual", Vector3(-10.89, 1.4, -3.6), "Livro na estante", "Ler", func(): m.pensa("Manual de eletrônica. As margens estão cheias de frequências e horários, a lápis.", "p-manual"))
 	m.registrar("sofa", Vector3(-7.95, 0.5, 0.25), "Sofá", "Olhar", _olhar_sofa, 1.9)
 	m.registrar("molduras", Vector3(-4.2, 1.6, 2.1), "Fotografias", "Olhar", func(): m.pensa("A pousada sendo construída. Numa delas, uma porta de metal no barranco. Na seguinte, a porta sumiu atrás dos tijolos.", "p-molduras"))
-	m.registrar("janela", Vector3(-12.2, 1.5, -0.3), "Janela", "Olhar", func(): m.pensa("O lago deve estar lá, atrás da neblina. No vidro aparece a sala inteira. Menos eu."), 2.0)
-	m.registrar("presentes", Vector3(-9.95, 0.35, 2.45), "Presentes", "Olhar", func(): m.pensa("Amigo secreto. Todos os pacotes têm nome. Um tem a etiqueta em branco.", "p-presente"))
+	m.registrar("janela", Vector3(-12.2, 1.5, -0.3), "Janela", "Olhar", func(): m.pensa("O lago deve estar lá, atrás da neblina. No vidro aparece a sala inteira. Menos eu." if Estado.noites > 0 else "O lago deve estar lá, atrás da neblina. O meu reflexo demora um segundo a mais para se mexer."), 2.0)
+	m.registrar("presentes", Vector3(-9.95, 0.35, 2.45), "Presentes", "Olhar", func(): _olhar_presentes())
 	m.registrar("tv", Vector3(-4.6, 0.85, -2.2), "Televisão", "Tocar", _ligar_tv)
 	m.registrar("radio", Vector3(-8.55, 0.72, 2.6), "Rádio", "Tocar", _ligar_radio)
 	m.registrar("tomada_sala", Vector3(-4.2, 0.35, -1.05), "Tomada", "Carregar", _carregar.bind("sala_estar"))
@@ -534,6 +554,15 @@ func _abrir(id: String) -> void:
 	portas[id]["pedida"] = 4.0
 
 
+func _olhar_presentes() -> void:
+	if Estado.noites == 0:
+		mundo.pensa("Amigo secreto. Cada pacote tem um nome. Tem um com o meu." if not Estado.fatos.has("ganhou-caneca") else "Papel rasgado e fita. A festa foi boa.")
+	elif Estado.tem("p-caneca-nome"):
+		mundo.pensa("Todos os pacotes têm nome. O que ontem era meu está com a etiqueta em branco.", "p-presente")
+	else:
+		mundo.pensa("Amigo secreto. Todos os pacotes têm nome. Um tem a etiqueta em branco.", "p-presente")
+
+
 func _olhar_sofa() -> void:
 	if Estado.tem("p-chave"):
 		mundo.pensa("Couro velho. Uma caneca pela metade no braço.")
@@ -600,7 +629,12 @@ func _achar(pista: String) -> void:
 
 func _ver_foto() -> void:
 	mundo.ui.mostrar_foto(foto)
-	mundo.pensa("Sete pessoas na frente da lareira. Eu conto oito.", "p-foto")
+	if Estado.noites > 0:
+		mundo.pensa("Sete pessoas na frente da lareira. Eu conto oito.", "p-foto")
+	elif Estado.fatos.has("foto-sem") or Estado.fatos.has("foto-tirou"):
+		mundo.pensa("Todo mundo. Menos eu.")
+	else:
+		mundo.pensa("Todo mundo saiu nítido. Eu saí como um borrão escuro.", "p-borrao")
 
 
 # ---------------------------------------------------------------- cozinha e sala de jogos
@@ -839,9 +873,10 @@ func no_minuto(minuto: int) -> void:
 	maquinas.no_minuto(minuto)
 	match minuto:
 		1130:
-			_tirar_foto()
+			if Estado.noites > 0:
+				_tirar_foto()
 		1131:
-			_polaroide.visible = true
+			_polaroide.visible = _polaroide.visible or Estado.noites > 0
 		1112, 1119:
 			_tacada(minuto == 1112)
 		QUEDA:

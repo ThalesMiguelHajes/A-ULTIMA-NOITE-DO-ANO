@@ -39,6 +39,9 @@ func pula_abertura() -> void:
 	for a in mundo.get_children():
 		if a is Abertura and a.t < Abertura.FIM - 1.0:
 			a.t = Abertura.FIM - 1.0
+			a.saiu = true
+		elif a is Fluxo and a._t > 1.2 and a.is_processing_input():
+			a._sair()
 
 func _ready() -> void:
 	rng.seed = int(arg("semente", 1))

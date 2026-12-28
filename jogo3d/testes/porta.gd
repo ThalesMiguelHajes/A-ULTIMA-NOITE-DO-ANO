@@ -102,6 +102,8 @@ func _ready() -> void:
 	for id: String in mundo.itens:
 		if id.begins_with("pessoa-") or id == "beatriz" or id == "taca":
 			continue
+		if id in ["pegadas", "planta_antiga", "ir_embora"]:
+			continue                             # só existem em certas noites: vão nos testes delas
 		var alvo := mundo.ponto_de(id)
 		var achou := false
 		for r in [1.0, 1.35, 1.65, 2.1, 2.5]:

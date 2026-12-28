@@ -9,6 +9,7 @@ signal mensagem_nova(contato: String)
 signal lugar_novo(id: String)
 signal pediu_efeito(nome: String)            # uma mensagem mexe no mundo (ex.: luz_falha)
 signal minuto_mudou(minuto: int)             # minutos desde a meia-noite
+signal laco_mudou(quem: String, quanto: int) # o que você fez aproximou ou afastou alguém
 signal recomecou                             # 23h59: a noite volta às 17h40
 
 const ARQUIVO := "user://jogo.json"
@@ -29,6 +30,10 @@ var ponto := ""                              # última tomada usada
 var salvar_ligado := true
 var lugar_salvo := []                        # [x, y, z, giro] de quando parou; vazio = no carro
 var mudou := false                           # algo novo desde a última gravação
+var nome := ""                               # como a pessoa se chamou, no celular
+var fatos := {}                              # o que aconteceu nesta noite; some no recomeço
+var lacos := {}                              # quanto cada um gosta de você, nesta noite
+var feitos := {}                             # caminhos já vividos em qualquer noite, para o diagrama do fim
 var queda := ""                              # como terminou a última vez, se o jogo fechou sozinho
 
 
@@ -43,6 +48,54 @@ func tem(id: String) -> bool:
 
 func tem_todas(ids: Array) -> bool:
 	return ids.all(func(i): return marcas.has(i))
+
+
+# ---------------------------------------------------------------- escolhas
+
+## Um fato desta noite. Fica também na lista de caminhos já vividos.
+func fato(id: String) -> void:
+	fatos[id] = true
+	feitos[id] = true
+	mudou = true
+
+
+func laco(quem: String, quanto: int) -> void:
+	lacos[quem] = int(lacos.get(quem, 0)) + quanto
+	mudou = true
+	laco_mudou.emit(quem, quanto)
+
+
+## "a !b kim>=2 noite=0": tudo tem de valer. Nome solto vale para fato, pista ou marca.
+func vale(condicao: String) -> bool:
+	for c in condicao.split(" ", false):
+		var sim := true
+		if ">=" in c:
+			sim = _numero(c.get_slice(">=", 0)) >= int(c.get_slice(">=", 1))
+		elif "<" in c:
+			sim = _numero(c.get_slice("<", 0)) < int(c.get_slice("<", 1))
+		elif "=" in c:
+			sim = _numero(c.get_slice("=", 0)) == int(c.get_slice("=", 1))
+		elif c.begins_with("!"):
+			sim = not (fatos.has(c.substr(1)) or marcas.has(c.substr(1)))
+		else:
+			sim = fatos.has(c) or marcas.has(c)
+		if not sim:
+			return false
+	return true
+
+
+func _numero(n: String) -> int:
+	return noites if n == "noite" else (hora() if n == "hora" else int(lacos.get(n, 0)))
+
+
+## Mensagem que chega por causa do que está acontecendo, sem esperar resposta.
+func receber(contato: String, textos: Array) -> void:
+	dar(contato)
+	for t: String in textos:
+		_anotar(contato, "outro", t.replace("{nome}", nome))
+	nao_lidas[contato] = int(nao_lidas.get(contato, 0)) + textos.size()
+	mudou = true
+	mensagem_nova.emit(contato)
 
 
 ## Dá qualquer coisa. Devolve false se já tinha.
@@ -167,6 +220,9 @@ func recomecar_noite() -> void:
 			_anotar(c, "data", "19 de dezembro, 17h40")
 	minuto = INICIO
 	noites += 1
+	fatos = {}
+	lacos = {}
+	dar("noite-2")                               # daqui em diante ninguém lembra de você
 	lugar_salvo = []
 	salvar("carro")
 
@@ -179,7 +235,8 @@ func salvar(tomada: String) -> void:
 		return
 	mudou = false
 	_gravar(ARQUIVO, JSON.stringify({"marcas": marcas, "historico": historico, "nao_lidas": nao_lidas,
-		"lugares": lugares, "minuto": minuto, "noites": noites, "ponto": ponto, "lugar_salvo": lugar_salvo}))
+		"lugares": lugares, "minuto": minuto, "noites": noites, "ponto": ponto, "lugar_salvo": lugar_salvo,
+		"nome": nome, "fatos": fatos, "lacos": lacos, "feitos": feitos}))
 
 
 ## Escreve ao lado e só depois troca: se o jogo fechar no meio, o arquivo bom continua lá.
@@ -227,6 +284,10 @@ func carregar() -> bool:
 	noites = int(d["noites"])
 	ponto = d["ponto"]
 	lugar_salvo = d.get("lugar_salvo", [])
+	nome = d.get("nome", "")
+	fatos = d.get("fatos", {})
+	lacos = d.get("lacos", {})
+	feitos = d.get("feitos", {})
 	return true
 
 
@@ -239,5 +300,9 @@ func recomecar_do_zero() -> void:
 	noites = 0
 	ponto = ""
 	lugar_salvo = []
+	nome = ""
+	fatos = {}
+	lacos = {}
+	feitos = {}
 	if salvar_ligado and FileAccess.file_exists(ARQUIVO):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))

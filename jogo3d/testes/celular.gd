@@ -104,6 +104,7 @@ func quieto(c: String) -> void:
 
 func _tudo() -> void:
 	Estado.recomecar_do_zero()
+	Estado.dar("noite-2")                        # os assuntos por mensagem começam na segunda noite
 	cel = Celular.new()
 	cel.vibrar = false
 	add_child(cel)

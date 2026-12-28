@@ -55,7 +55,7 @@ func zona(perto: bool) -> void:
 	_perto = perto
 	for n in _miudos:
 		n.visible = perto
-	_luz_teto.shadow_enabled = perto
+	_luz_teto.shadow_enabled = perto and Comodos.SOMBRAS
 
 
 func _montar_sala() -> void:
@@ -118,7 +118,7 @@ func _montar_objetos() -> void:
 	var m := mundo
 	m.registrar("relogio", Vector3(0.4, 2.15, -2.8), "Relógio", "Olhar", func():
 		m.jogador.olhar_de_perto(Vector3(0.4, 2.2, -2.8), 32.0, 2.6)
-		m.pensa("Marca %s." % Estado.hora_texto(7).replace(":", "h"), "p-relogio"))
+		m.pensa("Marca %s. Sete minutos a menos que o meu celular." % Estado.hora_texto(7).replace(":", "h"), "p-relogio"))
 	m.registrar("computador", Vector3(1.25, BASE + 0.27, -1.2), "Computador", "Olhar", func():
 		if m.jogador.position.z > -1.1:
 			m.pensa("Daqui só vejo as costas do monitor.")
@@ -128,10 +128,19 @@ func _montar_objetos() -> void:
 			m.jogador.olhar_de_perto(Vector3(1.25, BASE + 0.27, -1.2), 34.0, 2.6)
 			m.pensa("%s. Sexta, dezenove de dezembro." % Estado.hora_texto().replace(":", "h"), "p-computador"))
 	m.registrar("telefone", Vector3(-0.85, BASE + 0.1, -1.05), "Telefone", "Tocar", _usar_telefone)
-	m.registrar("luminaria", Vector3(-0.35, BASE + 0.3, -1.1), "Luminária", "Tocar", falhar_luz)
+	m.registrar("luminaria", Vector3(-0.35, BASE + 0.3, -1.1), "Luminária", "Tocar", func():
+		if Noite1.vale():
+			m.pensa("Quente. A luz treme um pouco quando eu chego perto.")
+		else:
+			falhar_luz())
 	m.registrar("livro", Vector3(0.35, BASE + 0.05, -1.0), "Livro de hóspedes", "Ler", func(): m.pensa("Nomes e assinaturas. A data é sempre a mesma.", "p-livro"))
 	m.registrar("caneca", Vector3(1.85, BASE + 0.06, -1.1), "Caneca", "Ler", func(): m.pensa("\"Hoje vai ser um bom dia.\"", "p-caneca"))
-	m.registrar("sineta", Vector3(0.78, BASE + 0.05, -0.92), "Sineta", "Tocar", func(): m.pensa("Afunda, mas não faz som nenhum.", "p-sineta"))
+	m.registrar("sineta", Vector3(0.78, BASE + 0.05, -0.92), "Sineta", "Tocar", func():
+		if Noite1.vale():
+			m.sons.toca("ligar_ok")
+			m.ui.falar([{"quem": "Beatriz", "texto": "Eu já te vi."}] if Comodos.de(m.pessoas["beatriz"].position) == "recepcao" else [{"quem": "", "texto": "Ninguém."}])
+		else:
+			m.pensa("Afunda, mas não faz som nenhum.", "p-sineta"))
 	m.registrar("cartao", Vector3(-0.02, BASE + 0.05, -0.88), "Cartão da pousada", "Pegar", func():
 		m.pensa("Beatriz. Tem um número de celular." if Estado.dar("beatriz") else "Já tenho esse número."))
 	m.registrar("chaves", Vector3(1.75, 1.65, -2.95), "Quadro de chaves", "Olhar", func(): m.pensa("Ganchos de um a seis. O seis está vazio.", "p-chaves"))
@@ -145,7 +154,10 @@ func _montar_objetos() -> void:
 	m.registrar("tomada", Vector3(3.97, 0.35, -1.35), "Tomada", "Carregar", func():
 		Estado.salvar("recepcao")
 		m.ui.salvou())
-	m.registrar("beatriz", func(): return m.pessoas["beatriz"].olhos() - Vector3(0, 0.1, 0), "Moça do balcão", "Falar", func():
+	m.registrar("beatriz", func(): return m.pessoas["beatriz"].olhos() - Vector3(0, 0.1, 0), func(): return m.noite1.nome_de("beatriz"), "Falar", func():
+		if Noite1.vale():
+			m.noite1.conversar("beatriz")
+			return
 		if Comodos.de(m.pessoas["beatriz"].position) == "recepcao":
 			m.pensa("Ela continua digitando. Nem levantou a cabeça.", "p-invisivel")
 		else:
@@ -158,8 +170,8 @@ func _montar_luz() -> void:
 	_luz_teto.position = Vector3(0, 2.2, 0.6)
 	_luz_teto.light_color = Color("#ffc07a")
 	_luz_teto.omni_range = 7.5
-	_luz_teto.shadow_enabled = true
-	_luz_teto.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # 2 desenhos da sombra em vez de 6
+	_luz_teto.shadow_enabled = Comodos.SOMBRAS
+	_luz_teto.omni_shadow_mode = OmniLight3D.SHADOW_CUBE
 	_luz_teto.shadow_opacity = 0.8
 	add_child(_luz_teto)
 	_luz_mesa.position = Vector3(-0.35, 1.55, -1.1)
@@ -241,7 +253,7 @@ func no_minuto(minuto: int) -> void:
 	if (minuto - 7) % 60 == 0 and minuto > Estado.INICIO:
 		_bater_horas(((minuto - 7) / 60 - 1) % 12 + 1)
 	match minuto:
-		1070:                                    # 17h50: no meio de uma frase, Beatriz olha para você
+		1070 when Estado.noites > 0:             # 17h50: no meio de uma frase, Beatriz olha para você
 			if Comodos.de(mundo.jogador.position) == "recepcao":
 				mundo.pessoas["beatriz"].olhar(mundo.jogador.camera.global_position, 4.0)
 		1213:                                    # 20h13: primeira oscilação
@@ -326,6 +338,10 @@ func falhar_luz(sozinha := false) -> void:
 func _usar_telefone() -> void:
 	var b: Pessoa = mundo.pessoas["beatriz"]
 	if _em_cena:
+		return
+	if Noite1.vale():
+		mundo.sons.toca("telefone_atende")
+		mundo.pensa("Sem linha. Só um chiado, e alguém respirando no ritmo da minha respiração." if energia else "Mudo.")
 		return
 	if not energia:
 		mundo.pensa("Mudo.")

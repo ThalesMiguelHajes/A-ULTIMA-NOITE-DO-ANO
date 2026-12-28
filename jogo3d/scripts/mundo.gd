@@ -23,6 +23,8 @@ var recepcao: Recepcao
 var exterior: Exterior
 var comodos: Comodos
 var celular: Node
+var cenas: Cenas
+var noite1: Noite1
 var itens := {}                      # id -> {ponto: Callable, nome, verbo, usar, alcance, vale: Callable}
 var pessoas := {}
 var foco_id := ""
@@ -68,6 +70,14 @@ func _ready() -> void:
 	jogador.em_botao = ui.em_botao
 	add_child(ui)
 	_montar_celular()
+
+	cenas = Cenas.new()
+	cenas.mundo = self
+	add_child(cenas)
+	noite1 = Noite1.new()
+	noite1.mundo = self
+	add_child(noite1)
+	noite1.montar()
 
 	jogador.usar.connect(func(): if foco_id != "": usar(foco_id))
 	jogador.tocou_na_tela.connect(_toque)
@@ -172,6 +182,8 @@ func situar_tudo() -> void:
 	exterior.situar(Estado.hora())
 	recepcao.situar(Estado.hora())
 	comodos.situar(Estado.hora())
+	noite1.situar(Estado.hora())
+	parar_chuva(false)
 	_dentro = 1.0 if jogador.global_position.z < 3.0 else 0.0
 	_aplicar_clima(Estado.minuto)
 
@@ -184,6 +196,7 @@ func _minuto(m: int) -> void:
 	comodos.no_minuto(m)
 	if m == Estado.FIM - 1:
 		sons.para("chuva_interior")          # 23h58: silêncio absoluto
+		parar_chuva(true)
 
 
 func _fim_da_noite() -> void:
@@ -194,8 +207,16 @@ func _fim_da_noite() -> void:
 		celular.mostrar_botao(false)
 		if celular.aberto():
 			celular.fechar()
-	await ui.escurecer(1.0, 1.2).finished
+	cenas.cancelar()
+	await ui.escurecer(1.0, 0.25 if Estado.noites == 0 else 1.2).finished
 	await get_tree().create_timer(2.5).timeout
+	if Estado.noites == 0:                       # o caminho que esta noite teve
+		var f := Fluxo.new()
+		celular.visible = false
+		add_child(f)
+		await f.acabou
+		celular.visible = true
+		Estado._anotar("grupo", "outro", "Você não faz mais parte deste grupo.")
 	Estado.recomecar_noite()
 	sons.toca("chuva_interior")
 	abertura(false)
@@ -266,7 +287,7 @@ func _montar_pessoas() -> void:
 		[1285, "v_fim", null, null, some],
 		[1320, "r_frente", null, Vector3(0, 0, -2)],
 		[1327, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)],
-		[1363, "m_oeste", Vector3(8.6, 0, -17.2), null, some]])
+		[1363, "m_oeste", Vector3(8.6, 0, -17.2), null, {"some": true, "ja": true}]])
 	R.call("helena", "helena", [
 		[1060, "s_lareira", Vector3(-7.0, 0, -2.6), fogo],
 		[1070, "r_frente", Vector3(1.6, 0, 0.9), Vector3(-1, 0, 0.6)],
@@ -304,14 +325,14 @@ func _montar_pessoas() -> void:
 		R.call(nomes[i], nomes[i] if Pecas.existe("personagens/" + nomes[i]) else "agente", [
 			[1060, "f_carro", saida, Vector3(-2, 0, 5)],
 			[1061 + i / 2, "r_frente", no_balcao, Vector3(0.6, 0, -2)],
-			[1091 + i / 2, "f_chales", null, null, some],
+			[1091 + i / 2, "f_chales", null, null, {"some": true, "se": "noite>=1"}],
 			[1120 + i / 2, "s_lareira", Vector3(na_foto[i], 0, -2.55 - (i % 2) * 0.25), foto],
 			[1174 + i / 2, "l_norte" if i < 4 else "l_sul", cad, cad + Vector3(0, 0, 2 if i < 4 else -2), {"parada": "sentado"}],
 			[1228 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}],
-			[1290 + i / 2, "f_chales", null, null, some],
+			[1290 + i / 2, "f_chales", null, null, {"some": true, "se": "noite>=1"}],
 			[1420 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}]], Color.WHITE if Pecas.existe("personagens/" + nomes[i]) else Color(cores[i]))
 	# Agnes joga sinuca com os dois antes da foto
-	pessoas["agnes"].rotina.insert(3, {"as": 1103, "ate": "j_leste", "em": Vector3(-7.0, 0, -7.0), "olha": Vector3(-9, 0, -7.3)})
+	pessoas["agnes"].rotina.append({"as": 1103, "ate": "j_leste", "em": Vector3(-7.0, 0, -7.0), "olha": Vector3(-9, 0, -7.3)})
 
 
 func _pessoa(id: String, modelo: String, cor := Color.WHITE) -> Pessoa:
@@ -379,6 +400,11 @@ func _aplicar_clima(minuto: float) -> void:
 	_env.ambient_light_energy = lerpf(a[2], b[2], t) * lerpf(1.0, 0.5 if recepcao.energia else 1.15, _dentro)
 	_env.fog_density *= lerpf(1.0, 0.25, _dentro)
 	_ceu.light_energy = lerpf(a[4], b[4], t) * lerpf(1.0, 0.15, _dentro)
+
+
+func parar_chuva(sim: bool) -> void:
+	_chuva.emitting = not sim
+	_chuva.visible = not sim
 
 
 func coberto(p: Vector3) -> bool:

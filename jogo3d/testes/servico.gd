@@ -122,7 +122,7 @@ func _ready() -> void:
 	await espera(0.2)
 	ok(not q.peca("radio_mauro").visible, "sem ele, o rádio não está")
 	# apagão: Mauro some na nossa frente, o disco gira, o gerador pega
-	hora(1362.6)
+	hora(1362.6, 1)
 	await por(Vector3(12.2, 0.02, -15.2))
 	await espera(6.0)
 	ok(not mundo.pessoas["mauro"].visible and Estado.tem("p-sumiu"), "Mauro some no apagão")
@@ -137,7 +137,7 @@ func _ready() -> void:
 	await espera(14.0)
 	ok(q.girando, "na quarta noite ele liga sozinho")
 	# Lívia vem procurar Mauro; Beatriz vem atrás
-	hora(1366)
+	hora(1366, 1)
 	await por(Vector3(8.6, 0.02, -15.2))
 	var chegou := false
 	for i in 60 * 130:
@@ -146,9 +146,9 @@ func _ready() -> void:
 			chegou = true
 			break
 	ok(chegou, "Lívia chega andando à casa de máquinas às %s" % Estado.hora_texto())
-	hora(1393)
+	hora(1393, 1)
 	ok(Comodos.de(mundo.pessoas["beatriz"].position) == "servico", "Beatriz no corredor às 23h13")
-	hora(1436.8)
+	hora(1436.8, 1)
 	await espera(1.5)
 	ok(Estado.tem("p-ultimo"), "23h57: a viga estala")
 	print("SERVIÇO E MÁQUINAS: " + ("OK (0 falhas)" if falhas == 0 else "%d FALHA(S)" % falhas))

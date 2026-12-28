@@ -21,6 +21,8 @@ var _corpo: Node3D
 var _modelo := ""
 var _cor := Color.WHITE
 var _ritmo := 1.0
+var conversando := false             # numa cena: parada, de frente para você
+var _pressa := 1.0
 var falando := false                 # dizendo a legenda que está na tela
 var _t := randf() * 10.0
 var _base_y := 0.0
@@ -71,14 +73,23 @@ func olhos() -> Vector3:
 	return global_position + Vector3(0, 1.4, 0)
 
 
+## A etapa que vale agora: a mais tardia que já começou e cuja condição é verdadeira. No empate, a última da lista.
+func _etapa_em(minuto: int) -> int:
+	var e := -1
+	for i in rotina.size():
+		var r: Dictionary = rotina[i]
+		if r["as"] <= minuto and (e < 0 or r["as"] >= rotina[e]["as"]) and Estado.vale(r.get("se", "")):
+			e = i
+	return e
+
+
 ## Coloca a pessoa onde ela estaria nesta hora, sem andar.
 func situar(minuto: int) -> void:
-	_etapa = -1
-	for i in rotina.size():
-		if rotina[i]["as"] <= minuto:
-			_etapa = i
+	_etapa = _etapa_em(minuto)
 	_caminho = []
 	ocupada = false
+	conversando = false
+	apressar(false)
 	alvo_olhar = Vector3.INF
 	visible = _etapa >= 0 and not rotina[_etapa].get("some", false)
 	if _etapa >= 0:
@@ -89,12 +100,20 @@ func situar(minuto: int) -> void:
 
 
 func no_minuto(minuto: int) -> void:
-	if _etapa + 1 < rotina.size() and rotina[_etapa + 1]["as"] <= minuto:
-		_etapa += 1
-		visible = true
-		_vestir_da_hora()
-		_caminho = _caminho_da(rotina[_etapa])
-		_corpo.position.y = 0.0
+	var e := _etapa_em(minuto)
+	if e == _etapa or ocupada and conversando:
+		return
+	_etapa = e
+	if e < 0:
+		return
+	if rotina[e].get("ja", false):               # some no lugar, sem andar
+		_caminho = []
+		visible = false
+		return
+	visible = true
+	_vestir_da_hora()
+	_caminho = _caminho_da(rotina[e])
+	_corpo.position.y = 0.0
 
 
 ## "por": os pontos, um a um. "ate": um lugar de Comodos.CAMINHOS, e "em": o ponto exato no fim.
@@ -111,10 +130,12 @@ func roupa() -> String:
 
 ## A roupa é a da última etapa que falou nela.
 func _vestir_da_hora() -> void:
-	for i in range(_etapa, -1, -1):
-		if rotina[i].has("modelo"):
-			_montar_corpo(rotina[i]["modelo"])
-			return
+	var m := -1
+	for i in rotina.size():
+		if rotina[i].has("modelo") and rotina[i]["as"] <= rotina[_etapa]["as"]:
+			m = i
+	if m >= 0:
+		_montar_corpo(rotina[m]["modelo"])
 
 
 ## Como fica quando chega: sentado, digitando ou só parado.
@@ -136,6 +157,30 @@ func ir(pontos: Array) -> void:
 	_caminho = pontos.duplicate()
 
 
+## Para onde está e espera a conversa acabar. Devolve o caminho que faltava.
+func segurar() -> Array:
+	var c := _caminho
+	_caminho = []
+	conversando = true
+	return c
+
+
+func soltar(c: Array) -> void:
+	alvo_olhar = Vector3.INF
+	conversando = false
+	if _caminho.is_empty():
+		_caminho = c
+
+
+## Para alcançar quem anda mais rápido.
+func apressar(sim: bool) -> void:
+	_pressa = 1.7 if sim else 1.0
+
+
+func sentada() -> bool:
+	return "sentado" in str(_anim.current_animation) if _anim else false
+
+
 func andando() -> bool:
 	return not _caminho.is_empty()
 
@@ -146,7 +191,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if andando():
 		var d: Vector3 = _caminho[0] - position
-		var passo := PASSO * delta
+		var passo := PASSO * _pressa * delta
 		if d.length() <= passo:
 			position = _caminho.pop_front()
 			if _caminho.is_empty() and _etapa >= 0 and rotina[_etapa].get("some", false) and not ocupada:
@@ -156,6 +201,9 @@ func _process(delta: float) -> void:
 		else:
 			position += d.normalized() * passo
 			_virar_para(position + d, 6.0 * delta)
+	elif conversando:
+		if not sentada():
+			_virar_para(alvo_olhar, 4.0 * delta)
 	elif _etapa >= 0 and not ocupada:
 		_virar_para(rotina[_etapa].get("olha", Vector3.INF), 3.0 * delta)
 	if _anim:
@@ -165,7 +213,7 @@ func _process(delta: float) -> void:
 		if not _anim.has_animation(c):
 			c = "parado"
 		if _anim.current_animation != c and _anim.current_animation != "acenar":
-			_anim.play(c, 0.25, _ritmo if c == "andar" else 1.0)
+			_anim.play(c, 0.25, _ritmo * _pressa if c == "andar" else 1.0)
 		return
 	# respira parada, balança andando
 	scale.y = 1.0 + sin(_t * (9.0 if andando() else 1.6)) * (0.012 if andando() else 0.005)

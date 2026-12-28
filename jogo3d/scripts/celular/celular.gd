@@ -498,7 +498,8 @@ func _ao_achar_pista(id: String) -> void:
 
 func _ao_ter_contato(id: String) -> void:
 	if not _aberto and not Estado.historico.has(id):
-		_avisar("contato", id, Estado.dados["contatos"][id]["nome"], "Número salvo")
+		if id != "grupo":
+			_avisar("contato", id, Estado.dados["contatos"][id]["nome"], "Número salvo")
 	_mudou()
 
 

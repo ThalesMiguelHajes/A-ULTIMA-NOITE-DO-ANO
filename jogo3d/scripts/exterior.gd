@@ -98,7 +98,7 @@ func _montagem() -> void:
 		if nome.begins_with("araucaria"):
 			# a mesma mata, repetida subindo a estrada da abertura
 			var mais := []
-			for k in range(1, 5):
+			for k in range(1, 8):
 				for t: Transform3D in lista:
 					var z: float = t.origin.z
 					if z > 42.0:
@@ -146,7 +146,7 @@ func _varios(pai: Node3D, nome: String, lista: Array, longe: float) -> void:
 ## A estrada da abertura depois do fim do terreno modelado. Some quando o jogo começa.
 func _prolongar_estrada() -> void:
 	const XS := [-32.0, -14.0, -8.5, -5.5, -3.9, -3.3, -2.7, -1.3, -0.8, -0.3, 0.3, 0.8, 1.3, 2.7, 3.3, 3.9, 5.5, 8.5, 14.0, 32.0]
-	var linhas := 72
+	var linhas := 118
 	for terra in [false, true]:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -175,7 +175,7 @@ func _prolongar_estrada() -> void:
 		_estrada_longe.add_child(mi)
 	# os vultos da mata ao lado da estrada, dobrados para acompanhar a subida
 	var orig: MeshInstance3D = find_child("mata_estrada", true, false)
-	for k in range(1, 5):
+	for k in range(1, 8):
 		var malha := ArrayMesh.new()
 		for s in orig.mesh.get_surface_count():
 			var arr := orig.mesh.surface_get_arrays(s)
@@ -218,12 +218,14 @@ func _objetos() -> void:
 	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func(): m.pensa("A única inteira. Rolou até o meu pé.", "p-taca"), 1.8, func(): return _taca.visible)
 	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa("Estrada e neblina. Eu acabei de chegar por ali."), 2.6)
 	m.registrar("caminhonete", Vector3(10, 0.6, 14.4), "Caminhonete", "Olhar", func(): m.pensa("Vermelha, velha. O motor está frio."), 2.2)
-	for q in [["livia", func(): return "Lívia, diz o crachá" if m.pessoas["livia"].roupa() == "livia_trabalho" else "Moça do casaco amarelo"], ["osvaldo", "Senhor de poncho"], ["mauro", "Homem do rádio"], ["helena", "Mulher da câmera"], ["gustavo", "Homem de gorro"], ["kaio", "Passageiro"], ["leroy", "Passageiro"], ["caio", "Passageiro"], ["agnes", "Passageira"], ["kim", "Passageiro"]]:
-		var id: String = q[0]
-		m.registrar("pessoa-" + id, func(): return m.pessoas[id].olhos() - Vector3(0, 0.1, 0), q[1], "Falar", func(): _falar_com(id), 2.2, func(): return m.pessoas.has(id) and m.pessoas[id].visible)
+	for id: String in ["livia", "osvaldo", "mauro", "helena", "gustavo", "kaio", "leroy", "caio", "agnes", "kim"]:
+		m.registrar("pessoa-" + id, func(): return m.pessoas[id].olhos() - Vector3(0, 0.5 if m.pessoas[id].sentada() else 0.1, 0), func(): return m.noite1.nome_de(id), "Falar", func(): _falar_com(id), 2.4, func(): return m.pessoas.has(id) and m.pessoas[id].visible)
 
 
 func _falar_com(id: String) -> void:
+	if Noite1.vale():
+		mundo.noite1.conversar(id)
+		return
 	match id:
 		"livia": mundo.pensa("Passou o olhar por mim como se eu fosse parede.")
 		"osvaldo": mundo.pensa("Ele acena. Para alguém atrás de mim.")
@@ -231,21 +233,25 @@ func _falar_com(id: String) -> void:
 			mundo.pensa("Ele bate no rádio com a palma da mão. O chiado aumenta quando eu chego perto.")
 		"helena": mundo.pensa("Está contando as pessoas. Conta duas vezes e franze a testa.")
 		"gustavo": mundo.pensa("Ri de uma piada que ninguém contou.")
-		_: mundo.pensa("Viemos no mesmo carro. Não olha para mim.")
+		"kim":
+			mundo.pensa("%s" % ("Ele abre e fecha o isqueiro. Olha para o lugar onde eu estou, e para um pouco depois." if Estado.feitos.has("kim-decorou") or Estado.feitos.has("mao-kim") else "Ontem ele me contou coisas. Hoje olha através de mim."))
+		_: mundo.pensa("Ontem a gente jantou na mesma mesa. Não olha para mim.")
 
 
 # ---------------------------------------------------------------- a noite passa
 
 func situar(minuto: int) -> void:
-	_caixa.visible = minuto >= 1063
-	_taca.visible = minuto >= 1063
+	var caiu := minuto >= 1063 and not Estado.fatos.has("tacas-salvas")
+	_caixa.visible = caiu
+	_taca.visible = caiu
 	_taca.position = Vector3(-2.0, 0.045, 5.3)
 	_luz(minuto < 1363)
 
 
 func no_minuto(minuto: int) -> void:
 	if minuto == 1063:
-		_quebrar_tacas()
+		if not Estado.fatos.has("cena:tacas"):
+			quebrar_tacas()
 	elif minuto == 1363:
 		_luz(false)
 
@@ -256,7 +262,7 @@ func _luz(ligada: bool) -> void:
 	Pecas.energia(ligada)
 
 
-func _quebrar_tacas() -> void:
+func quebrar_tacas(com_fala := true) -> void:
 	mundo.sons.toca("vidro_quebra")
 	_caixa.visible = true
 	_taca.visible = true
@@ -267,8 +273,8 @@ func _quebrar_tacas() -> void:
 	if j.z > 3.3 and j.z < 6.0:
 		alvo = Vector3(j.x, 0, j.z) + (Vector3(-1.3, 0, 4.4) - Vector3(j.x, 0, j.z)).normalized() * 0.35
 	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(_taca, "position", alvo + Vector3(0, 0.045, 0), 2.6).set_delay(0.5)
-	if j.distance_to(Vector3(-1.2, 0, 4.7)) < 12.0:
-		mundo.ui.falar([{"quem": "Lívia", "texto": "Ah, não. De novo."}])
+	if com_fala and j.distance_to(Vector3(-1.2, 0, 4.7)) < 12.0:
+		mundo.ui.falar([{"quem": "Lívia", "texto": "Ah, não. De novo." if Estado.noites > 0 else "Meu Deus! Desculpa! Eu juro que normalmente sou mais cuidadosa."}])
 	for p in ["osvaldo", "kaio", "agnes"]:
 		if mundo.pessoas[p].visible:
 			mundo.pessoas[p].olhar(Vector3(-1.2, 1, 4.6), 3.0)

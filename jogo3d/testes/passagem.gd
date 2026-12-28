@@ -18,11 +18,14 @@ func _ready() -> void:
 	while not mundo.jogando:
 		await get_tree().process_frame
 	mundo.jogador.position = Vector3(1.5, 0.02, 1.9)
+	mundo.noite1.set_process(false)              # aqui só interessa quem anda
 	# [quem, minuto antes de sair, porta, eixo e valor da parede]
 	var casos := [["beatriz", 1099.6, "porta_escritorio", "z", -3.07], ["beatriz", 1289.6, "porta_escritorio", "z", -3.07],
-		["kim", 1121.6, "porta_sala", "x", -4.0], ["osvaldo", 1177.6, "porta_salao", "x", 4.0], ["helena", 1125.6, "porta_jogos", "z", -4.07], ["mauro", 1214.6, "porta_cozinha", "z", -4.07], ["mauro", 1214.6, "porta_servico", "x", 11.07], ["mauro", 1229.6, "porta_maquinas", "z", -14.07], ["livia", 1385.6, "porta_maquinas", "z", -14.07]]
+		["kim", 1121.6, "porta_sala", "x", -4.0], ["osvaldo", 1177.6, "porta_salao", "x", 4.0], ["helena", 1125.6, "porta_jogos", "z", -4.07], ["mauro", 1214.6, "porta_cozinha", "z", -4.07], ["mauro", 1214.6, "porta_servico", "x", 11.07], ["mauro", 1229.6, "porta_maquinas", "z", -14.07], ["livia", 1385.6, "porta_maquinas", "z", -14.07],
+		["mauro", 1240.6, "porta_maquinas", "z", -14.07, 0], ["agnes", 1365.6, "porta_sala", "x", -4.0, 0], ["caio", 1120.6, "porta_cozinha", "z", -4.07, 0], ["leroy", 1092.6, "porta_sala", "x", -4.0, 0]]
 	for caso in casos:
 		Estado.minuto = caso[1]
+		Estado.noites = caso[5] if caso.size() > 5 else 1
 		mundo.situar_tudo()
 		var q: Pessoa = mundo.pessoas[caso[0]]
 		var p: Dictionary = mundo.comodos.portas[caso[2]]
