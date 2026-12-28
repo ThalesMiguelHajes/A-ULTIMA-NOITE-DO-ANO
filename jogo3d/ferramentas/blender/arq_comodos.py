@@ -506,10 +506,8 @@ class Maquinas(Servico):
             x = self.x0 + i * w
             pf += [(x, 0.0), (x + w * 0.52, 0.0), (x + w * 0.64, 0.036), (x + w * 0.88, 0.036)]
         pf.append((self.x1, 0.0))
-        cortes = [self.z0, self.z0 + 1.9, self.z0 + 1.92, self.z0 + 3.8, self.z0 + 3.82, self.z1]
-        for k, (za, zb) in enumerate(zip(cortes, cortes[1:])):
-            if zb - za < 0.05:
-                continue
+        z = self.z0
+        for k, (za, zb) in enumerate(((z, z + 1.94), (z + 1.90, z + 3.84), (z + 3.80, self.z1))):   # chapas sobrepostas
             for i in range(len(pf) - 1):      # cada chapa com um tom, e ferrugem em faixas
                 if i % 16 == 0:
                     t = m.rnd.uniform(0.72, 0.96)

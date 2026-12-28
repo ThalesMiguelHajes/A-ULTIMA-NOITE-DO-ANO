@@ -521,7 +521,7 @@ def cabos():
 @movel("painel", False, 0.10)
 def painel():
     """Quadro de luz cinza. Origem no centro da face de tras. `porta_painel` abre em Y negativo (dobradica a esquerda);
-    `disjuntor_1` a `disjuntor_7` giram em X: +22 ligado (para cima), -22 desligado; nascem ligados."""
+    `disjuntor_1` a `disjuntor_7` giram em X: 0 ligado (como nascem), +44 graus desligado."""
     m = Malha("painel", semente=443)
     c = cor("#8a908e")
     X, Y, P = 0.30, 0.40, 0.17
@@ -999,7 +999,7 @@ def M_RELOGIO():
 
 ORIG_RELOGIO = M.relogio
 M2.JUNTAR.clear()
-JUNTAR3 = {"lampada_nua": {}, "tanque": {TIN: BRI}, "capas": {TIN: BRI}, "bancada_mauro": {TIN: BRI, ACO: BRI}, "painel": {TIN: BRI, ACO: BRI}, "medidor": {TIN: BRI}, "armario_ferramentas": {BRI: TIN, "mat_latao": ACO},
+JUNTAR3 = {"lampada_nua": {}, "tanque": {TIN: BRI}, "capas": {TIN: BRI}, "bancada_mauro": {TIN: BRI, ACO: BRI}, "painel": {TIN: BRI, ACO: BRI}, "medidor": {TIN: BRI, ACO: BRI}, "cabos": {ACO: BRI}, "armario_ferramentas": {BRI: TIN, "mat_latao": TIN, ACO: TIN},
            "viga": {}, "alcapao": {BRI: ACO, "mat_latao": ACO}, "galoes": {TIN: BRI, ACO: BRI}, "gerador": {ACO: BRI}, "lampada_grade": {BRI: ACO}}
 for _n in JUNTAR3:
     M.FEITOS[_n] = (juntar(_n, M.FEITOS[_n][0], JUNTAR3), *M.FEITOS[_n][1:])
