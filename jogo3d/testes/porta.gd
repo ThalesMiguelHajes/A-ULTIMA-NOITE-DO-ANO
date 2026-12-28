@@ -108,6 +108,8 @@ func _ready() -> void:
 		if id in ["pegadas", "planta_antiga", "ir_embora"]:
 			continue                             # só existem em certas noites: vão nos testes delas
 		var alvo := mundo.ponto_de(id)
+		if id == "chave_deposito" or Comodos.de(alvo) == "deposito":
+			continue                             # o depósito pede a Lanterna: vai no teste dele
 		var achou := false
 		for r in [1.0, 1.35, 1.65, 2.1, 2.5]:
 			for k in 16:

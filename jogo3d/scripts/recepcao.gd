@@ -155,6 +155,7 @@ func _montar_objetos() -> void:
 		else:
 			m.pensa("Afunda até o fim e não sai som nenhum. Numa sineta não tem o que quebrar.", "p-sineta"))
 	m.registrar("cartao", Vector3(-0.02, BASE + 0.05, -0.88), "Cartão da pousada", "Pegar", func():
+		m.pegar("cartao")
 		m.pensa("Beatriz, recepção. Tem o celular dela. Guardei o número." if Estado.dar("beatriz") else "O cartão da Beatriz. Esse número eu já guardei."))
 	m.registrar("chaves", Vector3(1.75, 1.65, -2.95), "Quadro de chaves", "Olhar", func(): m.pensa("Seis ganchos, cinco chaves. Falta a do 06, o da \"infiltração\"." if Estado.fatos.has("livia-seis") or Estado.fatos.has("beatriz-seis") else "Seis ganchos, cinco chaves. A que falta é a do chalé 06.", "p-chaves"))
 	m.registrar("mapa", Vector3(3.95, 1.55, 0.2), "Mapa da região", "Olhar", func(): m.pensa("A trilha passa pelo lago e acaba embaixo de uma etiqueta. Alguém tapou o que vinha depois.", "p-etiqueta"), 2.2)

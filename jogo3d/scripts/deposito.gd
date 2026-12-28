@@ -174,7 +174,7 @@ func _registrar() -> void:
 		m.registrar(id, p, nome, verbo, f, alcance, func(): return iluminado() and (not vale.is_valid() or vale.call()))
 	# corredor
 	m.registrar("chave_deposito", func(): return _chave.global_position + Vector3(0, -0.05, 0), "Barbante vermelho", "Puxar", func():
-		Estado.fato("leva-chave-deposito")
+		m.pegar("chave-deposito")
 		_chave.visible = false
 		m.pensa("Uma chave com \"DEPÓSITO\" na etiqueta. Ela mora no bolso de uma capa de chuva." if not Estado.tem("p-chave-deposito") else "A chave do depósito, no bolso da mesma capa.", "p-chave-deposito"), 1.7,
 		func(): return _chave.visible)

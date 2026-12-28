@@ -65,6 +65,53 @@ func dedo(p: Vector2) -> void:
 		get_viewport().push_input(e, true)
 		await get_tree().process_frame
 
+func _solto(p: Vector3) -> bool:
+	var forma := CapsuleShape3D.new()
+	forma.radius = 0.26
+	forma.height = 1.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = forma
+	q.transform = Transform3D(Basis(), Vector3(p.x, 0.95, p.z))
+	q.exclude = [mundo.jogador.get_rid()]
+	return mundo.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+func _alcanca(id: String) -> bool:
+	var p := mundo.ponto_de(id)
+	for r in [0.8, 1.1, 1.4, 1.65]:
+		for i in 12:
+			var a := p + Vector3(cos(i * TAU / 12), 0, sin(i * TAU / 12)) * r
+			a.y = 0.02
+			if Comodos.de(a) != "deposito" or not _solto(a):
+				continue
+			mundo.jogador.position = a
+			var d := p - a - Vector3(0, 1.58, 0)
+			mundo.jogador.virar_para(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+			await espera(0.05)
+			if mundo.foco_id == id:
+				return true
+	return false
+
+## Espalha a partir da porta, de palmo em palmo, sem atravessar nada.
+func _ate_o_fundo() -> bool:
+	var visto := {}
+	var fila := [Vector2i(0, 0)]
+	while not fila.is_empty():
+		var c: Vector2i = fila.pop_back()
+		var p := Vector3(9.9 + c.x * 0.12, 0, -11.95 + c.y * 0.12)
+		if visto.has(c) or Comodos.de(p) != "deposito" or not _solto(p):
+			continue
+		visto[c] = true
+		for v in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			fila.append(c + v)
+	for alvo in [Vector2(5.4, -11.8), Vector2(6.6, -12.95), Vector2(6.8, -11.2), Vector2(9.45, -13.0)]:
+		var sim := false
+		for c: Vector2i in visto:
+			sim = sim or Vector2(9.9 + c.x * 0.12, -11.95 + c.y * 0.12).distance_to(alvo) < 0.2
+		if not sim:
+			print("  não chega em ", alvo)
+			return false
+	return true
+
 func _ready() -> void:
 	Estado.salvar_ligado = false
 	mundo = load("res://cenas/mundo.tscn").instantiate()
@@ -107,7 +154,7 @@ func _ready() -> void:
 	ok(mundo.lanterna_acesa(), "o dedo no botão acende, uma vez só")
 	await dedo(l.botao.get_global_rect().get_center())
 	ok(not mundo.lanterna_acesa() and is_equal_approx(yaw, mundo.jogador.rotation.y), "e apaga, sem mexer a câmera")
-	ok(not l.botao.get_global_rect().intersects(mundo.celular._botao.get_global_rect()) and get_viewport().get_visible_rect().encloses(l.botao.get_global_rect()), "o botão cabe e não cobre o do celular")
+	ok(not l.botao.get_global_rect().intersects(mundo.celular._botao.get_global_rect()) and not l.botao.get_global_rect().intersects(mundo.inventario.botao.get_global_rect()) and get_viewport().get_visible_rect().encloses(l.botao.get_global_rect()), "o botão cabe e não cobre o do celular")
 	mundo.celular.abrir()
 	await espera(0.5)
 	ok(not l.botao.visible, "com o celular aberto, o botão some")
@@ -158,6 +205,12 @@ func _ready() -> void:
 			ok(false, "%s não responde" % x[0])
 	ok(Estado.marcas.size() == antes + 4, "dezesseis coisas para examinar, quatro pistas")
 	await livre()
+
+	# tudo se alcança de algum lugar livre
+	for id: String in ["interruptor_d", "caixas_anos", "caixa_ano", "letreiro_ano", "cadeiras_d", "globo", "tacas_d", "perdidos_d", "lanternas_d", "socorro_d", "cobertores_d", "caixote_d",
+			"ferramentas_d", "janela_d", "lampadas_d", "tubos_d", "lata_1", "lata_2", "calco"]:
+		ok(await _alcanca(id), "alcanço %s" % id)
+	ok(_ate_o_fundo(), "dá para andar da porta até o fundo, dos dois lados")
 
 	# a estante: peso, calço, lado certo
 	await por(Vector3(8.9, 0.02, -12.4))
@@ -214,7 +267,7 @@ func _ready() -> void:
 	ok(Estado.tem("p-tacas") and d._tacas.filter(func(x): return x.visible).size() == 8, "na quarta noite, as caixas de taças se multiplicaram")
 	hora(1150, 9)
 	await espera(0.2)
-	ok(d._tacas.all(func(x): return x.visible) and await anda(Vector3(9.45, 0.02, -13.3), Vector3(9.9, 0.02, -11.95)) and await anda(Vector3(9.9, 0.02, -11.95), Vector3(7.0, 0.02, -11.9)), "e com todas elas ainda se passa")
+	ok(d._tacas.all(func(x): return x.visible) and _ate_o_fundo(), "e com todas elas ainda se passa")
 	hora(1150, 3)
 	await por(Vector3(0.7, 0.02, -2.2))
 	await usa("gaveta")

@@ -66,14 +66,17 @@ func trocar() -> void:
 func abrir_gaveta() -> void:
 	var m := mundo
 	var nova := not Estado.fatos.has("leva-lanterna")
+	var foto := false
 	if Estado.dar("lanterna"):
-		Estado.fato("leva-lanterna")
 		m.pensa("Guarda-chuva, óculos… e uma bateria que serve no meu celular. A lanterna voltou.")
-	elif not Estado.fatos.has("leva-lanterna"):
-		Estado.fato("leva-lanterna")
-		m.pensa("A bateria está na gaveta outra vez. A que eu peguei ontem continua no celular.")
+	elif not Inventario.leva("foto-vale"):
+		foto = true
+		m.pensa(("A bateria, outra vez na gaveta. E embaixo" if nova else "Embaixo") + " dos óculos, uma foto velha do vale. Ninguém vem buscar. Então vim eu.")
 	else:
 		m.pensa("Guarda-chuva, óculos, um chaveiro velho. Ninguém volta por causa de um guarda-chuva.")
+	m.pegar("lanterna")
+	if foto:
+		m.pegar("foto-vale")
 	if _gaveta == null or _mexendo:
 		return
 	_mexendo = true
