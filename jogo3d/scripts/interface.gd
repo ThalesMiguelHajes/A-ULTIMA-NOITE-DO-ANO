@@ -251,7 +251,7 @@ func _proxima() -> void:
 	_tw_fala = create_tween()
 	_legenda.modulate.a = 0.0
 	_tw_fala.tween_property(_legenda, "modulate:a", 1.0, 0.2)
-	_tw_fala.tween_interval(tempo_de(str(l["texto"])))
+	_tw_fala.tween_interval(tempo_de(str(l["texto"])) * (1.0 if l["cena"] else 0.85))      # pensamento solto fica um pouco menos
 	_tw_fala.tween_property(_legenda, "modulate:a", 0.0, 0.25)
 	_tw_fala.tween_interval(0.15)
 	_tw_fala.tween_callback(func():
@@ -274,6 +274,22 @@ func adiantar() -> void:
 		_falando = false
 		_proxima())
 	_fala_desde = _t
+
+
+## Com E apertado, as frases de objetos passam em sequência, dando para bater o olho em cada uma. Nas cenas, não.
+func _passar_segurando() -> void:
+	if _cena or not _falando or get_tree().paused or (mundo.celular != null and mundo.celular.aberto()) or not (Input.is_physical_key_pressed(KEY_E) or Input.is_key_pressed(KEY_E)):
+		return
+	if _t - _fala_desde > (0.7 + 0.022 * _legenda.text.length()) * float(RITMOS[Estado.ritmo][1]):
+		mundo.largar()
+
+
+## Espera o texto da tela passar, no máximo seg: o que se abriu para mostrar algo fecha junto com ele.
+func ate_passar(seg: float, minimo := 0.4) -> void:
+	var t := 0.0
+	while is_inside_tree() and t < seg and (t < minimo or falando()):
+		await get_tree().process_frame
+		t += 0.0 if get_tree().paused else get_process_delta_time()
 
 
 ## Espera a conversa que está no ar acabar. Enquanto espera, nada novo entra na fila.
@@ -318,10 +334,11 @@ func clarao() -> void:
 	tw.tween_callback(c.queue_free)
 
 
-## Uma foto na mão, até tocar de novo.
+## Uma foto na mão, até apertar E, clicar ou tocar de novo.
 func mostrar_foto(imagem: Texture2D) -> void:
 	if imagem == null:
 		return
+	fechar_foto(true)
 	jogador.livre = false
 	jogador.soltar_dedos()
 	var papel := ColorRect.new()
@@ -330,14 +347,17 @@ func mostrar_foto(imagem: Texture2D) -> void:
 	papel.pivot_offset = papel.size / 2
 	papel.position = Vector2((_tela.size.x - papel.size.x) / 2, 12)
 	papel.rotation = -0.035
+	papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var i := TextureRect.new()
 	i.texture = imagem
 	i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	i.position = Vector2(22, 22)
 	i.size = Vector2(456, 418)
+	i.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	papel.add_child(i)
-	var fora := Button.new()                 # um toque em qualquer lugar devolve
+	var fora := Button.new()                 # quem fecha é mundo.largar(), ou Cenas durante uma cena
+	fora.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fora.flat = true
 	fora.focus_mode = Control.FOCUS_NONE
 	fora.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -347,12 +367,19 @@ func mostrar_foto(imagem: Texture2D) -> void:
 	papel.modulate.a = 0.0
 	create_tween().tween_property(papel, "modulate:a", 1.0, 0.25)
 	foto_aberta = fora
-	fora.pressed.connect(func():
-		if fora.is_queued_for_deletion():
-			return
-		fora.queue_free()
-		foto_aberta = null
-		jogador.livre = mundo.jogando)
+	_foto_desde = _t
+	fora.pressed.connect(fechar_foto.bind(true))
+
+
+var _foto_desde := 0.0
+
+func fechar_foto(ja := false) -> bool:
+	if foto_aberta == null or (not ja and _t - _foto_desde < 0.2):
+		return false
+	foto_aberta.queue_free()
+	foto_aberta = null
+	jogador.livre = mundo.jogando and mundo.cenas.ativa == ""
+	return true
 
 
 # ---------------------------------------------------------------- menus
@@ -503,6 +530,7 @@ func _process(delta: float) -> void:
 	if jogador == null or mundo == null:
 		return
 	_ensinar(delta)
+	_passar_segurando()
 	# com o celular na mão, a fala vai para o lado livre da tela
 	var na_mao: bool = mundo.celular != null and mundo.celular.aberto()
 	for l: Label in [_legenda, _quem]:
@@ -515,8 +543,25 @@ func _process(delta: float) -> void:
 	_tela.queue_redraw()
 
 
+## O sinal de que dá para passar: a frase, a aproximação ou a foto.
+func _desenhar_passar() -> void:
+	var de_perto := jogador.de_perto() or foto_aberta != null
+	if not (jogador.livre or de_perto) or not (falando() and not _cena and _t - _fala_desde > 0.6 or foto_aberta != null and _t - _foto_desde > 0.6 and not falando()):
+		return
+	var fonte := ThemeDB.fallback_font
+	var o := Vector2(_tela.size.x / 2, _tela.size.y * 0.76 + 112 + sin(_t * 4.0) * 2.5)
+	if jogador.no_pc:
+		_tela.draw_string_outline(fonte, o + Vector2(-13, 8), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 7, Color(0, 0, 0, 0.8))
+		_tela.draw_string(fonte, o + Vector2(-13, 8), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(AMBAR, 0.9))
+	else:
+		_tela.draw_colored_polygon([o + Vector2(-11, -6), o + Vector2(11, -6), o + Vector2(0, 7)], Color(AMBAR, 0.85))
+
+
 func _desenhar() -> void:
-	if jogador == null or not jogador.livre:
+	if jogador == null:
+		return
+	_desenhar_passar()
+	if not jogador.livre:
 		return
 	var fonte := ThemeDB.fallback_font
 	for p in pontos:
@@ -531,13 +576,6 @@ func _desenhar() -> void:
 			var pos := Vector2(clampf(c.x - larg / 2, 16, _tela.size.x - larg - 16), c.y + 58)
 			_tela.draw_string_outline(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 9, Color(0, 0, 0, 0.85))
 			_tela.draw_string(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CLARO)
-	if falando() and not _cena and _t - _fala_desde > 0.6:      # dá para passar
-		var o := Vector2(_tela.size.x / 2, _tela.size.y * 0.76 + 112 + sin(_t * 4.0) * 2.5)
-		if jogador.no_pc:
-			_tela.draw_string_outline(fonte, o + Vector2(-13, 8), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 7, Color(0, 0, 0, 0.8))
-			_tela.draw_string(fonte, o + Vector2(-13, 8), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(AMBAR, 0.9))
-		else:
-			_tela.draw_colored_polygon([o + Vector2(-11, -6), o + Vector2(11, -6), o + Vector2(0, 7)], Color(AMBAR, 0.85))
 	if _salvando > 0.0:                          # bateria enchendo
 		var o := Vector2(_tela.size.x / 2 - 40, 60)
 		var a := minf(_salvando, 1.0)

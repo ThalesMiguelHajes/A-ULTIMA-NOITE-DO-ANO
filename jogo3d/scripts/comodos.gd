@@ -481,9 +481,10 @@ func _tirar_foto() -> void:
 	luz.omni_range = 9
 	luz.position = Vector3(-8.2, 1.75, 0.9)
 	add_child(luz)
-	# a silhueta: no lugar onde você estava, ou na ponta da fila
+	# a silhueta: no lugar onde você estava, ou na ponta da fila perto da porta, contra a parede clara
+	# (na outra ponta ela sumia no escuro da estante)
 	var j := mundo.jogador.position
-	var onde := Vector3(Mundo.FILA[0] - 0.5, 0, Mundo.FILA_Z)
+	var onde := Vector3(Mundo.FILA[-1] + 0.6, 0, Mundo.FILA_Z)
 	if de(j) == "sala_estar" and j.z < -1.9 and (Estado.noites == 0 or not mundo.alguem_perto(Vector3(j.x, 0, j.z), 0.4)):
 		onde = Vector3(j.x, 0, j.z)
 	elif Estado.noites == 0:                     # na primeira noite você só sai na foto se estiver nela
@@ -567,14 +568,14 @@ func _registrar() -> void:
 			m.pensa("Oito lugares e nenhuma sobra de torta. Este grupo não deixa provas."), 2.3)
 	m.registrar("vinho", Vector3(8.18, 1.05, -3.65), "Garrafas de vinho", "Tocar", func(): m.pensa("O salão está quente, e uma das garrafas tem gelo por fora. As vizinhas, nada.", "p-vinho"))
 	m.registrar("romano", Vector3(8.7, 1.85, -3.9), "Relógio do salão", "Olhar", func():
-		m.jogador.olhar_de_perto(Vector3(8.7, 1.8, -3.95), 32.0, 2.4)
+		m.jogador.olhar_de_perto(Vector3(8.7, 1.8, -3.95), 32.0, 1.6)
 		if Estado.hora() >= 1411:
 			m.pensa("Estava certo a noite toda. Agora os ponteiros vão e voltam, igual aos da recepção.", "p-romano")
 		else:
 			m.pensa("Este diz %s, igual ao meu celular. O da recepção, do outro lado da parede, diz %s." % [Estado.hora_texto().replace(":", "h"), Estado.hora_texto(7).replace(":", "h")], "p-romano"), 2.2)
 	m.registrar("aparador", Vector3(9.0, 0.6, -3.5), "Aparador", "Abrir", func(): m.pensa("Velas, fósforos, mais velas. Nesta casa a luz deve cair bastante." if m.recepcao.energia else "As velas e os fósforos continuam aqui. No escuro, ninguém lembrou da gaveta."))
 	m.registrar("avisos", Vector3(6.98, 1.58, -3.9), "Quadro de avisos", "Ler", func():
-		m.jogador.olhar_de_perto(Vector3(6.98, 1.58, -4.0), 38.0, 3.4)
+		m.jogador.olhar_de_perto(Vector3(6.98, 1.58, -4.0), 38.0, 2.2)
 		if Estado.noites > 1:
 			m.pensa("Tem um papel novo no meio da programação, à mão: \"Não permita que o jantar termine.\"", "p-aviso")
 		else:
@@ -592,7 +593,7 @@ func _registrar() -> void:
 	m.registrar("meninas", Vector3(-1.6, 0.86, -4.75), "Fotografia", "Olhar", func(): m.pensa("Duas garotas rindo na beira do lago. Uma é a Beatriz. Então ela sabe rir.", "p-meninas"))
 	m.registrar("pasta", Vector3(-1.31, 0.8, -5.02), "Pasta de documentos", "Ler", func(): m.pensa("A escritura: terreno comprado do governo em 1998, \"sem uso desde 1991\". Não diz qual era o uso.", "p-terreno"))
 	m.registrar("monitor", Vector3(-3.5, 1.45, -6.45), "Monitor de segurança", "Olhar", func():
-		m.jogador.olhar_de_perto(Vector3(-3.55, 1.45, -6.6), 34.0, 3.0)
+		m.jogador.olhar_de_perto(Vector3(-3.55, 1.45, -6.6), 34.0, 2.0)
 		m.pensa("A recepção, ao vivo. A data no canto é 20 de dezembro. Isso é amanhã." if m.recepcao.energia else "A casa apagou e este monitor não. Mostra a recepção, com data de amanhã: 20 de dezembro.", "p-cameras"), 2.0)
 	m.registrar("arquivo_e", Vector3(-3.62, 0.8, -6.35), "Arquivo de metal", "Abrir", func(): m.pensa("Reservas antigas, ano por ano, tudo em ordem. Só as de dezembro foram arrancadas."))
 
@@ -623,7 +624,7 @@ func _registrar() -> void:
 		else:
 			m.pensa("O pano está gasto no meio. Sobraram a branca e a oito: alguém parou no fim da partida."), 1.9)
 	m.registrar("placar", Vector3(-12.25, 1.68, -7.3), "Placar", "Ler", func():
-		m.jogador.olhar_de_perto(Vector3(-12.3, 1.68, -7.3), 34.0, 3.2)
+		m.jogador.olhar_de_perto(Vector3(-12.3, 1.68, -7.3), 34.0, 2.2)
 		if Estado.noites > 1:
 			m.pensa("Os cinco têm pontos de partidas que nem jogaram. A Agnes está ganhando. A sexta linha está vazia.", "p-placar")
 		else:
@@ -803,14 +804,18 @@ func _montar_cozinha_e_jogos() -> void:
 	_placar_novo.add_child(l)
 
 
-## Portas de móvel: abrem juntas e fecham sozinhas.
+## Portas de móvel: abrem juntas e fecham com o pensamento que elas renderam, ou em seg.
 func _abre_portas(movel: Node3D, seg: float) -> void:
-	for x in [["porta_e", -100.0], ["porta_d", 100.0]]:
-		var no: Node3D = movel.find_child(x[0], true, false)
-		var tw := create_tween().set_trans(Tween.TRANS_SINE)
-		tw.tween_property(no, "rotation:y", deg_to_rad(x[1]), 0.6)
-		tw.tween_interval(seg)
-		tw.tween_property(no, "rotation:y", 0.0, 0.7)
+	await _girar_portas(movel, 100.0, 0.5).finished
+	await mundo.ui.ate_passar(seg)
+	await _girar_portas(movel, 0.0, 0.5).finished
+
+
+func _girar_portas(movel: Node3D, graus: float, seg: float) -> Tween:
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_parallel()
+	tw.tween_property(movel.find_child("porta_e", true, false), "rotation:y", deg_to_rad(-graus), seg)
+	tw.tween_property(movel.find_child("porta_d", true, false), "rotation:y", deg_to_rad(graus), seg)
+	return tw
 
 
 func _abrir_geladeira() -> void:
@@ -821,12 +826,11 @@ func _abrir_geladeira() -> void:
 	var dentro := _peca("cozinha", "interior")
 	dentro.visible = true
 	_luz_geladeira.light_energy = 0.22 if mundo.recepcao.energia else 0.0
-	_abre_portas(g, 4.5)
 	if Estado.noites > 1:
 		mundo.pensa("Dois potes da mesma compra, lado a lado. Um está fresco. O outro apodreceu faz tempo.", "p-potes")
 	else:
 		mundo.pensa("Comida, gelo e sobremesa para uma semana. A gente vai ficar uma noite.")
-	await get_tree().create_timer(5.9).timeout
+	await _abre_portas(g, 4.5)
 	g.remove_meta("aberta")
 	dentro.visible = false
 	_luz_geladeira.light_energy = 0.0
@@ -845,10 +849,13 @@ func _abrir_limpeza() -> void:
 	else:
 		mundo.pensa("Detergente, panos e luva de borracha. Dá para lavar a louça de um quartel.")
 	var tw := create_tween().set_trans(Tween.TRANS_SINE)
-	tw.tween_property(porta, "rotation:y", deg_to_rad(-100), 0.6)
-	tw.tween_interval(3.5)
-	tw.tween_property(porta, "rotation:y", 0.0, 0.6)
-	tw.tween_callback(func(): dentro.visible = false)
+	tw.tween_property(porta, "rotation:y", deg_to_rad(-100), 0.5)
+	await tw.finished
+	await mundo.ui.ate_passar(3.5)
+	tw = create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(porta, "rotation:y", 0.0, 0.5)
+	await tw.finished
+	dentro.visible = false
 
 
 func _abrir_utensilios() -> void:
@@ -861,7 +868,7 @@ func _abrir_utensilios() -> void:
 
 
 func _olhar_quadro_funcionarios() -> void:
-	mundo.jogador.olhar_de_perto(Vector3(4.17, 1.64, -7.3), 36.0, 3.4)
+	mundo.jogador.olhar_de_perto(Vector3(4.17, 1.64, -7.3), 36.0, 2.2)
 	if Estado.noites > 2:
 		mundo.pensa("A mesma sexta escrita várias vezes, com os mesmos turnos. Cada vez numa letra.", "p-turnos")
 	else:

@@ -77,7 +77,7 @@ func _registrar() -> void:
 	m.registrar("viga", Vector3(9.6, 2.85, -15.6), "Viga de metal", "Olhar", func():
 		m.pensa("Amassada no meio, com solda nova. O resto do teto é ferrugem velha.", "p-viga"), 2.2)
 	m.registrar("relogio_q", _em("relogio_destruido", 0.06), "Relógio quebrado", "Olhar", func():
-		m.jogador.olhar_de_perto(_em("relogio_destruido"), 34.0, 2.8)
+		m.jogador.olhar_de_perto(_em("relogio_destruido"), 34.0, 1.8)
 		m.pensa("Quebrado no chão, parado às 23h59. Ninguém se deu ao trabalho de varrer.", "p-relogio-q"), 1.9)
 	m.registrar("mancha", Vector3(10.25, 0.02, -15.5), "Mancha no piso", "Olhar", func():
 		m.pensa("O piso em volta está gasto de tanto esfregar. A mancha não saiu. E a viga fica bem em cima.", "p-mancha"), 2.1)
@@ -87,7 +87,7 @@ func _registrar() -> void:
 		else:
 			m.pensa("Cadeado. Pela fresta sobe um ar morno, como de motor.", "p-alcapao"), 2.0)
 	m.registrar("planta_antiga", _em("planta_antiga", 0.0, 0.03), "Papel na parede", "Olhar", func():
-		m.jogador.olhar_de_perto(_em("planta_antiga"), 36.0, 3.2)
+		m.jogador.olhar_de_perto(_em("planta_antiga"), 36.0, 2.2)
 		m.pensa("Uma planta velha, com um corredor desenhado embaixo da casa. Antes este papel não estava aqui.", "p-planta"), 2.0, func(): return peca("planta_antiga").visible)
 	for s: String in SALAS:
 		var no: Node3D = comodos._salas[s].find_child("tomada", true, false)
@@ -143,7 +143,7 @@ func _mexer_painel() -> void:
 
 
 func _olhar_medidor() -> void:
-	mundo.jogador.olhar_de_perto(_em("medidor", 0.0, 0.0), 30.0, 3.2)
+	mundo.jogador.olhar_de_perto(_em("medidor", 0.0, 0.0), 30.0, 2.2)
 	if not mundo.recepcao.energia:
 		mundo.pensa("A pousada inteira sem luz, e o disco continua girando. Quem está gastando?", "p-medidor")
 	else:
