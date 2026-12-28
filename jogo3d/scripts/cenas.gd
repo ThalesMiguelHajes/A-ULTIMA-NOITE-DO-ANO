@@ -187,6 +187,8 @@ func _fala(quem: String, texto: String, vez: int) -> void:
 		prender(p)
 		_alvo = p
 		Estado.marcas.get_or_add("conhece-" + p.id, Estado.marcas.size())
+	if p:
+		_abrir_visao(p)
 	falou.emit(quem, texto, p != null and mundo.jogador.global_position.distance_to(p.global_position) < 9.0)
 	if _ultimo != "" and _ultimo != quem:            # trocou quem fala: a câmera chega antes da voz
 		mundo.ui.legenda("", "")
@@ -235,6 +237,63 @@ func largar() -> void:
 
 func olhar(onde: Variant) -> void:
 	_alvo = onde
+	if onde is Pessoa:
+		_abrir_visao(onde)
+
+
+## Quem está de pé entre você e quem fala.
+func tapando(p: Pessoa) -> Array:
+	var de := Vector2(mundo.jogador.position.x, mundo.jogador.position.z)
+	var ate := _onde_para(p)
+	var l := []
+	if olha_livre or de.distance_to(ate) < 0.6 or de.distance_to(ate) > 9.0:
+		return l
+	for q: Pessoa in mundo.pessoas.values():
+		if q != p and q.visible and not q.sentada() and _desvio(de, ate, _onde_para(q)) < 0.36:
+			l.append(q)
+	return l
+
+
+func _onde_para(q: Pessoa) -> Vector2:
+	var f: Vector3 = q._caminho[-1] if q.conversando and q.andando() else q.position
+	return Vector2(f.x, f.z)
+
+
+## A que distância da linha do olhar o ponto está; INF se ficou atrás de alguém ou de você.
+static func _desvio(de: Vector2, ate: Vector2, x: Vector2) -> float:
+	var d := (ate - de).normalized()
+	var t := (x - de).dot(d)
+	return absf((x - de).cross(d)) if t > 0.1 and t < de.distance_to(ate) - 0.1 else INF
+
+
+## Eles dão um passo para o lado: para onde couber, sem entrar em parede, em móvel nem em outra pessoa.
+func _abrir_visao(p: Pessoa) -> void:
+	var de := Vector2(mundo.jogador.position.x, mundo.jogador.position.z)
+	var ate := _onde_para(p)
+	var lado := (ate - de).normalized().orthogonal()
+	var espaco := mundo.get_world_3d().direct_space_state
+	for q: Pessoa in tapando(p):
+		var x := _onde_para(q)
+		var s := signf((x - de).dot(lado))
+		var melhor := Vector2.INF
+		for passo: float in [0.5, 0.75, 1.0, 1.3]:
+			for m: float in [s if s != 0.0 else 1.0, -s if s != 0.0 else -1.0]:
+				var v: Vector2 = x + lado * (m * passo - (x - de).dot(lado))
+				if melhor != Vector2.INF or v.distance_to(de) < 0.6:
+					continue
+				if mundo.pessoas.values().any(func(o: Pessoa): return o != q and o.visible and _onde_para(o).distance_to(v) < 0.45):
+					continue
+				var a := q.position + Vector3(0, 0.45, 0)
+				var b := Vector3(v.x, a.y, v.y)
+				var r := PhysicsRayQueryParameters3D.create(a, b + (b - a).normalized() * 0.28)
+				r.exclude = [mundo.jogador.get_rid()]
+				if espaco.intersect_ray(r).is_empty():
+					melhor = v
+		if melhor != Vector2.INF:
+			if not _presos.has(q) and not q in corpos.values():
+				_presos[q] = q.segurar()
+			q.alvo_olhar = p.olhos()
+			q.ir([Vector3(melhor.x, q.position.y, melhor.y)])
 
 
 func _escolher(p: Dictionary, vez: int) -> String:
@@ -413,8 +472,30 @@ func _tecla(ev: InputEventKey) -> bool:
 
 # ---------------------------------------------------------------- câmera e tela
 
+## Sem energia, a conversa ganha a claridade do seu celular: dá para ver o rosto de quem fala.
+var _claro: OmniLight3D
+
+func _clarear(delta: float) -> void:
+	var j := mundo.jogador
+	var quer := 0.0
+	if ativa != "" and not olha_livre and not mundo.recepcao.energia and j.position.z < 3.4 and not mundo._lanterna.visible:
+		quer = 0.9
+	if _claro == null:
+		if quer == 0.0:
+			return
+		_claro = OmniLight3D.new()
+		_claro.light_color = Color("#c9dcec")
+		_claro.light_energy = 0.0
+		_claro.omni_range = 5.5
+		_claro.position = Vector3(0.25, -0.25, -0.2)
+		j.camera.add_child(_claro)
+	_claro.light_energy = move_toward(_claro.light_energy, quer, delta * 1.2)
+	_claro.visible = _claro.light_energy > 0.01
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_clarear(delta)
 	if not _lembra.is_empty():
 		_lembra["t"] -= delta
 		if _lembra["t"] <= 0.0:

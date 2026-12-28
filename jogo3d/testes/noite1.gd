@@ -138,7 +138,11 @@ func _ready() -> void:
 	mundo.cenas.falou.connect(func(quem: String, texto: String, perto: bool):       # quem fala está ali, e ninguém mais está falando
 		if mundo.ui.falando():
 			ok(false, "%s: duas conversas ao mesmo tempo (%s)" % [mundo.cenas.ativa, texto])
-		if quem in ["", "Rádio", "Voz", "Todos"] or perto or mundo.cenas.ativa in ["carro", "ligacao", "final-estrada", "fim-noite"]:
+		if perto and mundo.cenas.ativa != "carro":
+			var t := mundo.cenas.tapando(mundo.cenas.corpo(quem))
+			if not t.is_empty():
+				print("TAPADO %s: %s atrás de %s (%s)" % [mundo.cenas.ativa, quem, ", ".join(t.map(func(q): return q.id)), texto.left(40)])
+		if quem in ["", "Rádio", "Voz", "Todos"] or perto or mundo.cenas.ativa in ["carro", "carro-de-novo", "ligacao", "final-estrada", "fim-noite"]:
 			return
 		if not mundo.cenas.corpos.has(quem.to_lower().replace("í", "i")):
 			ok(false, "%s: %s fala sem estar ali (%s)" % [mundo.cenas.ativa, quem, texto]))

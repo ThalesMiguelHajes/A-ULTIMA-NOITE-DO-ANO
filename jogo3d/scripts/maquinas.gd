@@ -160,7 +160,7 @@ func _tocar_radio() -> void:
 	elif Estado.noites == 0:
 		mundo.pensa("104.73, uma das que ele circulou. Por enquanto, só chiado.")
 	else:
-		mundo.ui.falar([{"quem": "104.73", "texto": "Nem sinal pega aqui."}, {"quem": "104.73", "texto": "Melhor. Uma noite sem ninguém ligar pra gente."},
+		mundo.ui.falar([{"quem": "104.73", "texto": "Acabou o sinal. Ninguém mais acha a gente."}, {"quem": "104.73", "texto": "Tá falando com quem, Kim? …Com ninguém."},
 			{"quem": "104.73", "texto": "Desceu todo mundo? …Cinco. Todo mundo."}, {"quem": "", "texto": "É a conversa do carro. A chegada, palavra por palavra."}])
 		comodos._achar("p-10473")
 

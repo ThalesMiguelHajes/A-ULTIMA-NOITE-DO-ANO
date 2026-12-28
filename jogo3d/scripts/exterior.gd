@@ -302,7 +302,7 @@ func _process(delta: float) -> void:
 		return
 	var na_cena := mundo.cenas.ativa == "tacas" and not Estado.fatos.has("tacas-salvas")
 	l.balanco = move_toward(l.balanco, 1.0 if na_cena else 0.0, delta * (0.35 if na_cena else 1.5))
-	if Estado.fatos.has("tacas-salvas") and not l.andando() and not l.conversando and l.position.distance_to(Vector3(2.7, l.position.y, -0.5)) < 0.4:
+	if Estado.fatos.has("tacas-salvas") and (mundo.cenas.ativa == "checkin" or not l.andando() and not l.conversando and l.position.distance_to(Vector3(2.7, l.position.y, -0.5)) < 0.4):
 		_na_mao(false)
 		_queda = create_tween().set_trans(Tween.TRANS_SINE).set_parallel()
 		_queda.tween_property(_caixa, "position", PERTO_DO_BALCAO, 0.8)

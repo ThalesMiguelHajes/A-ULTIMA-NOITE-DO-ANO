@@ -244,6 +244,13 @@ func _montar_rotinas() -> void:
 			mundo.pessoas[quem].rotina.append(d)
 	var some := {"some": true}
 	var senta := {"parada": "sentado"}
+	# em volta do balcão, sem ninguém na frente de Lívia para quem vem da porta
+	var balcao := Vector3(2.7, 0, -0.5)
+	var roda := {"kaio": [1061, -1.4, 0.15], "leroy": [1061, -0.75, 0.5], "caio": [1062, -0.15, 0.0], "agnes": [1062, 0.5, 0.35], "kim": [1063, 1.1, 0.0]}
+	for q: String in roda:
+		P.call(q, [[roda[q][0], "r_frente", Vector3(roda[q][1], 0, roda[q][2]), balcao]])
+	P.call("helena", [[1070, "r_frente", Vector3(2.3, 0, 1.8), Vector3(0, 0, 0.6)]])
+	P.call("gustavo", [[1070, "r_frente", Vector3(1.4, 0, 2.3), Vector3(0, 0, 0.6)]])
 	# depois do check-in ninguém some: cada um acha um canto da casa
 	P.call("kim", [[1091, "v_porta", Vector3(-6.0, 0, 5.2), Vector3(-6, 0, 14)], [1122, "s_lareira", Vector3(-6.28, 0, -2.55), Vector3(-8.2, 1, 1.7)],
 		[1290, "r_frente", Vector3(-0.9, 0, 1.2), Vector3(-2.2, 0, 3)], [1291, "r_frente", Vector3(-0.9, 0, 1.2), Vector3(-2.2, 0, 3)],
