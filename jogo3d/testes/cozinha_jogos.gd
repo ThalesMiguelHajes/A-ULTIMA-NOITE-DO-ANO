@@ -13,7 +13,8 @@ func espera(s: float) -> void:
 
 ## Usa quando o jogador está livre (de perto, a câmera prende por uns segundos).
 func usa(id: String) -> void:
-	while not mundo.jogador.livre:
+	while not mundo.jogador.livre or not mundo.atento():      # uma coisa de cada vez: passa as frases até poder
+		mundo.ui.adiantar()
 		await get_tree().process_frame
 	mundo.usar(id)
 

@@ -125,6 +125,7 @@ func cancelar() -> void:
 
 func _limpar() -> void:
 	ativa = ""
+	visor = false
 	_opcoes = []
 	_acao = {}
 	_alvo = null
@@ -219,6 +220,47 @@ func prender(p: Pessoa) -> void:
 	p.alvo_olhar = mundo.jogador.camera.global_position
 
 
+## Fica num ponto certo, de frente para a lente, até a cena soltar.
+func posar(p: Pessoa, onde: Vector3, lente: Vector3) -> void:
+	p.segurar()
+	_presos[p] = []
+	p.ocupada = false
+	p.position = onde
+	p.posando = lente
+	p.encarar(lente)
+
+
+## Pelo visor de uma máquina fotográfica. Fica por baixo das legendas.
+var visor := false:
+	set(sim):
+		visor = sim
+		if sim and _vidro == null:
+			var c := CanvasLayer.new()
+			c.layer = 0
+			add_child(c)
+			_vidro = Control.new()
+			_vidro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			_vidro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_vidro.draw.connect(_desenhar_visor)
+			c.add_child(_vidro)
+		if _vidro:
+			_vidro.visible = sim
+var _vidro: Control
+const CAMPO_DO_VISOR := 74.0
+
+func _desenhar_visor() -> void:
+	var s := _vidro.size
+	var r := Rect2(s.x / 2 - s.y * 0.46, s.y * 0.05, s.y * 0.92, s.y * 0.84)
+	var preto := Color(0.01, 0.01, 0.012, 0.95)
+	for b in [Rect2(0, 0, s.x, r.position.y), Rect2(0, r.end.y, s.x, s.y - r.end.y), Rect2(0, r.position.y, r.position.x, r.size.y), Rect2(r.end.x, r.position.y, s.x - r.end.x, r.size.y)]:
+		_vidro.draw_rect(b, preto)
+	for c: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var p := r.get_center() - c * (r.size / 2 - Vector2(26, 26))
+		_vidro.draw_line(p, p + Vector2(c.x * 46, 0), Color(CLARO, 0.8), 3, true)
+		_vidro.draw_line(p, p + Vector2(0, c.y * 46), Color(CLARO, 0.8), 3, true)
+	_vidro.draw_arc(r.get_center(), 15, 0, TAU, 32, Color(CLARO, 0.6), 2, true)
+
+
 ## Um minijogo toma a tela por um tempo; a cena continua depois.
 var _parada := false
 
@@ -249,7 +291,7 @@ func tapando(p: Pessoa) -> Array:
 	if olha_livre or de.distance_to(ate) < 0.6 or de.distance_to(ate) > 9.0:
 		return l
 	for q: Pessoa in mundo.pessoas.values():
-		if q != p and q.visible and not q.sentada() and _desvio(de, ate, _onde_para(q)) < 0.36:
+		if q != p and q.visible and not q.sentada() and q.posando == Vector3.INF and _desvio(de, ate, _onde_para(q)) < 0.36:
 			l.append(q)
 	return l
 
@@ -527,7 +569,7 @@ func _process(delta: float) -> void:
 		sobe = deg_to_rad(j.camera.fov) * (0.1 if _opcoes.is_empty() else 0.2)
 	var yaw := lerp_angle(j.rotation.y, atan2(-d.x, -d.z), f)
 	j.virar_para(yaw, lerpf(j.camera.rotation.x, atan2(d.y, Vector2(d.x, d.z).length()) - sobe, f))
-	j.camera.fov = lerpf(j.camera.fov, clampf(rad_to_deg(2.0 * atan(0.95 / d.length())), 34.0, j.campo_normal()) if _alvo is Pessoa else j.campo_normal(), f * 0.6)
+	j.camera.fov = lerpf(j.camera.fov, clampf(rad_to_deg(2.0 * atan(0.95 / d.length())), 34.0, j.campo_normal()) if _alvo is Pessoa else (CAMPO_DO_VISOR if visor else j.campo_normal()), f * 0.6)
 
 
 ## Duas colunas, cada uma ao alcance de um polegar.

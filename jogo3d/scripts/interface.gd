@@ -241,6 +241,7 @@ func _proxima() -> void:
 		fala_comecou.emit("")
 		return
 	_falando = true
+	_fala_desde = _t
 	var l: Dictionary = _fila[0]
 	_legenda.text = l["texto"]
 	_quem.text = str(l["quem"]).to_upper()
@@ -257,6 +258,22 @@ func _proxima() -> void:
 		_fila.pop_front()
 		_falando = false
 		_proxima())
+
+
+var _fala_desde := 0.0
+
+## Já leu: passa para a próxima frase.
+func adiantar() -> void:
+	if _cena or _fila.is_empty() or not _falando or _t - _fala_desde < 0.2:
+		return
+	_tw_fala.kill()
+	_tw_fala = create_tween()
+	_tw_fala.tween_property(_legenda, "modulate:a", 0.0, 0.08)
+	_tw_fala.tween_callback(func():
+		_fila.pop_front()
+		_falando = false
+		_proxima())
+	_fala_desde = _t
 
 
 ## Espera a conversa que está no ar acabar. Enquanto espera, nada novo entra na fila.
@@ -514,6 +531,13 @@ func _desenhar() -> void:
 			var pos := Vector2(clampf(c.x - larg / 2, 16, _tela.size.x - larg - 16), c.y + 58)
 			_tela.draw_string_outline(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 9, Color(0, 0, 0, 0.85))
 			_tela.draw_string(fonte, pos, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CLARO)
+	if falando() and not _cena and _t - _fala_desde > 0.6:      # dá para passar
+		var o := Vector2(_tela.size.x / 2, _tela.size.y * 0.76 + 112 + sin(_t * 4.0) * 2.5)
+		if jogador.no_pc:
+			_tela.draw_string_outline(fonte, o + Vector2(-13, 8), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 7, Color(0, 0, 0, 0.8))
+			_tela.draw_string(fonte, o + Vector2(-13, 8), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(AMBAR, 0.9))
+		else:
+			_tela.draw_colored_polygon([o + Vector2(-11, -6), o + Vector2(11, -6), o + Vector2(0, 7)], Color(AMBAR, 0.85))
 	if _salvando > 0.0:                          # bateria enchendo
 		var o := Vector2(_tela.size.x / 2 - 40, 60)
 		var a := minf(_salvando, 1.0)

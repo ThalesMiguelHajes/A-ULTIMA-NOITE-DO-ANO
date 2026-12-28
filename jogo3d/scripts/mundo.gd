@@ -40,7 +40,6 @@ var _andou_som := 0.0
 var _dedo := Vector3.ZERO            # direção do toque, só enquanto ele é resolvido
 var _ultimo := ""
 var _desde_guardar := 0.0
-var _ultimo_t := -9.0
 var _t := 0.0
 
 
@@ -79,7 +78,7 @@ func _ready() -> void:
 	add_child(noite1)
 	noite1.montar()
 
-	jogador.usar.connect(func(): if foco_id != "": usar(foco_id))
+	jogador.usar.connect(func(): if ui.falando(): ui.adiantar() elif foco_id != "": usar(foco_id))
 	jogador.tocou_na_tela.connect(_toque)
 	ui.fala_comecou.connect(func(quem: String):
 		for p: Pessoa in pessoas.values():
@@ -213,6 +212,10 @@ func _fim_da_noite() -> void:
 
 # ---------------------------------------------------------------- pessoas
 
+## A fila da foto, da esquerda para a direita de quem fotografa (ver Comodos.NA_FOTO).
+const FILA := [-9.7, -9.2, -8.7, -8.2, -7.7, -7.2, -6.7]
+const FILA_Z := -2.5
+
 func _montar_pessoas() -> void:
 	var c := -0.45
 	var fogo := Vector3(-8.2, 0, -3.6)           # para onde se olha na sala
@@ -255,9 +258,11 @@ func _montar_pessoas() -> void:
 		[1386, "x_maquinas", Vector3(10.4, 0, -15.45), Vector3(9.0, 0, -17)]])
 	R.call("osvaldo", "osvaldo", [
 		[1060, "v_leste", Vector3(3.5, 0, 5.4), Vector3(-2, 0, 20)],
-		[1080, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
+		[1064, "v_porta", Vector3(-0.6, 0, 4.9), Vector3(-1.3, 0, 4.35), {"se": "!tacas-salvas", "cacos": true, "por": [Vector3(1.4, 0, 5.2)]}],
+		[1077, "v_fim", Vector3(12.3, 0, 5.0), Vector3(12.9, 0, 4.4), {"se": "!tacas-salvas"}],
+		[1084, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)],
 		[1110, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo],
-		[1129, "s_noroeste", Vector3(-10.1, 0, -2.7), foto],
+		[1127, "s_lareira", Vector3(FILA[0], 0, FILA_Z), foto],
 		[1133, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo],
 		[1178, "l_norte", Vector3(8.0, 0, -3.0), Vector3(8.7, 0, -0.6)],
 		[1230, "v_leste", Vector3(3.5, 0, 5.4), Vector3(3, 0, 20)],
@@ -293,7 +298,7 @@ func _montar_pessoas() -> void:
 		[1070, "r_frente", Vector3(-1.6, 0, 1.4), Vector3(0.5, 0, -1)],
 		[1090, "f_chales", null, null, some],
 		[1102, "j_oeste", Vector3(-10.85, 0, -7.0), Vector3(-8.9, 0, -7.2)],
-		[1125, "s_lareira", Vector3(-8.75, 0, -2.75), foto],
+		[1125, "s_lareira", Vector3(FILA[1], 0, FILA_Z), foto],
 		[1133, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-7, 0, -2.4)],
 		[1178, "l_sul", Vector3(8.26, 0, 0.08), Vector3(8.26, 0, -2), {"parada": "sentado"}],
 		[1229, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-9, 0, 1.7)],
@@ -304,7 +309,6 @@ func _montar_pessoas() -> void:
 	var cores := ["#c98b5e", "#8e9aa8", "#7d9b6a", "#b07aa0", "#d0c27a"]
 	var nomes := ["kaio", "leroy", "caio", "agnes", "kim"]
 	# na foto; na mesa; na sala depois do jantar
-	var na_foto := [-8.2, -7.72, -7.24, -6.76, -6.28]
 	var cadeiras := [Vector3(7.38, 0, -1.28), Vector3(8.26, 0, -1.28), Vector3(9.14, 0, -1.28), Vector3(10.02, 0, -1.28), Vector3(7.38, 0, 0.08)]
 	var na_sala := [[Vector3(-8.9, 0, 0.35), "sentado"], [Vector3(-7.5, 0, 0.35), "sentado"], [Vector3(-10.9, 0, 0.4), "parado"], [Vector3(-5.5, 0, -0.6), "parado"], [Vector3(-7.2, 0, -2.6), "parado"]]
 	for i in 5:
@@ -315,7 +319,7 @@ func _montar_pessoas() -> void:
 			[1060, "f_carro", saida, Vector3(-2, 0, 5)],
 			[1061 + i / 2, "r_frente", no_balcao, Vector3(0.6, 0, -2)],
 			[1091 + i / 2, "f_chales", null, null, {"some": true, "se": "noite>=1"}],
-			[1120 + i / 2, "s_lareira", Vector3(na_foto[i], 0, -2.55 - (i % 2) * 0.25), foto],
+			[1120 + i / 2, "s_lareira", Vector3(FILA[i + 2], 0, FILA_Z), foto],
 			[1174 + i / 2, "l_norte" if i < 4 else "l_sul", cad, cad + Vector3(0, 0, 2 if i < 4 else -2), {"parada": "sentado"}],
 			[1228 + i / 2, "s_sul" if i < 3 else "s_leste", na_sala[i][0], fogo, {"parada": na_sala[i][1]}],
 			[1290 + i / 2, "f_chales", null, null, {"some": true, "se": "noite>=1"}],
@@ -467,11 +471,20 @@ func _vale(id: String) -> bool:
 	return not v.is_valid() or v.call()
 
 
+## Uma coisa de cada vez: com alguém falando ou um pensamento na tela, nada mais se oferece ao toque.
+func atento() -> bool:
+	return not ui.falando() and not cenas.ocupada()
+
+
 func _achar_foco() -> void:
 	var cam := jogador.camera
 	var frente := -cam.global_basis.z
 	var melhor := INF
 	foco_id = ""
+	ui.foco = {}
+	ui.pontos = []
+	if not atento():
+		return
 	var pontos := []
 	for id in itens:
 		var p := ponto_de(id)
@@ -486,7 +499,6 @@ func _achar_foco() -> void:
 			melhor = ang
 			foco_id = id
 	ui.pontos = pontos.filter(func(x): return x["id"] != foco_id)
-	ui.foco = {}
 	if foco_id != "":
 		ui.foco = {"tela": cam.unproject_position(ponto_de(foco_id)), "nome": itens[foco_id]["nome"].call() if itens[foco_id]["nome"] is Callable else itens[foco_id]["nome"], "verbo": itens[foco_id]["verbo"]}
 
@@ -513,6 +525,9 @@ func _perto(id: String) -> bool:
 func _toque(pos: Vector2) -> void:
 	if not jogando or not jogador.livre:
 		return
+	if not atento():
+		ui.adiantar()                        # o toque passa a frase; não escolhe mais nada
+		return
 	var cam := jogador.camera
 	_dedo = cam.project_ray_normal(pos)
 	var melhor := 100.0
@@ -531,13 +546,10 @@ func _toque(pos: Vector2) -> void:
 
 
 func usar(id: String) -> void:
-	if not jogando or not jogador.livre:
+	if not jogando or not jogador.livre or not atento():
 		return
 	ui.aprendeu("tocar")
-	if ui.falando() and _ultimo == id and _t - _ultimo_t < 0.6:
-		return                                   # dedo nervoso: o mesmo toque duas vezes
 	_ultimo = id
-	_ultimo_t = _t
 	sons.toca("examinar")
 	itens[id]["usar"].call()
 

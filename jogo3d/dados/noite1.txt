@@ -191,11 +191,17 @@ acao toque:1.3 segura:1.6
 			Lívia: Cuidado com o pé!
 			& livia -1
 ...
-Lívia: Eu sou a Lívia, aliás. Trabalho aqui. Ainda.
 se tacas-salvas
+	Lívia: Eu sou a Lívia, aliás. Trabalho aqui. Ainda.
 	Lívia: Vai entrando, tá quentinho! Eu largo isto na recepção e já faço o check-in de vocês.
 senao
-	Lívia: Vai entrando, tá quentinho! Eu varro isto aqui e já faço o check-in de vocês.
+	@ osvaldo_ajuda
+	Osvaldo: Ô, menina. É a terceira caixa este mês.
+	Lívia: Segunda, seu Osvaldo. A outra foi prato.
+	Osvaldo: Larga isso, que eu junto. Vai fazer o check-in do pessoal.
+	@ olha osvaldo
+	Osvaldo: E vocês, vão entrando. Tem café, tem fogo e, por enquanto, tem taça.
+	Lívia: Eu sou a Lívia, aliás. Trabalho aqui. Ainda.
 
 # ------------------------------------------------------------ 17h50, O CHECK-IN
 
@@ -497,6 +503,7 @@ Osvaldo: O cunhado voltou.
 		Osvaldo: Então te aquece aí, que a janta demora mas vem.
 
 == livia-balcao | livia | 18h27-19h14 |
+Lívia: Oi! Sou eu, de uniforme. O casaco tá secando atrás do fogão.
 Lívia: Precisa de alguma coisa? Toalha? Lenha? Fofoca?
 > livia-papo
 
@@ -669,6 +676,7 @@ Helena: Fala a verdade. Acertei na pousada, não acertei?
 # ------------------------------------------------------------ 18h50, A FOTO
 
 == foto
+@ maquina peito
 @ olha helena
 Helena: Vamos tirar uma foto. Todo mundo junto.
 Helena: Vai que ano que vem a gente não consegue reunir todo mundo de novo.
@@ -697,7 +705,18 @@ Helena: Quieto. {nome}, só falta você. Onde quer ficar?
 -~ (Ficar na ponta)
 	! foto-ponta
 	@ pose ponta
-Helena: Um… dois… Gustavo, olha pra câmera… três!
+se foto-tirou
+	@ visor
+	Helena: Quando eu falar três! Um… dois… Gustavo, olha pra câmera…
+	@ atencao
+	acao toque:4
+		errou
+			Helena: Três! …É o botão de cima! O de cima!
+senao
+	@ maquina rosto
+	Helena: Um… dois… Gustavo, olha pra câmera…
+	@ atencao
+	Helena: …três!
 @ foto
 se foto-tirou
 	Kaio: Ficou dois graus torta. Mas ficou boa.

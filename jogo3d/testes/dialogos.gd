@@ -93,5 +93,33 @@ func _ready() -> void:
 	dedo(0, Vector2(700, 300), false)
 	await espera(0.3)
 	ok(not mundo.cenas.ocupada(), "o toque curto adianta")
+	# com um texto na tela, nada mais se oferece; E (ou um toque) passa a frase, e tudo volta
+	while not mundo.atento():
+		await get_tree().process_frame
+	mundo.jogador.livre = true
+	Estado.minuto = 1100
+	mundo.situar_tudo()
+	mundo.jogador.position = Vector3(-7.0, 0.02, 1.6)
+	mundo.jogador.virar_para(PI / 2 + 0.55, -0.45)
+	await espera(0.3)
+	ok(not mundo.ui.pontos.is_empty() or mundo.foco_id != "", "há coisas para tocar na sala")
+	mundo.usar("radio")
+	await espera(0.1)
+	var na_tela: String = u._legenda.text
+	ok(na_tela != "" and mundo.foco_id == "" and u.pontos.is_empty(), "com texto na tela, as opções somem")
+	mundo.usar("sofa")
+	ok(not Estado.tem("p-chave"), "e não dá para usar outra coisa")
+	var fila := u._fila.size()
+	await espera(0.3)
+	mundo.jogador.usar.emit()
+	await espera(0.2)
+	ok(u._legenda.text != na_tela and u._fila.size() == fila - 1, "E passa a frase na hora")
+	while not mundo.atento():
+		mundo.jogador.usar.emit()
+		await espera(0.1)
+	await espera(0.1)
+	ok(not mundo.ui.pontos.is_empty() or mundo.foco_id != "", "acabou o texto, as opções voltam")
+	mundo.usar("sofa")
+	ok(Estado.tem("p-chave"), "e dá para usar de novo")
 	print("DIÁLOGOS: %s" % ("OK (0 falhas)" if falhas == 0 else "%d FALHA(S)" % falhas))
 	get_tree().quit(falhas)

@@ -290,13 +290,55 @@ func _montar_portas() -> void:
 		d["pedida"] = 0.0
 		portas[id] = d
 		d["fresta"] = _tapar_frestas(d["folhas"], c, ao_longo_x)
+		if not id in ["porta_servico", "porta_maquinas"]:        # estas já trazem o batente
+			_forrar_vao(c, ao_longo_x)
+
+
+## O vão tem forro próprio (lados, topo e soleira): o cômodo do outro lado não é desenhado, e sem isto
+## a folha parece solta no ar.
+func _forrar_vao(c: Array, ao_longo_x: bool) -> void:
+	const FUNDO := 0.15                                     # espessura das paredes
+	var meia: float = c[3] / 2 + 0.0015                     # um fio atrás do forro que vem com a parede
+	var alto := 2.2015 if c[0] == "porta_dupla" else 2.1015
+	var meio: Vector3 = c[4]
+	if ao_longo_x:
+		meio.z = -3.075 if meio.z > -3.5 else -4.075
+	else:
+		meio.x = signf(meio.x) * 4.075
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# cada face: [origem, para onde cresce, normal, comprimento, tom]
+	for f: Array in [[Vector3(-meia, -0.002, 0), Vector3.UP, Vector3.RIGHT, alto, 0.7], [Vector3(meia, -0.002, 0), Vector3.UP, Vector3.LEFT, alto, 0.7],
+			[Vector3(-meia, alto, 0), Vector3.RIGHT, Vector3.DOWN, meia * 2, 0.5], [Vector3(-meia, -0.002, 0), Vector3.RIGHT, Vector3.UP, meia * 2, 0.55]]:
+		var q := []
+		for k: Vector2 in [Vector2(0, -0.5), Vector2(1, -0.5), Vector2(1, 0.5), Vector2(0, 0.5)]:
+			q.append([f[0] + f[1] * (k.x * f[3]) + Vector3(0, 0, k.y * FUNDO), Vector2(k.y * FUNDO, k.x * f[3])])
+		var ordem := [0, 1, 2, 0, 2, 3]
+		if (q[1][0] - q[0][0]).cross(q[2][0] - q[0][0]).dot(f[2]) > 0.0:      # no Godot a frente é no sentido do relógio
+			ordem = [0, 2, 1, 0, 3, 2]
+		for i: int in ordem:
+			st.set_normal(f[2])
+			st.set_uv(q[i][1])
+			st.set_color(Color(f[4], f[4], f[4]))
+			st.add_vertex(q[i][0])
+	st.generate_tangents()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = Pecas.material("mat_madeira_escura")
+	m.position = Vector3(meio.x, 0, meio.z)
+	m.rotation.y = 0.0 if ao_longo_x else PI / 2
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
 
 
 ## Porta fechada não deixa ver o vazio pelas frestas: um miolo escuro dentro da folha.
 func _tapar_frestas(folhas: Array, c: Array, ao_longo_x: bool) -> MeshInstance3D:
 	var meio := Vector3.ZERO
 	for f: MeshInstance3D in folhas:
-		meio += (f.global_transform * f.get_aabb()).get_center() / folhas.size()
+		var cx := f.get_aabb()
+		if cx.size.z > 0.12:                       # barra e maçaneta de um lado só: a folha é a parte rente à dobradiça
+			cx = AABB(Vector3(cx.position.x, cx.position.y, -0.04), Vector3(cx.size.x, cx.size.y, 0.04))
+		meio += (f.global_transform * cx).get_center() / folhas.size()
 	var m := Pecas.caixa(self, Vector3.ZERO, Vector3(c[3] + 0.07, 2.2, 0.006) if ao_longo_x else Vector3(0.006, 2.2, c[3] + 0.07), "mat_fresta")
 	m.position = Vector3(c[4].x if ao_longo_x else meio.x, 1.1, meio.z if ao_longo_x else c[4].z)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -379,20 +421,60 @@ func _filmar() -> void:
 	_cam_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+const NA_FOTO := ["osvaldo", "gustavo", "kaio", "leroy", "caio", "agnes", "kim"]
+const LENTE := Vector3(-8.2, 1.6, 0.95)
+
+## Quem está na sala, na ordem da fila.
+func _para_a_foto() -> Array:
+	return NA_FOTO.filter(func(id: String):
+		var p: Pessoa = mundo.pessoas[id]
+		return p.visible and de(p._caminho[-1] if p.andando() else p.position) == "sala_estar")
+
+
+## Todos lado a lado, sem buraco. "depois_de": ao lado direito de quem entra mais alguém ("" = na ponta esquerda).
+## Quem entra é a Helena ou, sem corpo, você: o ponto fica livre e é devolvido.
+func alinhar(depois_de: String, helena := false) -> Vector3:
+	var l := _para_a_foto()
+	var vago := l.find(depois_de) + 1
+	l.insert(vago, "helena" if helena else "voce")
+	var passo := 0.5
+	var ponto := Vector3.ZERO
+	for i in l.size():
+		var onde := Vector3(LENTE.x + (i - (l.size() - 1) / 2.0) * passo, 0, Mundo.FILA_Z)
+		if i == vago:
+			ponto = onde
+		if l[i] != "voce":
+			mundo.cenas.posar(mundo.pessoas[l[i]], onde, LENTE)
+	return ponto
+
+
 ## 18h50: Helena tira a foto. Ela sai com quem estava lá, e com quem ninguém viu.
 func _tirar_foto() -> void:
+	var parados: Array[Pessoa] = []              # fora da cena ninguém mandou posar: posam só para o clique
+	for id: String in NA_FOTO + ["helena"]:
+		var p: Pessoa = mundo.pessoas[id]
+		if p.visible and not p.andando() and not p.sentada() and de(p.position) == "sala_estar" and p.position.z < -2.0:
+			if p.posando == Vector3.INF:
+				p.posando = LENTE
+				parados.append(p)
+			p.encarar(LENTE)
+	mundo.sons.toca("camera_flash")
+	if de(mundo.jogador.position) == "sala_estar":
+		mundo.ui.clarao()
+	await get_tree().process_frame               # as cabeças viram antes do clique
+	await get_tree().process_frame
 	if _foto_vp:
 		_foto_vp.queue_free()
 	_foto_vp = SubViewport.new()
-	_foto_vp.size = Vector2i(480, 440)
+	_foto_vp.size = Vector2i(720, 660)
 	_foto_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(_foto_vp)
 	var c := Camera3D.new()
 	_foto_vp.add_child(c)
-	c.fov = 60
+	c.fov = 64
 	c.far = 20
 	c.cull_mask = 3
-	c.look_at_from_position(Vector3(-8.2, 1.6, 0.95), Vector3(-8.2, 1.0, -2.6))
+	c.look_at_from_position(LENTE, Vector3(LENTE.x, 1.0, -2.6))
 	var luz := OmniLight3D.new()
 	luz.light_energy = 1.3
 	luz.light_color = Color("#fff4e2")
@@ -401,8 +483,8 @@ func _tirar_foto() -> void:
 	add_child(luz)
 	# a silhueta: no lugar onde você estava, ou na ponta da fila
 	var j := mundo.jogador.position
-	var onde := Vector3(-9.42, 0, -2.7)
-	if de(j) == "sala_estar" and j.z < -1.9:
+	var onde := Vector3(Mundo.FILA[0] - 0.5, 0, Mundo.FILA_Z)
+	if de(j) == "sala_estar" and j.z < -1.9 and (Estado.noites == 0 or not mundo.alguem_perto(Vector3(j.x, 0, j.z), 0.4)):
 		onde = Vector3(j.x, 0, j.z)
 	elif Estado.noites == 0:                     # na primeira noite você só sai na foto se estiver nela
 		onde = Vector3(0, -50, 0)
@@ -419,9 +501,6 @@ func _tirar_foto() -> void:
 	for q: Pessoa in mundo.pessoas.values():
 		if de(q.position) == "sala_estar":
 			q.desenhar(true)
-	mundo.sons.toca("camera_flash")
-	if de(j) == "sala_estar":
-		mundo.ui.clarao()
 	for i in 2:                                      # sem tela (testes) o desenho nunca termina
 		if DisplayServer.get_name() == "headless":
 			await get_tree().process_frame
@@ -437,6 +516,10 @@ func _tirar_foto() -> void:
 		_foto_vp = null
 	s.queue_free()
 	luz.queue_free()
+	for p in parados:
+		p.posando = Vector3.INF
+		if p.alvo_olhar == LENTE:
+			p.alvo_olhar = Vector3.INF
 
 
 func _revelar(img: Image) -> void:
@@ -664,9 +747,9 @@ func _ver_foto() -> void:
 	if Estado.noites > 0:
 		mundo.pensa("Sete pessoas posaram na frente da lareira. Na foto eu conto oito, e a oitava é uma mancha.", "p-foto")
 	elif Estado.fatos.has("foto-sem"):
-		mundo.pensa("Todo mundo espremido na frente da lareira. Deixaram um espaço, e eu não cheguei.")
+		mundo.pensa("Sete pessoas, ombro com ombro. Ninguém deixou espaço. Nem parece que falta alguém.")
 	elif Estado.fatos.has("foto-tirou"):
-		mundo.pensa("Saiu todo mundo, com o Gustavo piscando. Só falta quem tirou a foto.")
+		mundo.pensa("Saiu todo mundo, até o Gustavo olhando para a frente. Só falta quem tirou a foto.")
 	else:
 		mundo.pensa("Todo mundo nítido. No meu lugar, um borrão escuro. Tem ombro, tem braço, não tem cara.", "p-borrao")
 
@@ -911,11 +994,16 @@ func situar(minuto: int) -> void:
 func no_minuto(minuto: int) -> void:
 	maquinas.no_minuto(minuto)
 	match minuto:
+		1129:
+			if Estado.noites > 0 and mundo.pessoas["helena"].visible:
+				mundo.pessoas["helena"].erguer_maquina()
 		1130:
 			if Estado.noites > 0:
 				_tirar_foto()
 		1131:
 			_polaroide.visible = _polaroide.visible or Estado.noites > 0
+			if Estado.noites > 0:
+				mundo.pessoas["helena"].guardar_maquina()
 		1112, 1119:
 			_tacada(minuto == 1112)
 		QUEDA:

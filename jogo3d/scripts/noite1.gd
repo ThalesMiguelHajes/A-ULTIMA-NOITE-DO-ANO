@@ -532,24 +532,71 @@ func faz_tacas(a: Array) -> void:
 		await get_tree().create_timer(0.5).timeout
 
 
+## Osvaldo vem do outro lado da varanda para juntar os cacos.
+func faz_osvaldo_ajuda(_a: Array) -> void:
+	var o: Pessoa = mundo.pessoas["osvaldo"]
+	var c := mundo.exterior._caixa.position
+	mundo.cenas.prender(o)
+	mundo.cenas._presos[o] = []
+	if o.position.distance_to(c) > 3.2:
+		o.position = c + Vector3(3.0, 0, 0.6)
+	o.ir([c + Vector3(0.72, 0, 0.22)])
+	mundo.cenas.olhar(o)
+	await get_tree().create_timer(1.6).timeout
+
+
+## Todos se ajeitam lado a lado, com você (ou a Helena) no lugar escolhido.
 func faz_pose(a: Array) -> void:
-	var onde: Vector2 = {"kim": Vector2(-5.62, -2.4), "meio": Vector2(-7.45, -1.98), "ponta": Vector2(-9.42, -2.5), "camera": Vector2(-8.2, 1.05)}[a[0]]
 	await mundo.ui.escurecer(1.0, 0.3).finished
-	faz_vai([onde.x, onde.y, 0.0 if a[0] == "camera" else 180.0])
+	var h: Pessoa = mundo.pessoas["helena"]
 	if a[0] == "camera":
-		var h: Pessoa = mundo.pessoas["helena"]
-		h.position = Vector3(-9.35, 0, -2.4)
-		h.alvo_olhar = Vector3(-8.2, 1.5, 1.0)
-		h.rotation.y = 0.3
-		mundo.cenas.olhar(Vector3(-7.9, 1.25, -2.6))
+		h._guardar_ja(true)                      # a máquina está com você
+		mundo.comodos.alinhar("kaio", true)
+		faz_vai([-8.2, 1.05, 0.0])
+		mundo.cenas.olhar(Vector3(-8.2, 1.2, -2.6))
 	else:
+		var p := mundo.comodos.alinhar({"kim": "agnes", "meio": "leroy", "ponta": ""}[a[0]])
+		h.ir([])
+		h.position = Vector3(-8.2, 0, 1.75)
+		faz_vai([p.x, p.z, 180.0])
 		faz_olha(["helena"])
+	mundo.pessoas["gustavo"].alvo_olhar = Vector3(-12.0, 1.7, -0.6)      # distraído com a janela
 	mundo.ui.escurecer(0.0, 0.4)
+	await get_tree().create_timer(0.4).timeout
+
+
+## Todo mundo para a lente, e o Gustavo também.
+func faz_atencao(_a: Array) -> void:
+	for id: String in Comodos.NA_FOTO + ["helena"]:
+		if mundo.pessoas[id].posando != Vector3.INF:
+			mundo.pessoas[id].alvo_olhar = Comodos.LENTE
+	await get_tree().create_timer(0.5).timeout
+
+
+## A Helena e a máquina: "peito" mostra, "rosto" mira, "guarda" devolve ao peito.
+func faz_maquina(a: Array) -> void:
+	var h: Pessoa = mundo.pessoas["helena"]
+	match a[0]:
+		"peito": h.erguer_maquina(0.45)          # sem esperar: ela fala enquanto pega
+		"rosto":
+			mundo.cenas.olhar(h)
+			h.alvo_olhar = Vector3(-8.2, 1.4, -2.5)
+			await h.erguer_maquina(1.0)
+		"guarda": h.guardar_maquina() if h.carga else h._guardar_ja()
+
+
+func faz_visor(_a: Array) -> void:
+	mundo.cenas.olhar(Vector3(-8.2, 1.2, -2.6))
+	mundo.cenas.visor = true
 
 
 func faz_foto(_a: Array) -> void:
 	mundo.comodos._tirar_foto()
 	await get_tree().create_timer(1.6).timeout
+	mundo.cenas.visor = false
+	for p: Pessoa in mundo.pessoas.values():
+		p.posando = Vector3.INF                  # a fila se desfaz
+	faz_maquina(["guarda"])
 	mundo.comodos._polaroide.visible = true
 	if mundo.comodos.foto:
 		mundo.ui.mostrar_foto(mundo.comodos.foto)

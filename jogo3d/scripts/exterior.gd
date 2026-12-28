@@ -218,7 +218,9 @@ func _objetos() -> void:
 	m.registrar("banquinho", Vector3(8.6, 0.35, 4.2), "Banquinho", "Olhar", func():
 		var novo := Estado.dar("mauro")
 		m.pensa("Um papel no chão: 96.45 e 101.37, a lápis. No verso, \"Mauro, manutenção\" e um telefone." if novo else "96.45 e 101.37. Deve ser estação de rádio.", "p-frequencias"))
-	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func(): m.pensa("A caixa toda virou caco, menos esta. Rolou até aqui sem um risco.", "p-taca"), 1.8, func(): return _taca.visible)
+	m.registrar("taca", func(): return _taca.position + Vector3(0, 0.1, 0), "Taça", "Pegar", func():
+		m.pensa("A caixa toda virou caco, menos esta. O seu Osvaldo pôs no balcão, em pé, como quem guarda uma prova." if _taca.position.y > 0.5 else "A caixa toda virou caco, menos esta. Rolou até aqui sem um risco.", "p-taca"), 1.8, func(): return _taca.visible)
+	_montar_cacos()
 	m.registrar("portao", Vector3(0, 0.9, 34), "Portão", "Olhar", func(): m.pensa(_ver_portao()), 2.6)
 	m.registrar("caminhonete", Vector3(10, 0.6, 14.4), "Caminhonete", "Olhar", func():
 		m.pensa("A corda na caçamba está encharcada. O motor ainda estala, esfriando." if Estado.hora() >= 1363 else "Vermelha, com mais ferrugem que tinta. Na caçamba tem lona, corda e ferramenta."), 2.2)
@@ -270,13 +272,96 @@ func situar(minuto: int) -> void:
 	var caiu := minuto >= 1063 and not Estado.fatos.has("tacas-salvas")
 	_na_mao(false)
 	_caixa.visible = true
-	_caixa.position = Vector3(-1.3, 0, 4.35) if caiu else PERTO_DO_BALCAO
+	_levar_cacos(false)
+	_caixa.position = PERTO_DO_BALCAO if not caiu else (CANTO if minuto >= 1077 else Vector3(-1.3, 0, 4.35))
 	_caixa.rotation = Vector3(0, 0.44, 0)
+	_espalhar(Vector3(-1.3, 0, 4.35))
+	_cacos.visible = caiu and minuto < 1077
 	if minuto < 1063 or not caiu and minuto < 1070:
 		_na_mao(true)
 	_taca.visible = caiu
-	_taca.position = Vector3(-2.0, 0.045, 5.3)
+	_taca_no_balcao() if minuto >= 1077 else _taca_deitada(Vector3(-2.0, 0.045, 5.3))
 	_luz(minuto < 1363)
+
+
+const CANTO := Vector3(12.75, 0, 4.25)                 # onde o Osvaldo deixa a caixa dos cacos
+const N_CACOS := 26
+var _cacos := MultiMeshInstance3D.new()
+
+func _montar_cacos() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Vector3 in [Vector3(-0.02, 0, -0.012), Vector3(0.022, 0.004, -0.004), Vector3(-0.004, 0, 0.02)]:
+		st.set_normal(Vector3.UP)
+		st.add_vertex(v)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.86, 0.93, 0.96, 0.55)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.08
+	m.metallic_specular = 0.9
+	st.set_material(m)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = st.commit()
+	mm.instance_count = N_CACOS
+	_cacos.multimesh = mm
+	_cacos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cacos.visible = false
+	add_child(_cacos)
+
+
+## Sempre no mesmo desenho: em todas as noites eles caem igual.
+func _espalhar(centro: Vector3) -> void:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 1743
+	for i in N_CACOS:
+		var ang := sorte.randf() * TAU
+		var d := sorte.randf_range(0.34, 0.85)
+		var b := Basis.from_euler(Vector3(sorte.randf_range(-0.2, 0.2), sorte.randf() * TAU, 0)).scaled(Vector3.ONE * sorte.randf_range(0.5, 1.6))
+		_cacos.multimesh.set_instance_transform(i, Transform3D(b, centro + Vector3(cos(ang) * d, 0.008, sin(ang) * d)))
+	_cacos.multimesh.visible_instance_count = -1
+
+
+func _taca_deitada(p: Vector3) -> void:
+	_taca.rotation = Vector3(PI / 2, 0.6, 0)
+	_taca.position = p
+
+
+func _taca_no_balcao() -> void:
+	_taca.rotation = Vector3.ZERO
+	_taca.position = Vector3(-0.09, Recepcao.BASE, -1.2)
+
+
+## Osvaldo ajuda: junta os cacos, põe a taça que sobrou no balcão e leva a caixa para o canto da varanda.
+func _juntar(delta: float) -> void:
+	var o: Pessoa = mundo.pessoas["osvaldo"]
+	var ali := _cacos.visible and o.visible and not o.andando() and Vector2(o.position.x - _caixa.position.x, o.position.z - _caixa.position.z).length() < 1.5
+	o.curvado = 1.0 if ali and not o.conversando else 0.0
+	if ali and _cacos.multimesh.visible_instance_count != 0:
+		_junta += delta * 0.7
+		var n := maxi(N_CACOS - int(_junta), 0)
+		_cacos.multimesh.visible_instance_count = n
+
+
+var _junta := 0.0
+
+func _levar_cacos(sim: bool) -> void:
+	var o: Pessoa = mundo.pessoas.get("osvaldo")
+	if o == null:
+		return
+	if sim and o.carga == null:
+		_junta = 0.0
+		_cacos.visible = false
+		o.curvado = 0.0
+		o.carregar(_caixa)
+		_taca_no_balcao()
+	elif not sim:
+		_junta = 0.0
+		if o.carga == _caixa:
+			o.largar(self)
+	if _forma:
+		_forma.set_deferred("disabled", sim)
 
 
 const PERTO_DO_BALCAO := Vector3(3.35, 0, -0.35)     # onde Lívia pousa a caixa, se ela chegar inteira
@@ -297,6 +382,11 @@ func _na_mao(sim: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	_juntar(delta)
+	var o: Pessoa = mundo.pessoas["osvaldo"]
+	if o.carga and not o.andando() and o.position.x > 11.5:
+		_levar_cacos(false)
+		create_tween().tween_property(_caixa, "position", CANTO, 0.6).set_trans(Tween.TRANS_SINE)
 	var l: Pessoa = mundo.pessoas.get("livia")
 	if l == null or l.carga == null:
 		return
@@ -313,6 +403,9 @@ func no_minuto(minuto: int) -> void:
 	if minuto == 1063:
 		if not Estado.fatos.has("cena:tacas"):
 			quebrar_tacas()
+	elif minuto == 1077:
+		if not Estado.fatos.has("tacas-salvas"):
+			_levar_cacos(true)
 	elif minuto == 1363:
 		_luz(false)
 
@@ -337,15 +430,22 @@ func quebrar_tacas(com_fala := true) -> void:
 	var j := mundo.jogador.global_position
 	await get_tree().create_timer(0.42).timeout
 	mundo.sons.toca("vidro_quebra")
+	_espalhar(chao)
+	_cacos.visible = true
+	for e: Dictionary in mundo.pessoas["osvaldo"].rotina:
+		if e.has("cacos"):
+			e["em"] = chao + Vector3(0.72, 0, 0.22)
+			e["olha"] = chao
 	_taca.visible = true
-	_taca.position = chao + Vector3(0, 0.045, 0)
+	_taca_deitada(chao + Vector3(0, 0.045, 0))
 	# rola até você, se você estiver na varanda; senão, até a escada
 	var alvo := Vector3(-2.0, 0, 5.3)
 	if j.z > 3.3 and j.z < 6.0:
 		alvo = Vector3(j.x, 0, j.z) + (chao - Vector3(j.x, 0, j.z)).normalized() * 0.35
 	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(_taca, "position", alvo + Vector3(0, 0.045, 0), 2.6).set_delay(0.3)
 	if com_fala and j.distance_to(Vector3(-1.2, 0, 4.7)) < 12.0:
-		mundo.ui.falar([{"quem": "Lívia", "texto": "Ah, não. De novo." if Estado.noites > 0 else "Meu Deus! Desculpa! Eu juro que normalmente sou mais cuidadosa."}])
+		mundo.ui.falar([{"quem": "Lívia", "texto": "Ah, não. De novo." if Estado.noites > 0 else "Meu Deus! Desculpa! Eu juro que normalmente sou mais cuidadosa."},
+			{"quem": "Osvaldo", "texto": "Larga isso, menina, que eu junto. Vai atender o pessoal."}])
 	for p in ["osvaldo", "kaio", "agnes"]:
 		if mundo.pessoas[p].visible:
 			mundo.pessoas[p].olhar(chao + Vector3(0, 1, 0), 3.0)

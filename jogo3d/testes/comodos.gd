@@ -12,6 +12,13 @@ func ok(c: bool, t: String) -> void:
 func espera(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
+## Passa as frases na tela até poder tocar na próxima coisa.
+func usa(id: String) -> void:
+	while not mundo.atento():      # uma coisa de cada vez: passa as frases até poder
+		mundo.ui.adiantar()
+		await get_tree().process_frame
+	mundo.usar(id)
+
 func hora(m: float) -> void:
 	Estado.minuto = m
 	mundo.situar_tudo()
@@ -53,18 +60,18 @@ func _ready() -> void:
 	# escritório: trancado por fora, abre por dentro e fica aberto para sempre
 	hora(1170)                                   # sem Beatriz lá
 	await por(Vector3(-3.1, 0.02, -2.2))
-	mundo.usar("porta_escritorio")
+	await usa("porta_escritorio")
 	await espera(1.0)
 	ok(c.portas["porta_escritorio"]["abertura"] == 0.0, "por fora, trancado")
 	await por(Vector3(-3.1, 0.02, -4.2))
-	mundo.usar("porta_escritorio")
+	await usa("porta_escritorio")
 	await espera(1.0)
 	ok(c.portas["porta_escritorio"]["abertura"] > 0.9, "por dentro, abre")
 	await por(Vector3(1.0, 0.02, 1.5))
 	await espera(5.0)
 	ok(c.portas["porta_escritorio"]["abertura"] == 0.0, "longe, fecha sozinha")
 	await por(Vector3(-3.1, 0.02, -2.2))
-	mundo.usar("porta_escritorio")
+	await usa("porta_escritorio")
 	await espera(1.0)
 	ok(c.portas["porta_escritorio"]["abertura"] > 0.9, "agora abre por fora")
 	# parado no vão, a porta não fecha em cima
@@ -73,12 +80,12 @@ func _ready() -> void:
 	ok(c.portas["porta_escritorio"]["abertura"] > 0.9, "não fecha em cima de mim")
 	# a gaveta pede a chave do sofá
 	await por(Vector3(-0.7, 0.02, -6.2))
-	mundo.usar("gaveta_e")
+	await usa("gaveta_e")
 	ok(not Estado.tem("p-pendulo"), "gaveta trancada sem a chave")
-	mundo.usar("sofa")
+	await usa("sofa")
 	ok(Estado.tem("p-chave") and not c._chave.visible, "peguei a chave")
 	await espera(1.0)
-	mundo.usar("gaveta_e")
+	await usa("gaveta_e")
 	ok(Estado.tem("p-pendulo"), "a chave abre a gaveta")
 	# só se desenha o cômodo onde se está
 	await por(Vector3(8.7, 0.02, 1.3))
@@ -95,15 +102,15 @@ func _ready() -> void:
 	ok(not c._polaroide.visible, "antes das 18h50 não há foto")
 	await espera(12.0)
 	ok(c._polaroide.visible, "depois, a foto está na mesa")
-	mundo.usar("fotografia")
+	await usa("fotografia")
 	ok(Estado.tem("p-foto"), "a foto dá a pista")
 	hora(1125)
 	ok(not c._polaroide.visible, "na outra noite ela ainda não existe")
 	# TV e rádio são elétricos
-	mundo.usar("tv")
+	await usa("tv")
 	ok(c._telas[0].get_shader_parameter("ligada") > 0.5 and Estado.tem("p-tv"), "a TV liga")
 	hora(1362.8)
-	mundo.usar("tv")
+	await usa("tv")
 	await espera(2.0)
 	ok(c._telas[0].get_shader_parameter("ligada") < 0.5, "o apagão desliga a TV")
 	ok(c._luzes.all(func(l): return l.light_energy == 0.0) and c._fogo.light_energy > 1.0, "só a lareira continua")

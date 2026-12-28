@@ -81,6 +81,9 @@ func _ready() -> void:
 				mira(Vector3(-2.2, 1.05, 3.07))
 			else:
 				mundo.jogador.virar_para(0.0 if caso[1] > 3.07 else PI, 0.0)
+			while not mundo.atento():                # alguém falando: a porta espera
+				mundo.ui.adiantar()
+				await get_tree().process_frame
 			await espera(0.2)
 			ok(mundo.foco_id == "porta", "%s: a porta fica em foco (foco: '%s')" % [caso[0], mundo.foco_id])
 			if modo == "botão":
