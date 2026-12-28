@@ -66,7 +66,7 @@ func _ready() -> void:
 		if j.position.y < -3.0 or absf(j.position.x) > 40.0 and mundo.jogando:
 			ok(false, "saiu do mundo em %s às %s" % [j.position, Estado.hora_texto()])
 			break
-		match rng.randi() % 14:
+		match rng.randi() % 15:
 			0, 1, 2, 3:
 				dedo(0, pe, true)
 				var rumo := Vector2.from_angle(rng.randf() * TAU) * 95.0
@@ -103,6 +103,16 @@ func _ready() -> void:
 				await get_tree().process_frame
 			13:
 				mundo.jogador.position = [Vector3(-2.2, 0.1, 5), Vector3(0, 0.1, 1), Vector3(2, 0, 20), Vector3(9, 0.1, 5), Vector3(0, 0.1, -2)][rng.randi() % 5] if mundo.jogando else mundo.jogador.position
+			14:                                      # E, às vezes segurado
+				var e := InputEventKey.new()
+				e.physical_keycode = KEY_E
+				e.pressed = true
+				Input.parse_input_event(e)
+				for k in rng.randi_range(1, 50):
+					await get_tree().process_frame
+				e = e.duplicate()
+				e.pressed = false
+				Input.parse_input_event(e)
 		await get_tree().process_frame
 		if get_tree().paused:
 			mundo.ui._fechar_menu()
@@ -131,7 +141,7 @@ func _salvar_e_voltar() -> void:
 	ok(FileAccess.file_exists(Estado.ARQUIVO), "guardou sozinho depois de uma descoberta")
 	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await get_tree().process_frame
-	ok(get_tree().paused and mundo.ui._menu != null and mundo.ui._menu.find_children("*", "Button", true, false).size() == 4, "\"voltar\" abre a pausa em vez de fechar")
+	ok(get_tree().paused and mundo.ui._menu != null and mundo.ui._menu.find_children("*", "Button", true, false).size() == 5, "\"voltar\" abre a pausa em vez de fechar")
 	get_tree().paused = false
 	var hora := Estado.hora()
 	mundo.queue_free()                       # como se o jogo tivesse fechado sozinho
