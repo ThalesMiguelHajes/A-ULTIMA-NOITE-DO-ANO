@@ -1077,7 +1077,7 @@ Agnes: O Leroy me deu um disco. Eu não tenho onde tocar um disco.
 	Agnes: Eu já senti coisa com fome e já senti coisa com raiva. Essa tá só esperando.
 	& agnes +2
 	!! p-amuleto
--~ (Rir com ela)
+-~ (Rir)
 	& agnes +1
 	Agnes: Se ele perguntar, eu já ouvi duas vezes e chorei nas duas.
 
@@ -1111,7 +1111,7 @@ Leroy: Pede uma música. O Caio pediu pagode e perdeu a vez.
 	& caio +1
 	& agnes +1
 	! cantou
-- Toca aquela das três notas. {ouviu-notas}
+- Toca aquela das três notas. {leroy-tres}
 	Leroy: Que três notas?
 	. Eu cantarolo. Ele escuta com a cabeça baixa.
 	Leroy: …Eu tava tocando isso? Eu não conheço essa música.
