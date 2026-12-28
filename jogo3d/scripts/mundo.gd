@@ -34,6 +34,7 @@ var _env := Environment.new()
 var _ceu := DirectionalLight3D.new()
 var _chuva := GPUParticles3D.new()
 var _lanterna := SpotLight3D.new()
+var lanterna := Lanterna.new()
 var _lugar := ""
 var _dentro := 0.0                   # 0 fora, 1 dentro da casa: menos luz do céu e neblina
 var _andou_som := 0.0
@@ -77,6 +78,8 @@ func _ready() -> void:
 	noite1.mundo = self
 	add_child(noite1)
 	noite1.montar()
+	lanterna.mundo = self
+	add_child(lanterna)
 
 	jogador.usar.connect(func(): if ui.falando(): ui.adiantar() elif foco_id != "": usar(foco_id))
 	jogador.tocou_na_tela.connect(_toque)
@@ -272,7 +275,7 @@ func _montar_pessoas() -> void:
 		[1424, "s_noroeste", Vector3(-9.9, 0, -2.7), fogo]])
 	R.call("mauro", "mauro", [
 		[1060, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)],
-		[1090, "w_norte", Vector3(12.2, 0, -11.9), Vector3(11, 0, -11.9)],
+		[1085, "d_meio", Vector3(8.85, 0, -12.25), Vector3(9.5, 0, -13.7)],
 		[1100, "v_leste", null, Vector3(8.6, 0, 9)],
 		[1178, "k_leste", Vector3(9.3, 0, -6.6), Vector3(7.7, 0, -7.6)],
 		[1207, "l_cozinha", Vector3(6.4, 0, -3.1), Vector3(8.7, 0, -0.6)],
@@ -335,6 +338,11 @@ func _pessoa(id: String, modelo: String, cor := Color.WHITE) -> Pessoa:
 	return p
 
 
+## A luz do celular está acesa? (scripts/lanterna.gd)
+func lanterna_acesa() -> bool:
+	return celular != null and celular.get("lanterna_ligada") == true and jogando
+
+
 func alguem_perto(p: Vector3, raio: float) -> bool:
 	return pessoas.values().any(func(x): return x.visible and x.global_position.distance_to(p) < raio)
 
@@ -393,6 +401,8 @@ func _aplicar_clima(minuto: float) -> void:
 	_env.ambient_light_energy = lerpf(a[2], b[2], t) * lerpf(1.0, 0.5 if recepcao.energia else 1.15, _dentro)
 	_env.fog_density *= lerpf(1.0, 0.25, _dentro)
 	_ceu.light_energy = lerpf(a[4], b[4], t) * lerpf(1.0, 0.15, _dentro)
+	_env.ambient_light_energy *= comodos.deposito.claro      # o depósito é um breu
+	_ceu.light_energy *= comodos.deposito.claro
 
 
 func parar_chuva(sim: bool) -> void:
@@ -418,7 +428,7 @@ func _process(delta: float) -> void:
 	if dentro:                                   # de dentro, a chuva cai lá fora
 		_chuva.global_position.z = 15.5
 	sons.volume("chuva_interior", 2.0 if p.z < 3.0 else (9.0 if dentro else 13.0))
-	_lanterna.visible = celular != null and celular.get("lanterna_ligada") == true and jogando
+	_lanterna.visible = lanterna_acesa()
 	if not jogando:
 		foco_id = ""
 		ui.foco = {}

@@ -61,7 +61,6 @@ func _registrar() -> void:
 	m.registrar("capas", _em("capas", 1.3), "Capas de chuva", "Olhar", func(): m.pensa("Capas de chuva amarelas, secas. Com esta chuva toda, ninguém usou." if Estado.hora() >= 1290 else "Capas de chuva amarelas, todas no gancho. Alguém aqui não confia na previsão do tempo."), 1.9)
 	m.registrar("pegadas", Vector3(12.2, 0.05, -9.5), "Pegadas", "Olhar", func():
 		m.pensa("Lodo, do fundo do corredor até a porta da cozinha. Nenhuma pegada volta.", "p-pegadas"), 2.4, func(): return peca("pegadas_lodo").visible)
-	m.registrar("deposito", Vector3(11.2, 1.1, -11.95), "Porta do depósito", "Abrir", func(): m.pensa("Depósito, trancado. Pela fresta sai cheiro de papelão molhado."))
 	# casa de máquinas
 	m.registrar("gerador", _em("gerador", 0.85), "Gerador", "Tocar", _tocar_gerador, 2.1)
 	m.registrar("painel", _em("painel", 0.0, 0.1), "Painel de disjuntores", "Mexer", _mexer_painel, 1.9)

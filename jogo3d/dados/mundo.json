@@ -10,6 +10,7 @@
     "cozinha": {"nome": "Cozinha", "area": [4.15, -10, 11, -4.15]},
     "jogos": {"nome": "Sala de jogos", "area": [-12.3, -10, -5, -4.15]},
     "servico": {"nome": "Área de serviço", "area": [11.15, -14, 13.3, -4.15]},
+    "deposito": {"nome": "Depósito", "area": [4.15, -14, 11, -10.15]},
     "maquinas": {"nome": "Casa de máquinas", "area": [7.3, -19.8, 13.3, -14.15]}
   },
   "pistas": {
@@ -72,6 +73,13 @@
     "p-gerador": {"titulo": "O gerador me obedece", "texto": "A casa no escuro, eu encostei no gerador e ele ligou. A luz voltou só nos fundos.", "lugar": "maquinas"},
     "p-sumiu": {"titulo": "O Mauro sumiu", "texto": "Às 22h43 a luz caiu e o Mauro sumiu da casa de máquinas. O rádio dele ficou na bancada.", "lugar": "maquinas"},
     "p-ultimo": {"titulo": "A viga estalou", "texto": "23h57: a viga da casa de máquinas estalou, com a Lívia bem embaixo dela.", "lugar": "maquinas"},
+    "p-chave-deposito": {"titulo": "A chave na capa", "texto": "A chave do depósito mora no bolso de uma capa de chuva, no corredor de serviço.", "lugar": "deposito"},
+    "p-confete": {"titulo": "Festa que não houve", "texto": "A caixa do réveillon deste ano já está guardada, com o confete usado. Hoje é dia 19.", "lugar": "deposito"},
+    "p-achados": {"titulo": "Perdidos de hoje", "texto": "Um saco de achados com a data de hoje: isqueiro, palheta e pinhão. São coisas nossas.", "lugar": "deposito"},
+    "p-caixote": {"titulo": "Carimbo P-2", "texto": "Um caixote com válvulas de rádio e relatórios. Já estava aqui antes de existir pousada.", "lugar": "deposito"},
+    "p-tubo": {"titulo": "O tubo da planta", "texto": "Um tubo escrito PLANTA, vazio e sem poeira por dentro. Alguém tirou o papel faz pouco.", "lugar": "deposito"},
+    "p-lanterna": {"titulo": "Uma já estava acesa", "texto": "No depósito trancado, uma das lanternas da prateleira já estava acesa quando eu entrei.", "lugar": "deposito"},
+    "p-tacas": {"titulo": "A caixa repetida", "texto": "No depósito, a mesma caixa de taças, com a mesma mancha, aparece mais vezes a cada noite.", "lugar": "deposito"},
     "p-lista": {"titulo": "Um nome à mão", "texto": "Na lista da reserva, cinco nomes são impressos. O meu está no fim, escrito a caneta.", "lugar": "recepcao"},
     "p-chale-livia": {"titulo": "O sonho da Lívia", "texto": "Ela me disse que nunca entrou no chalé 06. Mas que às vezes sonha que entrou.", "lugar": "recepcao"},
     "p-borrao": {"titulo": "O borrão", "texto": "Na foto da Helena todo mundo saiu nítido. De mim ficou, no máximo, um borrão.", "lugar": "sala_estar"},
@@ -98,6 +106,17 @@
     "c-lodo": {"titulo": "O mesmo lodo", "texto": "O lodo da bota menor é o das pegadas. Quem calça aquela bota já pisou no lugar de onde ele vem.", "conclusao": true}
   },
   "ligacoes": [
+    {"a": "p-confete", "b": "p-computador", "da": "c-volta"},
+    {"a": "p-confete", "b": "p-livro", "da": "c-volta"},
+    {"a": "p-achados", "b": "p-pinha", "da": "c-volta"},
+    {"a": "p-achados", "b": "p-livro", "da": "c-volta"},
+    {"a": "p-achados", "b": "p-confete", "da": "c-volta"},
+    {"a": "p-caixote", "b": "p-terreno", "da": "c-antes"},
+    {"a": "p-caixote", "b": "p-torre", "da": "c-antes"},
+    {"a": "p-caixote", "b": "p-molduras", "da": "c-antes"},
+    {"a": "p-tubo", "b": "p-planta", "da": "c-embaixo"},
+    {"a": "p-tacas", "b": "p-taca", "da": "c-desfaz"},
+    {"a": "p-lanterna", "b": "p-faisca", "da": "c-corrente"},
     {"a": "p-sineta", "b": "p-faisca", "da": "c-corrente"},
     {"a": "p-relogio", "b": "p-computador", "da": "c-sete"},
     {"a": "p-relogio", "b": "p-atraso", "da": "c-sete"},
@@ -213,6 +232,7 @@
   },
   "cenas": [
     {"as": 1066, "onde": "maquinas", "falas": [{"quem": "Mauro", "texto": "Os hóspedes mal desceram do carro."}, {"quem": "Mauro", "texto": "Quem é que tá gastando isso tudo?"}]},
+    {"as": 1093, "onde": "deposito", "desde": 1, "falas": [{"quem": "Mauro", "texto": "Eu arrastei essa estante ontem. Eu lembro da dor nas costas."}, {"quem": "Mauro", "texto": "E ela tá no lugar. As costas continuam doendo."}]},
     {"as": 1072, "onde": "recepcao", "desde": 1, "falas": [{"quem": "Lívia", "texto": "Vocês trabalham juntos, né? Eu tô tentando descobrir com o quê desde que a Helena fez a reserva."}, {"quem": "Caio", "texto": "Eventos! A gente trabalha com eventos."}, {"quem": "Lívia", "texto": "Eventos. Com uma guitarra e cinco malas pretas."}, {"quem": "Leroy", "texto": "Evento pequeno."}]},
     {"as": 1082, "onde": "recepcao", "desde": 1, "falas": [{"quem": "Lívia", "texto": "Kaio, Leroy, Caio, Agnes e Kim. Ué. Aqui diz seis."}, {"quem": "Beatriz", "texto": "Erro do sistema. Risca."}, {"quem": "Lívia", "texto": "Mas sobrou uma linha no fim, Bia. Em branco."}, {"quem": "Beatriz", "texto": "Então não tem o que riscar."}]},
     {"as": 1111, "onde": "jogos", "desde": 1, "falas": [{"quem": "Gustavo", "texto": "Quem perder vai ter que lavar a louça do jantar. E eu já aviso que tô invicto desde que cheguei."}, {"quem": "Helena", "texto": "Você chegou faz uma hora."}, {"quem": "Gustavo", "texto": "Uma hora invicto."}]},

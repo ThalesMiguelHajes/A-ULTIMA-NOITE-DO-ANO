@@ -13,6 +13,8 @@ const PORTAS := {
 	"porta_cozinha": ["", Vector3.ZERO, 0.0, 0.9, Vector3(5.65, 0, -4.07), Vector3.BACK, ["salao", "cozinha"], "Porta da cozinha"],
 	"porta_servico": ["", Vector3.ZERO, 0.0, 0.9, Vector3(11.04, 0, -6.05), Vector3.RIGHT, ["cozinha", "servico"], "Porta de serviço"],
 	"porta_maquinas": ["", Vector3.ZERO, 0.0, 0.9, Vector3(12.2, 0, -14.07), Vector3.BACK, ["servico", "maquinas"], "Porta de metal"],
+	"porta_deposito": ["", Vector3.ZERO, 0.0, 0.9, Vector3(11.07, 0, -11.95), Vector3.RIGHT, ["servico", "deposito"], "Porta do depósito"],
+	"porta_fundos": ["", Vector3.ZERO, 0.0, 0.9, Vector3(9.45, 0, -14.07), Vector3.BACK, ["deposito", "maquinas"], "Porta dos fundos"],
 }
 ## Por onde as pessoas andam. nome: [ponto, vizinhos…]
 const CAMINHOS := {
@@ -47,6 +49,9 @@ const CAMINHOS := {
 	"k_leste": [Vector3(9.5, 0, -6.05), "w_porta"],
 	"w_porta": [Vector3(12.2, 0, -6.05), "w_norte"],
 	"w_norte": [Vector3(12.2, 0, -13.2), "x_maquinas"],
+	"w_deposito": [Vector3(12.2, 0, -11.95), "w_porta", "w_norte", "d_porta"],
+	"d_porta": [Vector3(10.2, 0, -11.95), "d_meio"],
+	"d_meio": [Vector3(8.8, 0, -12.1)],
 	"x_maquinas": [Vector3(12.2, 0, -14.9), "m_oeste"],
 	"m_oeste": [Vector3(8.8, 0, -15.4)],
 	"e_porta": [Vector3(-3.1, 0, -3.9), "e_meio"],
@@ -92,6 +97,7 @@ var _gota := MeshInstance3D.new()
 var _luz_geladeira: OmniLight3D
 var _placar_novo := Node3D.new()
 var maquinas := Maquinas.new()
+var deposito := Deposito.new()
 var _t := 0.0
 var _desde_camera := 9.0
 
@@ -104,6 +110,10 @@ func _ready() -> void:
 		for v in CAMINHOS[n].slice(1):
 			_grafo.connect_points(_nomes.find(n), _nomes.find(v))
 	_montar_salas()
+	deposito.mundo = mundo
+	deposito.comodos = self
+	add_child(deposito)
+	deposito.montar_sala()
 	_montar_portas()
 	_montar_luz()
 	_montar_cameras()
@@ -113,6 +123,7 @@ func _ready() -> void:
 	maquinas.comodos = self
 	add_child(maquinas)
 	maquinas.montar()
+	deposito.montar()
 
 
 # ---------------------------------------------------------------- lugares e caminhos
@@ -124,6 +135,8 @@ static func de(p: Vector3) -> String:
 		return "maquinas"
 	if p.x > 11.07 and p.z < -4.07:
 		return "servico"
+	if p.x > 4.0 and p.z < -10.07:
+		return "deposito"
 	if p.x < -4.0:
 		return "sala_estar" if p.z > -4.07 else "jogos"
 	if p.x > 4.0:
@@ -290,7 +303,7 @@ func _montar_portas() -> void:
 		d["pedida"] = 0.0
 		portas[id] = d
 		d["fresta"] = _tapar_frestas(d["folhas"], c, ao_longo_x)
-		if not id in ["porta_servico", "porta_maquinas"]:        # estas já trazem o batente
+		if not id in ["porta_servico", "porta_maquinas", "porta_deposito", "porta_fundos"]:        # estas já trazem o batente
 			_forrar_vao(c, ao_longo_x)
 
 
@@ -661,6 +674,9 @@ func _abrir(id: String) -> void:
 			if aqui == "maquinas" and Estado.dar("atalho-maquinas"):
 				mundo.sons.toca("porta_destranca")
 				mundo.pensa("Tirei o trinco. Agora esta porta abre dos dois lados.")
+		"porta_deposito", "porta_fundos":
+			if not deposito.pode_abrir(id, aqui):
+				return
 	portas[id]["pedida"] = 4.0
 
 
@@ -988,11 +1004,13 @@ func situar(minuto: int) -> void:
 			_por_bola(n, 1.0)
 	_placar_novo.visible = Estado.noites > 1
 	maquinas.situar(minuto)
+	deposito.situar(minuto)
 	_energia(minuto < QUEDA)
 
 
 func no_minuto(minuto: int) -> void:
 	maquinas.no_minuto(minuto)
+	deposito.no_minuto(minuto)
 	match minuto:
 		1129:
 			if Estado.noites > 0 and mundo.pessoas["helena"].visible:
@@ -1042,7 +1060,7 @@ func _process(delta: float) -> void:
 	for id: String in portas:
 		var d: Dictionary = portas[id]
 		var meio: Vector3 = PORTAS[id][4]
-		var passa: bool = mundo.pessoas.values().any(func(x): return x.visible and x.andando() and x.global_position.distance_to(meio) < 1.25)
+		var passa: bool = mundo.pessoas.values().any(func(x): return x.visible and x.andando() and x.global_position.distance_to(meio) < Deposito.RAIO.get(id, 1.25))
 		d["pedida"] -= delta
 		var quer: bool = passa or d["pedida"] > 0.0 or (d["aberta"] and Vector2(j.x - meio.x, j.z - meio.z).length() < 1.0)
 		if quer != d["aberta"]:

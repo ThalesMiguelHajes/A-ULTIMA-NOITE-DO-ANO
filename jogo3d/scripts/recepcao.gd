@@ -158,12 +158,7 @@ func _montar_objetos() -> void:
 		m.pensa("Beatriz, recepção. Tem o celular dela. Guardei o número." if Estado.dar("beatriz") else "O cartão da Beatriz. Esse número eu já guardei."))
 	m.registrar("chaves", Vector3(1.75, 1.65, -2.95), "Quadro de chaves", "Olhar", func(): m.pensa("Seis ganchos, cinco chaves. Falta a do 06, o da \"infiltração\"." if Estado.fatos.has("livia-seis") or Estado.fatos.has("beatriz-seis") else "Seis ganchos, cinco chaves. A que falta é a do chalé 06.", "p-chaves"))
 	m.registrar("mapa", Vector3(3.95, 1.55, 0.2), "Mapa da região", "Olhar", func(): m.pensa("A trilha passa pelo lago e acaba embaixo de uma etiqueta. Alguém tapou o que vinha depois.", "p-etiqueta"), 2.2)
-	m.registrar("gaveta", Vector3(0.9, 0.75, -1.45), "Achados e perdidos", "Abrir", func():
-		if Estado.dar("lanterna"):
-			m.pensa("Guarda-chuva, óculos… e uma bateria que serve no meu celular. A lanterna voltou.")
-		else:
-			m.pensa("Guarda-chuva, óculos, um chaveiro velho. Ninguém volta por causa de um guarda-chuva.")
-		, 1.5, func(): return m.jogador.position.z < -1.2)
+	m.registrar("gaveta", Vector3(0.9, 0.75, -1.45), "Achados e perdidos", "Abrir", func(): m.lanterna.abrir_gaveta(), 1.5, func(): return m.jogador.position.z < -1.2)
 	m.registrar("tomada", Vector3(3.97, 0.35, -1.35), "Tomada", "Carregar", func():
 		Estado.salvar("recepcao")
 		m.ui.salvou())

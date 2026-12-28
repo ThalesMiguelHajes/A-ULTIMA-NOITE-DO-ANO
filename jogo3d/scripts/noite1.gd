@@ -170,6 +170,8 @@ func _a_comecar() -> String:
 		return "tacas"
 	if _pode("checkin", 1069, 1090) and onde == "recepcao" and _perto("livia", 7.0):
 		return "checkin"
+	if _pode("mauro-deposito", 1086, 1099) and onde == "deposito" and _perto("mauro", 5.0):
+		return "mauro-deposito"
 	if _pode("foto", 1129, 1137) and onde == "sala_estar" and _perto("helena", 9.0):
 		return "foto"
 	if _pode("jantar", 1178, 1206) and onde == "salao" and _perto("helena", 9.0):

@@ -452,6 +452,42 @@ senao
 		Kaio: Tudo bem. Eu reparei por dois.
 	Kaio: A Lívia falou que o homem da manutenção vem pra cá com um rádio. Vou esperar.
 
+== mauro-deposito
+@ olha mauro
+. Um lampião no chão. Mauro tem uma caixa nos braços, e o fundo dela está cedendo.
+Mauro: Já que tá aí, ajuda. Segura embaixo. Papelão molhado não avisa.
+acao segura:3
+	certo
+		& mauro +1
+		Mauro: Isso. É taça. Se cai, a Beatriz desconta de mim até eu me aposentar.
+	errou
+		. A caixa desce um palmo. Alguma coisa tilinta lá dentro.
+		Mauro: Era taça. Agora é quebra-cabeça.
+@ olha 9.5 1.2 -13.7
+Mauro: Tá vendo aquela estante? Ontem eu arrastei ela pro lado. Fiquei sem coluna.
+Mauro: Hoje ela tá aí. No lugar. Como se ninguém tivesse encostado.
+? 12
+- O que tem atrás dela?
+	Mauro: Porta. Dá na casa de máquinas. É por ali que entra o vento.
+	Mauro: Tira o peso de baixo, tira o calço do pé, e ela anda.
+	! mauro-estante
+- Me empresta a chave daqui?
+	se mauro>=1
+		. Ele põe na minha mão uma chave com um barbante vermelho.
+		! leva-chave-deposito
+		Mauro: Ela mora na capa de chuva do corredor, a do meio. Se eu perco, alguém acha.
+	senao
+		Mauro: Não. Ela mora no bolso da capa de chuva, no corredor. …Eu não devia ter dito isso.
+	!! p-chave-deposito
+- Vai ver foi você mesmo que pôs de volta.
+	Mauro: Foi o que eu pensei. Aí eu olhei pro chão.
+	. Os riscos no cimento não são de uma vez só. São de dezenas.
+	! mauro-riscos
+	& mauro +1
+-~ (Olhar para a estante)
+	. Ela não faz nada. Nós dois ficamos esperando que fizesse.
+Mauro: Quando sair, encosta a porta. A lâmpada pisca uma vez e morre. Não precisa se assustar.
+
 == mauro-varanda | mauro | 18h22-19h08 |
 @ olha mauro
 . O homem no banquinho gira o botão do rádio com o polegar, bem devagar.

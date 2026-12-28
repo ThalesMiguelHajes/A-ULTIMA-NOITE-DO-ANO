@@ -532,23 +532,9 @@ class Maquinas(Servico):
 
 def servico():
     limpar()
-    c = Servico("servico", 11.15 + JUNTO, 13.3, -14, -4.16, [Vao("o", -6.5, -5.6, 0, 2.1, "livre"), Vao("n", 11.75, 12.65, 0, 2.1, "livre")], (), dict.fromkeys("nsol", 0.15), 301)
+    c = Servico("servico", 11.15 + JUNTO, 13.3, -14, -4.16, [Vao("o", -6.5, -5.6, 0, 2.1, "livre"), Vao("o", -12.4, -11.5, 0, 2.1, "livre"), Vao("n", 11.75, 12.65, 0, 2.1, "livre")], (), dict.fromkeys("nsol", 0.15), 301)
     c.montar()
-    # porta do deposito: folha e batente encostados na parede oeste, sempre fechada
-    q, m = c.q["o"][0], c.vigas
-    a0, a1 = c.loc("o", -12.4, -11.5)
-    pint, bat = cor("#6d7a72"), cor("#5a645f")
-    T = "mat_cor_tinta"
-    m.moldura(q, a0 - 0.07, a1 + 0.07, -0.07, 2.17, [(0, 0), (0, 0.045), (0.006, 0.050), (0.064, 0.050), (0.070, 0.044), (0.070, 0.012)], T, "esd", tom=bat, liso=30)
-    m.placa(q, a0, a1, 0.008, 2.1, 0.014, T, passo=0.6, tom=pint)
-    for b0, b1 in ((0.18, 0.92), (1.08, 1.96)):
-        m.moldura(q, a0 + 0.11, a1 - 0.11, b0, b1, [(0, 0.0145), (0.006, 0.020), (0.018, 0.020), (0.024, 0.0145)], T, tom=tuple(x * 0.92 for x in pint), liso=20)
-    m.placa(q, a0 + 0.03, a1 - 0.03, 0.02, 0.16, 0.0155, ACO_, tom=0.6)
-    m.caixa(q, (a1 - 0.095, a1 - 0.045), (0.95, 1.13), (0.014, 0.022), ACO_, 0.002, eixo="b", tom=0.6)
-    m.tubo([q.p(a1 - 0.07, 1.06, 0.02), q.p(a1 - 0.07, 1.06, 0.062), q.p(a1 - 0.18, 1.06, 0.062)], 0.009, ACO_, 6, tom=0.75)
-    m.caixa(q, (a1 - 0.13, a1 + 0.03), (1.30, 1.335), (0.014, 0.020), ACO_, 0.002, tom=0.5)     # ferrolho com cadeado
-    m.caixa(q, (a1 - 0.045, a1 - 0.005), (1.245, 1.295), (0.022, 0.040), "mat_latao", 0.003, eixo="b")
-    m.tubo([q.p(a1 - 0.038, 1.292, 0.031), q.p(a1 - 0.036, 1.318, 0.031), q.p(a1 - 0.014, 1.318, 0.031), q.p(a1 - 0.012, 1.292, 0.031)], 0.0032, ACO_, 5)
+    m = c.vigas
     # eletroduto aparente com caixa de luz
     m.tubo([(12.225, 2.885, -8.9), (12.225, 2.885, -13.985), (12.225, 2.30, -13.985)], 0.011, ACO_, 6, tom=0.62)
     m.caixa(GLOBAL, (12.185, 12.265), (2.20, 2.31), (-13.999, -13.955), ACO_, 0.004, eixo="b", tom=0.6)
@@ -558,7 +544,7 @@ def servico():
 
 def maquinas():
     limpar()
-    c = Maquinas("maquinas", 7.3, 13.3, -19.8, -14.15 - JUNTO, [Vao("s", 11.75, 12.65, 0, 2.1, "livre")], (), dict.fromkeys("nsol", 0.15), 321)
+    c = Maquinas("maquinas", 7.3, 13.3, -19.8, -14.15 - JUNTO, [Vao("s", 11.75, 12.65, 0, 2.1, "livre"), Vao("s", 9.0, 9.9, 0, 2.1, "livre")], (), dict.fromkeys("nsol", 0.15), 321)
     c.montar()
     c.salvar()
     exportar("maquinas.glb")
