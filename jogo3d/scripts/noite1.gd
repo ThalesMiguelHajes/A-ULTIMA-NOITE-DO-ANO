@@ -602,9 +602,10 @@ func faz_foto(_a: Array) -> void:
 	mundo.comodos._polaroide.visible = true
 	if mundo.comodos.foto:
 		mundo.ui.mostrar_foto(mundo.comodos.foto)
-		await get_tree().create_timer(3.4).timeout
-		if mundo.ui.foto_aberta:
-			mundo.ui.foto_aberta.pressed.emit()
+		var ate := mundo._t + 3.4                # ou até quem joga fechar
+		while mundo.ui.foto_aberta and mundo._t < ate:
+			await get_tree().process_frame
+		mundo.ui.fechar_foto(true)
 		mundo.jogador.livre = false
 
 

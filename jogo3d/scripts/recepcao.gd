@@ -117,7 +117,7 @@ func _montar_objetos() -> void:
 
 	var m := mundo
 	m.registrar("relogio", Vector3(0.4, 2.15, -2.8), "Relógio", "Olhar", func():
-		m.jogador.olhar_de_perto(Vector3(0.4, 2.2, -2.8), 32.0, 2.6)
+		m.jogador.olhar_de_perto(Vector3(0.4, 2.2, -2.8), 32.0, 1.8)
 		if Estado.hora() >= 1411:                # 23h31: os ponteiros enlouquecem
 			m.pensa("Sete minutos de atraso a noite inteira. Agora os ponteiros vão e voltam, sem achar a hora.", "p-relogio")
 		else:
@@ -128,7 +128,7 @@ func _montar_objetos() -> void:
 		elif not energia:
 			m.pensa("Sem luz, a agenda do ano inteiro é um vidro preto.")
 		else:
-			m.jogador.olhar_de_perto(Vector3(1.25, BASE + 0.27, -1.2), 34.0, 2.6)
+			m.jogador.olhar_de_perto(Vector3(1.25, BASE + 0.27, -1.2), 34.0, 1.8)
 			m.pensa("%s, hora certa. Aperto o dia seguinte e a agenda volta para hoje: 19 de dezembro, 17h40." % Estado.hora_texto().replace(":", "h"), "p-computador"))
 	m.registrar("telefone", Vector3(-0.85, BASE + 0.1, -1.05), "Telefone", "Tocar", _usar_telefone)
 	m.registrar("luminaria", Vector3(-0.35, BASE + 0.3, -1.1), "Luminária", "Tocar", func():
@@ -375,7 +375,7 @@ func _usar_telefone() -> void:
 		fone.visible = false
 	mundo.ui.falar([{"quem": "Beatriz", "texto": "Pousada Vale do Cedro, boa noite." if Estado.hora() >= 1080 else "Pousada Vale do Cedro, boa tarde."},
 		{"quem": "Beatriz", "texto": "Alô?"}, {"quem": "Beatriz", "texto": "…De novo isso."}])
-	await get_tree().create_timer(8.0).timeout
+	await mundo.ui.ate_passar(8.0, 1.5)         # ela desliga quando termina de falar
 	mundo.sons.para("telefone_chiado")
 	mundo.sons.toca("telefone_desliga")
 	if fone:

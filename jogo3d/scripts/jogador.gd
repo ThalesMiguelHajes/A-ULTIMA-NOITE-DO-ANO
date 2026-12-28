@@ -6,6 +6,7 @@ extends CharacterBody3D
 
 signal tocou_na_tela(pos: Vector2)   # toque curto, para escolher um objeto
 signal usar                          # E / clique: usa o que está em foco
+signal passou                        # o toque que já largou o que estava de perto: só passa a frase
 
 const ALTURA_OLHOS := 1.6
 const VELOCIDADE := 2.1
@@ -25,10 +26,12 @@ var dir_origem := Vector2.INF        # para a interface desenhar
 var dir_ponta := Vector2.ZERO
 
 var em_botao := Callable()            # (Vector2) -> bool, dado pela interface
+var ao_pousar := Callable()           # () -> bool: o dedo encostou; larga a foto ou a aproximação
 var _dedos := {}                     # indice -> {papel, inicio, tempo, andou}
 var _pitch := 0.0
 var _balanco := 0.0
 var _foco: Tween
+var _perto := false                  # olhando um objeto de perto
 
 
 func _ready() -> void:
@@ -79,12 +82,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif no_pc and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			if ao_pousar.is_valid():
+				ao_pousar.call()
 		else:
 			usar.emit()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		var k := Cenas.tecla_de(ev)
 		if k == KEY_E or ev.keycode == KEY_E:
 			usar.emit()
+		elif k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+			afastar()                        # quem sai andando já viu
 		elif k == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -100,7 +107,8 @@ func _dedo(ev: InputEventScreenTouch) -> void:
 			papel = "andar"
 			dir_origem = ev.position
 			dir_ponta = ev.position
-		_dedos[ev.index] = {"papel": papel, "inicio": ev.position, "tempo": Time.get_ticks_msec(), "andou": 0.0}
+		var largou: bool = ao_pousar.is_valid() and ao_pousar.call()
+		_dedos[ev.index] = {"papel": papel, "inicio": ev.position, "tempo": Time.get_ticks_msec(), "andou": 0.0, "largou": largou}
 	elif _dedos.has(ev.index):
 		var d: Dictionary = _dedos[ev.index]
 		_dedos.erase(ev.index)
@@ -109,7 +117,10 @@ func _dedo(ev: InputEventScreenTouch) -> void:
 			dir_origem = Vector2.INF
 		var seg := (Time.get_ticks_msec() - int(d["tempo"])) / 1000.0
 		if seg < TOQUE_CURTO and float(d["andou"]) < TOQUE_PARADO and not ev.canceled:
-			tocou_na_tela.emit(ev.position)
+			if d["largou"]:
+				passou.emit()
+			else:
+				tocou_na_tela.emit(ev.position)
 
 
 func _arrasto(ev: InputEventScreenDrag) -> void:
@@ -161,9 +172,10 @@ func _physics_process(delta: float) -> void:
 	camera.position.y = ALTURA_OLHOS + sin(_balanco) * 0.012
 
 
-## Leva o olhar até um ponto (e aproxima), segura e devolve o controle.
+## Leva o olhar até um ponto (e aproxima), segura e devolve o controle. afastar() devolve antes.
 func olhar_de_perto(ponto: Vector3, campo: float, segura: float) -> void:
 	livre = false
+	_perto = true
 	soltar_dedos()
 	var dir := ponto - camera.global_position
 	var yaw := atan2(-dir.x, -dir.z)
@@ -171,14 +183,28 @@ func olhar_de_perto(ponto: Vector3, campo: float, segura: float) -> void:
 	if _foco:
 		_foco.kill()
 	_foco = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_foco.tween_property(self, "rotation:y", rotation.y + wrapf(yaw - rotation.y, -PI, PI), 0.6)
-	_foco.parallel().tween_property(camera, "rotation:x", pitch, 0.6)
-	_foco.parallel().tween_property(camera, "fov", campo, 0.8)
+	_foco.tween_property(self, "rotation:y", rotation.y + wrapf(yaw - rotation.y, -PI, PI), 0.45)
+	_foco.parallel().tween_property(camera, "rotation:x", pitch, 0.45)
+	_foco.parallel().tween_property(camera, "fov", campo, 0.5)
 	_foco.tween_interval(segura)
-	_foco.tween_property(camera, "fov", campo_normal(), 0.5)
-	await _foco.finished
+	_foco.tween_callback(afastar.bind(true))
+
+
+func de_perto() -> bool:
+	return _perto
+
+
+## Já viu: o controle volta na hora, de onde o olhar estiver. Os primeiros 0,2 s não contam (toque repetido).
+func afastar(ja := false) -> bool:
+	if not _perto or (not ja and _foco.get_total_elapsed_time() < 0.2):
+		return false
+	_perto = false
+	_foco.kill()
+	_foco = create_tween().set_trans(Tween.TRANS_SINE)
+	_foco.tween_property(camera, "fov", campo_normal(), 0.3 if ja else 0.15)
 	_pitch = camera.rotation.x
 	livre = true
+	return true
 
 
 func virar_para(yaw: float, pitch := 0.0) -> void:
