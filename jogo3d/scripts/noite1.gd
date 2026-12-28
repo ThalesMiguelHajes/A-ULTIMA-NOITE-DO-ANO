@@ -264,7 +264,7 @@ func _montar_rotinas() -> void:
 		[1398, "f_carro", Vector3(-7.8, -0.45, 13.4), Vector3(-2.2, 0, 3), "plano-sair"]])
 	P.call("osvaldo", [[1337, "r_leste", Vector3(2.5, 0, 0.8), Vector3(0, 0, 0)], [1342, "f_portao", null, null, "", some]])
 	P.call("mauro", [[1207, "l_cozinha", Vector3(7.3, 0, -3.1), Vector3(8.7, 0, -0.6)], [1230, "m_oeste", Vector3(8.6, 0, -17.2), Vector3(7.7, 0, -17.4)], [1241, "w_norte", Vector3(12.2, 0, -9.0), Vector3(12.2, 0, -5)]])
-	P.call("livia", [[1178, "l_cozinha", Vector3(6.6, 0, -3.0), Vector3(8.7, 0, -0.6)], [1206, "k_norte", Vector3(6.5, 0, -8.8), Vector3(6.6, 0, -10)], [1368, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"], [1386, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"]])
+	P.call("livia", [[1368, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"], [1386, "r_frente", Vector3(2.7, 0, -0.5), Vector3(-2.2, 0, 3), "livia-fica"]])
 	P.call("beatriz", [[1386, "r_balcao", Vector3(1.53, 0, -1.61), Vector3(-2.2, 0, 3), "livia-fica"]])
 
 

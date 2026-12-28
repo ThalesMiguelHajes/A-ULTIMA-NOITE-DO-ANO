@@ -668,7 +668,7 @@ func _ver_foto() -> void:
 	elif Estado.fatos.has("foto-tirou"):
 		mundo.pensa("Saiu todo mundo, com o Gustavo piscando. Só falta quem tirou a foto.")
 	else:
-		mundo.pensa("Todo mundo nítido. No meu lugar, um borrão escuro com braços compridos.", "p-borrao")
+		mundo.pensa("Todo mundo nítido. No meu lugar, um borrão escuro. Tem ombro, tem braço, não tem cara.", "p-borrao")
 
 
 # ---------------------------------------------------------------- cozinha e sala de jogos
