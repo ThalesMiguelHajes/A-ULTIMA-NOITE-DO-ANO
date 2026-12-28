@@ -66,6 +66,8 @@ func conversa_de(quem: String) -> String:
 func rodar(id: String) -> void:
 	if ocupada() or not roteiro.cenas.has(id):
 		return
+	if mundo.inventario:
+		mundo.inventario.fechar()
 	_vez += 1
 	var vez := _vez
 	if mundo.ui.falando() and not olha_livre:     # ninguém corta ninguém
