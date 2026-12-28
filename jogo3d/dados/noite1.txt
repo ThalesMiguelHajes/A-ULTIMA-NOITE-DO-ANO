@@ -72,7 +72,7 @@ Kim: Eu nunca deixei cair.
 Caio: Cachorro!
 @ freada
 @ voa_isqueiro
-acao toque:1.5
+acao toque:2.2
 	certo
 		! isqueiro-salvo
 		& kim +2

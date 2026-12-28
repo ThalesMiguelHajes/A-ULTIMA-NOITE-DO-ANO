@@ -82,9 +82,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		else:
 			usar.emit()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		if ev.physical_keycode == KEY_E:
+		var k := Cenas.tecla_de(ev)
+		if k == KEY_E or ev.keycode == KEY_E:
 			usar.emit()
-		elif ev.physical_keycode == KEY_ESCAPE:
+		elif k == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 

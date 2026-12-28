@@ -855,7 +855,7 @@ func _input(ev: InputEvent) -> void:
 	elif ev is InputEventMouse:
 		_mouse(ev)
 	elif ev is InputEventKey:
-		if ev.pressed and not ev.echo and ev.physical_keycode == KEY_ESCAPE:
+		if ev.pressed and not ev.echo and Cenas.tecla_de(ev) == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			desistir()
 			return

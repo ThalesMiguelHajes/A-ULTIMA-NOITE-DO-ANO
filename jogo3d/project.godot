@@ -1,4 +1,4 @@
-; A Última Noite do Ano: investigação em primeira pessoa (Godot 4.5)
+; A Última Noite do Ano: investigação em primeira pessoa (Godot 4.8)
 
 config_version=5
 
@@ -6,7 +6,7 @@ config_version=5
 
 config/name="A Última Noite do Ano"
 run/main_scene="res://cenas/mundo.tscn"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
 boot_splash/bg_color=Color(0, 0, 0, 1)

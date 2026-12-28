@@ -1,6 +1,6 @@
 # A Última Noite do Ano — plano do jogo 3D
 
-História com escolhas, ações rápidas e exploração em primeira pessoa. Godot 4.5, celular **deitado**
+História com escolhas, ações rápidas e exploração em primeira pessoa. Godot 4.8, celular **deitado**
 primeiro, depois PC. O protótipo 2D em `jogo/` fica só como referência de textos.
 
 ## 1. Os pilares

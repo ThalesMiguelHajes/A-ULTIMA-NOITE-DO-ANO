@@ -402,6 +402,8 @@ func _input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseMotion and _dedo == -1:
 		usado = _arrasto(-1, ev.position)
 	elif ev is InputEventKey and not ev.echo:
+		if get_viewport().gui_get_focus_owner() is LineEdit:
+			return                               # a pessoa está escrevendo o nome: a tecla é da caixa de texto
 		usado = _tecla(ev)
 	if usado:
 		get_viewport().set_input_as_handled()
@@ -412,7 +414,8 @@ func _toque(i: int, p: Vector2, desce: bool) -> bool:
 		if desce:
 			_dedo = i
 			_dedo_ini = p
-			_segurando = p.distance_to(_acao["onde"]) < 190.0
+			# com o mouse preso na tela não há ponteiro: o clique vale em qualquer lugar
+			_segurando = p.distance_to(_acao["onde"]) < 190.0 or (i == -1 and mundo.jogador.no_pc)
 			if _segurando:
 				_na_acao("toque")
 				_na_acao("repete")
@@ -453,10 +456,20 @@ func _arrasto(i: int, p: Vector2) -> bool:
 	return not _opcoes.is_empty() or not olha_livre
 
 
+## A posição da tecla ou, quando o sistema não informa, a letra dela.
+static func tecla_de(ev: InputEventKey) -> Key:
+	if ev.physical_keycode != KEY_NONE:
+		return ev.physical_keycode
+	if ev.keycode != KEY_NONE or ev.unicode == 0:
+		return ev.keycode
+	return OS.find_keycode_from_string(char(ev.unicode).to_upper())      # chegou só o texto (método de entrada ligado)
+
+
 func _tecla(ev: InputEventKey) -> bool:
-	var k := ev.physical_keycode
+	var k := tecla_de(ev)
 	if not _acao.is_empty():
-		if k == TECLAS.get(_acao["tipo"], KEY_E):
+		var certa: Key = TECLAS.get(_acao["tipo"], KEY_E)
+		if k == certa or ev.keycode == certa or (certa == KEY_E and k == KEY_SPACE):
 			_segurando = ev.pressed
 			if ev.pressed:
 				_na_acao(_acao["tipo"])

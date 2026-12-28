@@ -34,8 +34,8 @@ func _input(ev: InputEvent) -> void:
 		_dedo = (ev.index if ev is InputEventScreenTouch else -1) if ev.pressed else -99
 	elif (ev is InputEventScreenDrag and ev.index == _dedo) or (ev is InputEventMouseMotion and _dedo == -1):
 		valor = clampf(valor + ev.relative.x / (_tela.size.x * 1.5), 0.0, 1.0)
-	elif ev is InputEventKey and ev.pressed and ev.physical_keycode in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
-		valor = clampf(valor + (0.004 if ev.physical_keycode in [KEY_RIGHT, KEY_D] else -0.004), 0.0, 1.0)
+	elif ev is InputEventKey and ev.pressed and Cenas.tecla_de(ev) in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+		valor = clampf(valor + (0.004 if Cenas.tecla_de(ev) in [KEY_RIGHT, KEY_D] else -0.004), 0.0, 1.0)
 	else:
 		return
 	get_viewport().set_input_as_handled()

@@ -63,7 +63,7 @@ func _input(ev: InputEvent) -> void:
 		_tocou = true
 		_x = clampf(_x - ev.relative.x, 0.0, _limite())
 		_vel = -ev.relative.x * 40.0
-	elif ev is InputEventKey and ev.pressed and ev.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_E] and _t > 1.2:
+	elif ev is InputEventKey and ev.pressed and Cenas.tecla_de(ev) in [KEY_ENTER, KEY_SPACE, KEY_E] and _t > 1.2:
 		_sair()
 	else:
 		return
