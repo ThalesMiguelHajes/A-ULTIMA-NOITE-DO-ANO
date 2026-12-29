@@ -191,6 +191,28 @@ func _montar() -> void:
 	_alcance(_pe, 14.0)
 	_pegadas()
 	_arvores()
+	_podar_mata_da_frente()
+
+
+## A mata de papel que cercava o estacionamento entra no caminho: aqui a mata é outra.
+func _podar_mata_da_frente() -> void:
+	for f: MeshInstance3D in mundo.exterior.find_children("mata_patio*", "MeshInstance3D", true, false):
+		var nova := ArrayMesh.new()
+		for s in f.mesh.get_surface_count():
+			var a := f.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var antes: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var fica := PackedInt32Array()
+			for i in range(0, antes.size(), 3):
+				var p := f.global_transform * ((v[antes[i]] + v[antes[i + 1]] + v[antes[i + 2]]) / 3.0)
+				if not (p.z < -14.0 or p.x < -45.0 or p.x > 14.0 and p.z < 9.5):
+					fica.append_array([antes[i], antes[i + 1], antes[i + 2]])
+			if fica.is_empty():
+				continue
+			a[Mesh.ARRAY_INDEX] = fica
+			nova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			nova.surface_set_material(nova.get_surface_count() - 1, f.get_active_material(s))
+		f.mesh = nova
 
 
 static func _alcance(no: Node, longe: float) -> void:
@@ -725,10 +747,7 @@ func _ver_barco() -> void:
 	if _leva_pe() or not _pe.visible:
 		mundo.pensa("Dois palmos de chuva dentro do bote. Se eu contar que pensei em sair remando, ninguém acredita.")
 		return
-	if mundo.has_method("pegar"):
-		mundo.call("pegar", "pe-de-cabra")
-	else:
-		Estado.fato("leva-pe-de-cabra")
+	mundo.pegar("pe-de-cabra")
 	_pe.visible = false
 	mundo.pensa("O bote tem dois palmos de chuva e um pé de cabra em cima do banco. Para pescar é que não é. Fica comigo.")
 

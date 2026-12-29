@@ -199,6 +199,10 @@ func _integridade() -> void:
 			usados[s[0]] = "fluxo"
 	for x in ["venceu-sinuca", "perdeu-sinuca", "largou-sinuca", "radio-ouviu", "isqueiro-achado", "foto-sem"]:
 		dados[x] = true
+	for id: String in Inventario.itens():         # o que está no bolso, e o detalhe que já se viu nele
+		dados["leva-" + id] = true
+		if Inventario.itens()[id].has("detalhe"):
+			dados["viu-" + id] = true
 	for u: String in usados:
 		for c in u.split(" ", false):
 			if not (">=" in c or "<" in c or "=" in c):

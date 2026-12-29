@@ -321,6 +321,9 @@ Kim: Fugiu da programação também?
 	. Entrego o isqueiro. Ele demora para pegar.
 	Kim: Você saiu nessa chuva só por causa disso?
 	Kim: …Valeu. Eu já tava inventando uma desculpa pra ir lá.
+	se viu-isqueiro
+		. O polegar dele cobre o DEVOLVE.
+		Kim: O dono riscou isso por minha causa. Eu nunca devolvi.
 	& kim +3
 	! isqueiro-salvo
 	> kim-papo
@@ -527,6 +530,13 @@ Lívia: Precisa de alguma coisa? Toalha? Lenha? Fofoca?
 	> livia-papo
 -1 Deu problema por causa das taças? {tacas-quebradas}
 	Lívia: A Beatriz contou o prejuízo. Taça por taça. Em voz alta. Olhando pra mim.
+	> livia-papo
+-1 Esta aqui escapou. {leva-taca}
+	. Ela vira a taça de ponta-cabeça e lê o número no pé.
+	Lívia: É a vinte e quatro! Eu numerei todas, pra não perder nenhuma.
+	Lívia: Vou avisar a Beatriz: o prejuízo caiu pra vinte e três.
+	& livia +2
+	! taca-devolvida
 	> livia-papo
 -1 E as taças, chegaram bem? {tacas-salvas}
 	Lívia: Todas! Eu fiz a Beatriz contar duas vezes, só pra ver a cara dela.
@@ -788,6 +798,12 @@ senao
 - Pede essa foto pra Helena.
 	Agnes: Já pedi. Ela disse que tem fila. A fila sou eu.
 	& agnes +2
+- Fica com a foto. {leva-foto}
+	. Ela procura o Leroy com o dedo e para em cima do sorriso.
+	Agnes: É prova. Sem prova ninguém ia acreditar em mim.
+	Agnes: Se a Helena perguntar, foi você.
+	& agnes +3
+	! foto-agnes
 - Por que você não larga esse cordão?
 	Agnes: É um amuleto. Ele esquenta quando… quando eu fico nervosa.
 	. Ela solta o cordão, rápido demais.
@@ -1111,6 +1127,11 @@ se p-voz
 	- E se foi a gente que repetiu o rádio?
 		Kaio: …Me dá um guardanapo. Eu preciso fazer uma conta.
 		& kaio +2
+		se leva-guardanapo
+			. Dou o da Lívia. Ele olha as três gotas e escreve em volta.
+			Kaio: Isto é sangue? Não responde. Já tem número demais aqui.
+			! guardanapo-kaio
+			& kaio +1
 	- Você acredita em mim se eu disser que tem algo errado?
 		Kaio: Eu acredito em medição. E a medição tá do seu lado.
 		& kaio +1
@@ -1237,6 +1258,15 @@ senao
 
 == kim-noite
 ?
+-1 Achei o seu isqueiro no carro. {isqueiro-achado !isqueiro-salvo}
+	. Ele confere o bolso vazio, depois a minha mão.
+	Kim: Passei a noite abrindo e fechando a mão vazia. O Caio achou que era tique.
+	se viu-isqueiro
+		. O polegar dele cobre o DEVOLVE.
+		Kim: O dono riscou isso por minha causa. Eu nunca devolvi.
+	& kim +3
+	! isqueiro-salvo
+	> kim-noite
 -1 Me ligaram: "Quando a luz acabar, não deixa ela ir lá atrás." {atendeu}
 	Kim: Ela quem?
 	. Eu não sei. A ligação caiu.

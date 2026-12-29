@@ -1,0 +1,100 @@
+{
+  "isqueiro": {
+    "nome": "Isqueiro de Kim",
+    "vem": "isqueiro-achado !isqueiro-salvo", "vai": "isqueiro-salvo",
+    "modelo": "objetos/isqueiro", "giro": [10, -22, 0],
+    "textos": [["hora>=1363", "Latão gasto, ainda com gás. No escuro, é a coisa mais valiosa que eu tenho."], ["", "Latão gasto e morno, do meu bolso. Kim está por aí fingindo que não procura."]],
+    "escritos": [{"texto": "DEVOLVE", "em": [0, 0.017, -0.0067], "giro": [0, 180, -4], "tam": 0.0095, "cor": "#2b1b08"}],
+    "detalhe": {"lado": [0, 0, -1], "texto": "Atrás, riscado a prego: DEVOLVE. E está comigo."}
+  },
+  "chave": {
+    "nome": "Chave pequena",
+    "modelo": "arquitetura/chave_pequena", "giro": [68, -18, 0],
+    "textos": [["p-pendulo", "É da gaveta do escritório. Continuo com ela, porque chave ninguém joga fora."], ["", "Some na palma da mão. De porta não é. De gaveta, talvez."]],
+    "papel": {"em": [0.0165, -0.0007, 0], "giro": [90, 0, 0], "tam": [0.0195, 0.0085], "cor": "#d9cba6"},
+    "escritos": [{"texto": "escrit", "em": [0.0165, -0.0012, 0], "giro": [90, 0, 0], "tam": 0.0066, "cor": "#24303c"}],
+    "detalhe": {"lado": [0, -1, 0], "texto": "Um resto de etiqueta: \"escrit\". O fim da palavra alguém raspou com a unha."}
+  },
+  "taca": {
+    "nome": "Taça inteira",
+    "vai": "taca-devolvida",
+    "modelo": "objetos/taca_avulsa", "vidro": true, "giro": [14, 0, 0],
+    "textos": [["", "A única que sobrou da caixa, sem um risco. Ando com ela no bolso como quem leva um ovo."]],
+    "escritos": [{"texto": "24", "em": [0, -0.0004, 0], "giro": [90, 0, 0], "tam": 0.034, "cor": "#9fb6ff"}],
+    "detalhe": {"lado": [0, -1, 0], "texto": "Um 24 a caneta, embaixo do pé. Alguém numerou taça por taça."}
+  },
+  "foto": {
+    "nome": "Foto da Helena",
+    "vai": "foto-agnes",
+    "modelo": "polaroide", "giro": [6, -16, 2],
+    "textos": [["noite>=1", "Sete pessoas e uma mancha. Ninguém comentou a mancha."], ["foto-sem", "Todo mundo, menos eu. Peguei da mesinha e ninguém deu falta. Da foto."], ["foto-tirou", "Dois graus torta. Eu também estou nela, só que do lado de cá."], ["", "Todo mundo nítido. O borrão com ombro sou eu."]],
+    "escritos": [{"texto": "Todo mundo!!", "em": [0, 0.018, -0.0009], "giro": [0, 180, 5], "tam": 0.019, "cor": "#5a2340"}, {"texto": "falta alguém?", "em": [0.004, -0.028, -0.0009], "giro": [0, 180, 2], "tam": 0.0125, "cor": "#5a2340"}],
+    "detalhe": {"lado": [0, 0, -1], "texto": "Letra da Helena. \"Todo mundo!!\" E embaixo, menor: \"falta alguém?\""}
+  },
+  "radio": {
+    "nome": "Rádio do Mauro",
+    "vem": "tem-radio",
+    "modelo": "objetos/radio_cinto", "giro": [6, 24, 0],
+    "textos": [["hora>=1363", "Chia como quem respira. Do outro lado ninguém responde."], ["", "Ele me deu um e ficou com o outro. Se ele não responder em vinte minutos, ninguém vai buscar. Palavras dele."]],
+    "papel": {"em": [0, 0.045, -0.0164], "giro": [0, 180, -2], "tam": [0.054, 0.015], "cor": "#d8c79c"},
+    "escritos": [{"texto": "SE CHIAR, BATE", "em": [0, 0.045, -0.0168], "giro": [0, 180, -2], "tam": 0.0098, "cor": "#23262b", "larg": 0.05}],
+    "detalhe": {"lado": [0, 0, -1], "texto": "Fita crepe, letra do Mauro: SE CHIAR, BATE. Bati. Chiou com mais vontade."}
+  },
+  "caneca": {
+    "nome": "Caneca com o meu nome",
+    "vem": "ganhou-caneca",
+    "modelo": "objetos/caneca_branca", "giro": [12, -8, 0],
+    "textos": [["", "Louça branca, meu nome pintado à mão. Hoje é o documento mais confiável que eu tenho."]],
+    "escritos": [{"texto": "{nome}", "em": [0, 0.045, 0.0414], "giro": [0, 0, 3], "tam": 0.023, "cor": "#9a3b32", "larg": 0.050, "curva": 0.0414}, {"texto": "3ª tentativa.\nFica, tinta!", "em": [0, 0.0014, 0], "giro": [90, 0, 0], "tam": 0.0115, "cor": "#5b5f66"}],
+    "detalhe": {"lado": [0, -1, 0], "texto": "A lápis, no fundo: \"3ª tentativa. Fica, tinta!\" Helena não aceita desaforo de caneca."}
+  },
+  "cartao": {
+    "nome": "Cartão da pousada",
+    "modelo": "objetos/cartao_avulso", "giro": [6, -20, 0],
+    "textos": [["", "Tem o número da Beatriz. Diz \"mande mensagem\", com cara de quem não vai responder."]],
+    "escritos": [{"texto": "Wi-Fi: não.", "em": [0, 0, -0.0006], "giro": [0, 180, 4], "tam": 0.014, "cor": "#28406b"}],
+    "detalhe": {"lado": [0, 0, -1], "texto": "No verso, a caneta: \"Wi-Fi: não.\" Com ponto final."}
+  },
+  "guardanapo": {
+    "nome": "Guardanapo da Lívia",
+    "vem": "corte !guardanapo-kaio", "vai": "guardanapo-kaio",
+    "modelo": "objetos/guardanapo", "giro": [8, -18, 4],
+    "textos": [["", "Três gotas de sangue, todas minhas. O corte já fechou. O guardanapo ficou, por educação."]],
+    "escritos": [{"texto": "vela\npilha\n24 taças\nmais taças", "em": [0, 0, -0.0062], "giro": [0, 180, 6], "tam": 0.0165, "cor": "#2c4a78"}],
+    "detalhe": {"lado": [0, 0, -1], "texto": "Atrás tem uma lista de compras da Lívia: vela, pilha, 24 taças. E, no fim, \"mais taças\"."}
+  },
+  "foto-vale": {
+    "nome": "Foto velha do vale",
+    "modelo": "objetos/foto_vale", "giro": [6, 16, -2],
+    "textos": [["", "O vale sem pousada nenhuma. Ficou anos nos perdidos, e ninguém voltou para buscar."]],
+    "escritos": [{"texto": "agosto de 91,\na torre ainda de pé", "em": [0, 0, -0.0007], "giro": [0, 180, 3], "tam": 0.0125, "cor": "#4b4335"}],
+    "detalhe": {"lado": [0, 0, -1], "texto": "\"Agosto de 91, a torre ainda de pé.\" É o vale do porta-retratos do salão.", "pista": "p-torre"}
+  },
+  "lanterna": {
+    "nome": "Lanterna",
+    "modelo": ["arquitetura/bateria_celular", "objetos/bateria"], "giro": [62, -20, 0],
+    "textos": [["", "Bateria nova no celular, e a lanterna voltou. Ilumina até onde eu tiver coragem."]]
+  },
+  "chave-deposito": {
+    "nome": "Chave do depósito",
+    "modelo": ["arquitetura/chave_deposito", "arquitetura/chave_pequena"], "giro": [68, -18, 0],
+    "textos": [["", "Etiqueta vermelha, para ninguém perder. Perderam."]]
+  },
+  "chave-03": {
+    "nome": "Chave do 03",
+    "modelo": "arquitetura/chave_pequena", "giro": [68, -18, 0],
+    "toco": {"em": [-0.041, 0.002, 0], "tam": [0.03, 0.007, 0.018], "cor": "#a9794a"},
+    "textos": [["", "Um toco de madeira com o 03 queimado a ferro. Kim tem a outra e já avisou que ronca pouco."]],
+    "escritos": [{"texto": "03", "em": [-0.041, 0.0057, 0], "giro": [-90, 0, 0], "tam": 0.0145, "cor": "#2b1b08"}]
+  },
+  "fita-06": {
+    "nome": "Pedaço de fita",
+    "modelo": "exterior/fita_pedaco", "giro": [10, -16, 0],
+    "textos": [["", "Amarela e preta, da porta do 06. Dizia \"não ultrapasse\". Agora diz metade."]]
+  },
+  "pe-de-cabra": {
+    "nome": "Pé de cabra",
+    "modelo": "trilha/pe_de_cabra", "giro": [62, -24, 12],
+    "textos": [["atalho-tapume", "Já fez o que tinha que fazer. Continuo levando, porque dá firmeza no braço."], ["", "Estava num bote, no lago. Quem pesca com isto não está atrás de peixe."]]
+  }
+}
