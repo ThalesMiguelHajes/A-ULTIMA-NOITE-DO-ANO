@@ -71,6 +71,7 @@ const FOTO := "user://foto.png"
 static var SOMBRAS := not OS.has_feature("mobile")      # cada luz com sombra desenha a sala mais seis vezes
 var mundo: Mundo
 var portas := {}
+var caminhos := CAMINHOS.duplicate()    # mais os de fora (Chales)
 var foto: ImageTexture                # a da Helena, tirada de verdade
 var _salas := {}                      # cômodo -> Node3D
 var _miudos := {}                     # cômodo -> o que não se vê do outro lado da porta
@@ -97,11 +98,12 @@ var _desde_camera := 9.0
 
 
 func _ready() -> void:
-	for n: String in CAMINHOS:
+	caminhos.merge(Chales.caminhos())
+	for n: String in caminhos:
 		_nomes.append(n)
-		_grafo.add_point(_nomes.size() - 1, CAMINHOS[n][0])
-	for n: String in CAMINHOS:
-		for v in CAMINHOS[n].slice(1):
+		_grafo.add_point(_nomes.size() - 1, caminhos[n][0])
+	for n: String in caminhos:
+		for v in caminhos[n].slice(1):
 			_grafo.connect_points(_nomes.find(n), _nomes.find(v))
 	_montar_salas()
 	_montar_portas()
@@ -117,8 +119,16 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- lugares e caminhos
 
+static func ao_ar_livre(p: Vector3) -> bool:
+	if Chales.qual(p) > 0:
+		return false
+	return p.z > 3.07 or p.x < -12.5 or p.x > 13.5 or p.z < -20.2 or (p.z < -14.2 and p.x < 7.2) or (p.z < -10.2 and p.x < 3.9)
+
+
 static func de(p: Vector3) -> String:
-	if p.z > 3.07:
+	if Chales.qual(p) > 0:
+		return "chale%d" % Chales.qual(p)
+	if ao_ar_livre(p):
 		return "fora"
 	if p.x > 4.0 and p.z < -14.07:
 		return "maquinas"
@@ -136,7 +146,7 @@ func rota(origem: Vector3, destino: String) -> Array:
 	var perto := -1
 	var melhor := INF
 	for i in _nomes.size():
-		var q: Vector3 = CAMINHOS[_nomes[i]][0]
+		var q: Vector3 = caminhos[_nomes[i]][0]
 		if de(q) == de(origem) and q.distance_to(origem) < melhor:
 			melhor = q.distance_to(origem)
 			perto = i
@@ -150,7 +160,7 @@ func rota_ate(origem: Vector3, alvo: Vector3) -> Array:
 	var nome := ""
 	var melhor := INF
 	for n: String in _nomes:
-		var q: Vector3 = CAMINHOS[n][0]
+		var q: Vector3 = caminhos[n][0]
 		if de(q) == de(alvo) and q.distance_to(alvo) < melhor:
 			melhor = q.distance_to(alvo)
 			nome = n
@@ -1070,11 +1080,11 @@ func _process(delta: float) -> void:
 		if _miudos[s][0].visible != perto:
 			for n: Node3D in _miudos[s]:
 				n.visible = perto
-	var na_frente := aqui == "fora" and j.z < 40.0
+	var na_frente := aqui == "fora" and j.z < 40.0 and j.x > -20.0
 	mundo.recepcao.visible = vistos.has("recepcao") or na_frente
 	for q: Pessoa in mundo.pessoas.values():
 		var onde := de(q.position)
-		q.desenhar(vistos.has(onde) or (na_frente and onde == "recepcao") or (onde == "fora" and q.position.distance_to(j) < 30.0))
+		q.desenhar(vistos.has(onde) or (na_frente and onde == "recepcao") or (onde == "fora" and q.position.distance_to(j) < 30.0) or mundo.chales.ve(onde))
 	if vistos.has("sala_estar"):
 		_fogo.light_energy = 1.45 + sin(_t * 9.0) * 0.10 + sin(_t * 23.0 + 1.0) * 0.08 + sin(_t * 3.1) * 0.10
 	_ponteiros()

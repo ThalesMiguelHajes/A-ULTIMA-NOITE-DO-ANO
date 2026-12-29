@@ -46,7 +46,7 @@ func _ready() -> void:
 		if f.ends_with(".gd"):
 			codigo += FileAccess.get_file_as_string("res://scripts/" + f)
 	var dados := FileAccess.get_file_as_string("res://dados/mundo.json")
-	for l in FileAccess.get_file_as_string("res://dados/noite1.txt").split("\n"):
+	for l in (FileAccess.get_file_as_string("res://dados/noite1.txt") + FileAccess.get_file_as_string("res://dados/chales.txt")).split("\n"):
 		if l.strip_edges().begins_with("!! "):
 			codigo += '"%s"' % l.strip_edges().substr(3)
 	for p: String in Estado.dados["pistas"]:

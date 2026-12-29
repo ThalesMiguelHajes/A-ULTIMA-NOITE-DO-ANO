@@ -125,6 +125,8 @@ func no_minuto(minuto: int) -> void:
 	visible = true
 	_vestir_da_hora()
 	_caminho = _caminho_da(rotina[e])
+	if rotina[e].has("pressa") or _pressa != 1.0 and not ocupada:
+		_pressa = rotina[e].get("pressa", 1.0)
 	_corpo.position.y = 0.0
 
 

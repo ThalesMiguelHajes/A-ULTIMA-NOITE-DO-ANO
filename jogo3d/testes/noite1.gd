@@ -178,7 +178,7 @@ func _integridade() -> void:
 				"fato": dados[p["id"]] = true
 				"pista": ok(Estado.dados["pistas"].has(p["id"]), "%s: pista %s existe" % [onde, p["id"]])
 				"vai": ok(r.cenas.has(p["id"]), "%s vai para %s" % [onde, p["id"]])
-				"faz": ok(mundo.noite1.has_method("faz_" + p["nome"]), "%s: @ %s existe" % [onde, p["nome"]])
+				"faz": ok(mundo.cenas.quem_faz(p["nome"]).has_method("faz_" + p["nome"]), "%s: @ %s existe" % [onde, p["nome"]])
 				"laco": ok(mundo.pessoas.has(p["quem"]) and p["n"] != 0, "%s: laço com %s" % [onde, p["quem"]])
 				"fala": ok(p["quem"] == "" or p["quem"] in nomes or mundo.pessoas.has(p["quem"].to_lower().replace("í", "i")), "%s: %s existe" % [onde, p["quem"]])
 				"escolha":
@@ -197,7 +197,7 @@ func _integridade() -> void:
 	for m in Noite1.FLUXO:
 		for s in m[2]:
 			usados[s[0]] = "fluxo"
-	for x in ["venceu-sinuca", "perdeu-sinuca", "largou-sinuca", "radio-ouviu", "isqueiro-achado", "foto-sem"]:
+	for x in ["venceu-sinuca", "perdeu-sinuca", "largou-sinuca", "radio-ouviu", "isqueiro-achado", "foto-sem"] + Chales.FATOS:
 		dados[x] = true
 	for u: String in usados:
 		for c in u.split(" ", false):

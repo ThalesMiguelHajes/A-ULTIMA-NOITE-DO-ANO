@@ -194,6 +194,9 @@ func _a_comecar() -> String:
 		return "impacto"
 	if _pode("conselho", 1391, 1420) and onde == "recepcao" and _perto("kim", 7.0):
 		return "conselho"
+	var c := mundo.chales.a_comecar(onde)
+	if c != "":
+		return c
 	if Estado.hora() >= 1437 and not Estado.fatos.has("cena:fim-noite"):
 		if onde == "maquinas" and _perto("livia", 9.0, false):
 			return "final-viga"

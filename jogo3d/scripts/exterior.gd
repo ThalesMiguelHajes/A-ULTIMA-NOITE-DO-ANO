@@ -65,8 +65,8 @@ func _montar() -> void:
 	add_child(_estrada_longe)
 	_prolongar_estrada()
 	# fim do trecho 1: cerca e mata fechada
-	for w in [[Vector3(-14.95, 1, 21), Vector3(0.4, 4, 32)], [Vector3(14.95, 1, 21), Vector3(0.4, 4, 32)],
-		[Vector3(0, 1, 35.6), Vector3(36, 4, 0.4)], [Vector3(-13.7, 1, 7.2), Vector3(2.4, 4, 0.4)], [Vector3(14.3, 1, 7.2), Vector3(1.6, 4, 0.4)],
+	for w in [[Vector3(-14.95, 1, 23.3), Vector3(0.4, 4, 27.4)], [Vector3(14.95, 1, 21), Vector3(0.4, 4, 32)],
+		[Vector3(0, 1, 35.6), Vector3(36, 4, 0.4)], [Vector3(-13.3, 1, 7.0), Vector3(1.6, 4, 0.4)], [Vector3(14.3, 1, 7.2), Vector3(1.6, 4, 0.4)],
 		[Vector3(-12.6, 1, 6.6), Vector3(0.2, 4, 1.2)], [Vector3(13.6, 1, 6.6), Vector3(0.2, 4, 1.2)]]:
 		Pecas.colisao(self, w[0], w[1])
 
@@ -90,6 +90,8 @@ func _montagem() -> void:
 		if nome == "banquinho":
 			continue                             # o da história fica onde Mauro senta
 		var lista: Array = d[nome].map(func(p): return _lugar(p))
+		if nome.begins_with("araucaria"):
+			lista = lista.filter(func(t): return not Chales.no_terreno(t.origin))
 		if nome == "cadeira_balanco":
 			lista = lista.filter(func(t): return t.origin.x < 8.0)
 		elif nome == "pinha":

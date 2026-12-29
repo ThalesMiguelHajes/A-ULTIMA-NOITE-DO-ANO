@@ -22,6 +22,7 @@ var sons := Sons.new()
 var recepcao: Recepcao
 var exterior: Exterior
 var comodos: Comodos
+var chales: Chales
 var celular: Node
 var cenas: Cenas
 var noite1: Noite1
@@ -55,6 +56,9 @@ func _ready() -> void:
 	exterior = Exterior.new()
 	exterior.mundo = self
 	add_child(exterior)
+	chales = Chales.new()
+	chales.mundo = self
+	add_child(chales)
 	_montar_pessoas()
 
 	jogador.position = CARRO + Vector3(0, 0.1, 5)
@@ -77,6 +81,7 @@ func _ready() -> void:
 	noite1.mundo = self
 	add_child(noite1)
 	noite1.montar()
+	chales.montar_gente()
 
 	jogador.usar.connect(func(): if not largar() and foco_id != "": usar(foco_id))
 	jogador.passou.connect(ui.adiantar)
@@ -173,8 +178,9 @@ func situar_tudo() -> void:
 	recepcao.situar(Estado.hora())
 	comodos.situar(Estado.hora())
 	noite1.situar(Estado.hora())
+	chales.situar(Estado.hora())
 	parar_chuva(false)
-	_dentro = 1.0 if jogador.global_position.z < 3.0 else 0.0
+	_dentro = 0.0 if Comodos.ao_ar_livre(jogador.global_position) else 1.0
 	_aplicar_clima(Estado.minuto)
 
 
@@ -184,6 +190,7 @@ func _minuto(m: int) -> void:
 	exterior.no_minuto(m)
 	recepcao.no_minuto(m)
 	comodos.no_minuto(m)
+	chales.no_minuto(m)
 	if m == Estado.FIM - 1:
 		sons.para("chuva_interior")          # 23h58: silêncio absoluto
 		parar_chuva(true)
@@ -412,16 +419,17 @@ func coberto(p: Vector3) -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_dentro = move_toward(_dentro, 1.0 if jogador.global_position.z < 3.0 else 0.0, delta * 1.2)
+	_dentro = move_toward(_dentro, 0.0 if Comodos.ao_ar_livre(jogador.global_position) else 1.0, delta * 1.2)
 	_aplicar_clima(Estado.minuto)
 	var p := jogador.global_position
-	exterior.zona(p.z < 2.9, p.z > 60.0)
-	recepcao.zona(p.z < 9.0 and (Comodos.de(p) in ["recepcao", "fora"] or comodos.perto_do_vao("recepcao")))
+	exterior.zona(not Comodos.ao_ar_livre(p) and Chales.qual(p) == 0, p.z > 60.0)
+	recepcao.zona(p.z < 9.0 and p.x > -16.0 and (Comodos.de(p) in ["recepcao", "fora"] or comodos.perto_do_vao("recepcao")))
 	var dentro := coberto(p)
 	_chuva.global_position = p + Vector3(0, 7.5, 0)
 	if dentro:                                   # de dentro, a chuva cai lá fora
 		_chuva.global_position.z = 15.5
-	sons.volume("chuva_interior", 2.0 if p.z < 3.0 else (9.0 if dentro else 13.0))
+	dentro = chales.chuva(p, _chuva) or dentro
+	sons.volume("chuva_interior", 2.0 if not Comodos.ao_ar_livre(p) else (9.0 if dentro else 13.0))
 	_lanterna.visible = celular != null and celular.get("lanterna_ligada") == true and jogando
 	if not jogando:
 		foco_id = ""
@@ -512,6 +520,8 @@ func _parede_no_meio(id: String, p: Vector3) -> bool:
 	if id == "porta":
 		return not Comodos.de(jogador.camera.global_position) in ["fora", "recepcao"]
 	var a := jogador.camera.global_position
+	if Chales.cuida(a, p):
+		return chales.parede(id, a, p)
 	var salas := [Comodos.de(a), Comodos.de(p)]
 	if "fora" in salas and salas[0] != salas[1]:
 		if not "recepcao" in salas or not recepcao.porta_aberta:
