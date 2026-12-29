@@ -57,7 +57,8 @@ func tem_todas(ids: Array) -> bool:
 ## Um fato desta noite. Fica também na lista de caminhos já vividos.
 func fato(id: String) -> void:
 	fatos[id] = true
-	feitos[id] = true
+	if not feitos.has(id):
+		feitos[id] = noites + 1                  # em que noite foi a primeira vez
 	mudou = true
 
 
@@ -67,11 +68,18 @@ func laco(quem: String, quanto: int) -> void:
 	laco_mudou.emit(quem, quanto)
 
 
-## "a !b kim>=2 noite=0": tudo tem de valer. Nome solto vale para fato, pista ou marca.
+## Aconteceu em alguma noite antes desta?
+func antes(id: String) -> bool:
+	return feitos.has(id) and (feitos[id] is bool or int(feitos[id]) <= noites)
+
+
+## "a !b kim>=2 noite=0 antes:x": tudo tem de valer. Nome solto vale para fato, pista ou marca.
 func vale(condicao: String) -> bool:
 	for c in condicao.split(" ", false):
 		var sim := true
-		if ">=" in c:
+		if "antes:" in c:
+			sim = antes(c.trim_prefix("!").trim_prefix("antes:")) != c.begins_with("!")
+		elif ">=" in c:
 			sim = _numero(c.get_slice(">=", 0)) >= int(c.get_slice(">=", 1))
 		elif "<" in c:
 			sim = _numero(c.get_slice("<", 0)) < int(c.get_slice("<", 1))

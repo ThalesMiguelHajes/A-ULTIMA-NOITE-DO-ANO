@@ -107,6 +107,9 @@ func _ready() -> void:
 			continue
 		if id in ["pegadas", "planta_antiga", "ir_embora"]:
 			continue                             # só existem em certas noites: vão nos testes delas
+		Estado.noites = 1 if id.begins_with("eco-") else 0      # o ar só treme da segunda noite em diante
+		if id == "eco-sala":
+			Estado.dar("eco")
 		var alvo := mundo.ponto_de(id)
 		var achou := false
 		for r in [1.0, 1.35, 1.65, 2.1, 2.5]:

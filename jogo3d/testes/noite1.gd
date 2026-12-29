@@ -178,7 +178,7 @@ func _integridade() -> void:
 				"fato": dados[p["id"]] = true
 				"pista": ok(Estado.dados["pistas"].has(p["id"]), "%s: pista %s existe" % [onde, p["id"]])
 				"vai": ok(r.cenas.has(p["id"]), "%s vai para %s" % [onde, p["id"]])
-				"faz": ok(mundo.noite1.has_method("faz_" + p["nome"]), "%s: @ %s existe" % [onde, p["nome"]])
+				"faz": ok(mundo.noite1.has_method("faz_" + p["nome"]) or mundo.noites.has_method("faz_" + p["nome"]), "%s: @ %s existe" % [onde, p["nome"]])
 				"laco": ok(mundo.pessoas.has(p["quem"]) and p["n"] != 0, "%s: laço com %s" % [onde, p["quem"]])
 				"fala": ok(p["quem"] == "" or p["quem"] in nomes or mundo.pessoas.has(p["quem"].to_lower().replace("í", "i")), "%s: %s existe" % [onde, p["quem"]])
 				"escolha":
@@ -194,15 +194,20 @@ func _integridade() -> void:
 	for id in r.cenas:
 		ver.call(r.cenas[id]["passos"], id, ver)
 		usados[r.cenas[id]["se"]] = id
-	for m in Noite1.FLUXO:
+	for m in Noite1.FLUXO + Noites.FLUXO:
 		for s in m[2]:
 			usados[s[0]] = "fluxo"
+	for q in mundo.pessoas:                      # o que as ações das outras noites anotam
+		dados["crente-" + q] = true
+		dados["medo-" + q] = true
+	for q in Noites.SABE.keys() + ["recado-ela", "recado-mauro", "recado-kim", "recado-mudo", "eco"]:
+		dados[q] = true
 	for x in ["venceu-sinuca", "perdeu-sinuca", "largou-sinuca", "radio-ouviu", "isqueiro-achado", "foto-sem"]:
 		dados[x] = true
 	for u: String in usados:
 		for c in u.split(" ", false):
 			if not (">=" in c or "<" in c or "=" in c):
-				var n := c.trim_prefix("!")
+				var n := c.trim_prefix("!").trim_prefix("antes:")
 				ok(dados.has(n) or n.begins_with("perto-") and mundo.pessoas.has(n.substr(6)) or n.begins_with("cena:") and r.cenas.has(n.substr(5)) or Estado.dados["pistas"].has(n), "%s: condição %s vem de algum lugar" % [usados[u], n])
 	ok(falhas == antes, "tudo que o roteiro cita existe")
 

@@ -25,6 +25,9 @@ var comodos: Comodos
 var celular: Node
 var cenas: Cenas
 var noite1: Noite1
+var noites: Noites                   # da segunda noite em diante
+var eco: Eco
+var taco: Taco
 var itens := {}                      # id -> {ponto: Callable, nome, verbo, usar, alcance, vale: Callable}
 var pessoas := {}
 var foco_id := ""
@@ -77,6 +80,18 @@ func _ready() -> void:
 	noite1.mundo = self
 	add_child(noite1)
 	noite1.montar()
+	noites = Noites.new()
+	noites.mundo = self
+	add_child(noites)
+	noites.montar()
+	eco = Eco.new()
+	eco.mundo = self
+	add_child(eco)
+	eco.montar()
+	taco = Taco.new()
+	taco.mundo = self
+	add_child(taco)
+	taco.montar()
 
 	jogador.usar.connect(func(): if not largar() and foco_id != "": usar(foco_id))
 	jogador.passou.connect(ui.adiantar)
@@ -173,6 +188,7 @@ func situar_tudo() -> void:
 	recepcao.situar(Estado.hora())
 	comodos.situar(Estado.hora())
 	noite1.situar(Estado.hora())
+	noites.situar(Estado.hora())
 	parar_chuva(false)
 	_dentro = 1.0 if jogador.global_position.z < 3.0 else 0.0
 	_aplicar_clima(Estado.minuto)
@@ -202,12 +218,12 @@ func _fim_da_noite() -> void:
 	cenas.cancelar()
 	await ui.escurecer(1.0, 0.25 if Estado.noites == 0 else 1.2).finished
 	await get_tree().create_timer(2.5).timeout
-	if Estado.noites == 0:                       # o caminho que esta noite teve
-		var f := Fluxo.new()
-		celular.visible = false
-		add_child(f)
-		await f.acabou
-		celular.visible = true
+	var f := Fluxo.new()                         # o caminho que esta noite teve
+	celular.visible = false
+	add_child(f)
+	await f.acabou
+	celular.visible = true
+	if Estado.noites == 0:
 		Estado._anotar("grupo", "outro", "Você não faz mais parte deste grupo.")
 	Estado.recomecar_noite()
 	sons.toca("chuva_interior")
@@ -301,7 +317,7 @@ func _montar_pessoas() -> void:
 		[1060, "f_carro", Vector3(6.6, c, 13.5), Vector3(-6, 0, 15)],
 		[1070, "r_frente", Vector3(-1.6, 0, 1.4), Vector3(0.5, 0, -1)],
 		[1090, "f_chales", null, null, some],
-		[1102, "j_oeste", Vector3(-10.85, 0, -7.0), Vector3(-8.9, 0, -7.2)],
+		[1102, "j_oeste", Vector3(-10.55, 0, -7.2), Vector3(-8.9, 0, -7.28)],
 		[1125, "s_lareira", Vector3(FILA[1], 0, FILA_Z), foto],
 		[1133, "s_lareira", Vector3(-8.6, 0, -2.5), Vector3(-7, 0, -2.4)],
 		[1178, "l_sul", Vector3(8.26, 0, 0.08), Vector3(8.26, 0, -2), {"parada": "sentado"}],

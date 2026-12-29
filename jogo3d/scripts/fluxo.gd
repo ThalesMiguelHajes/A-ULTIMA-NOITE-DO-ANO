@@ -6,7 +6,7 @@ extends CanvasLayer
 signal acabou
 
 const COL := 268.0
-var lista: Array = Noite1.FLUXO
+var lista: Array = Noite1.FLUXO if Noite1.vale() else Noites.FLUXO
 var _tela := Control.new()
 var _x := 0.0
 var _vel := 0.0
@@ -102,12 +102,14 @@ func _desenhar() -> void:
 		_tela.draw_string(f, Vector2(x, 122), m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(Cenas.AMBAR, 0.9 * aparece))
 		_tela.draw_string(f, Vector2(x, 148), m[1], HORIZONTAL_ALIGNMENT_LEFT, COL - 40, 23, Color(Cenas.CLARO, aparece))
 		var y := 172.0
+		var passo: float = (s.y - 118.0 - y) / m[2].size() if m[2].size() > 6 else 76.0      # muitas saídas: mais juntas
+		var letra := 18 if passo == 76.0 else 16
 		for k in m[2].size():
 			var eu: bool = k == qual
 			var sabe: bool = eu or conhecida(m, k)
 			total += 1
 			feitas += 1 if sabe else 0
-			var r := Rect2(x, y, COL - 46, 66)
+			var r := Rect2(x, y, COL - 46, passo - 10)
 			var sb := StyleBoxFlat.new()
 			sb.set_corner_radius_all(9)
 			sb.bg_color = Color("#3a2d17") if eu else Color("#141a20")
@@ -118,21 +120,21 @@ func _desenhar() -> void:
 			_tela.draw_style_box(sb, r)
 			if sabe:
 				var t: String = m[2][k][1]
-				var alt := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24, 18).y
-				_tela.draw_multiline_string(f, Vector2(x + 12, y + 33 - alt / 2 + f.get_ascent(18)), t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24, 18, 2, Color(Cenas.CLARO, (1.0 if eu else 0.5) * aparece))
+				var alt := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24, letra).y
+				_tela.draw_multiline_string(f, Vector2(x + 12, r.get_center().y - alt / 2 + f.get_ascent(letra)), t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24, letra, 2, Color(Cenas.CLARO, (1.0 if eu else 0.5) * aparece))
 			else:                                    # um cadeado
 				var c := r.get_center()
 				_tela.draw_arc(c + Vector2(0, -5), 7, PI, TAU, 14, Color(Cenas.CLARO, 0.28 * aparece), 3, true)
 				_tela.draw_rect(Rect2(c + Vector2(-10, -5), Vector2(20, 15)), Color(Cenas.CLARO, 0.28 * aparece))
 			if eu:
-				var entra := Vector2(x, y + 33)
+				var entra := Vector2(x, r.get_center().y)
 				if antes != Vector2.INF:
 					var meio := (antes.x + entra.x) / 2
 					_tela.draw_polyline([antes, Vector2(meio, antes.y), Vector2(meio, entra.y), entra], Color(Cenas.AMBAR, 0.8 * aparece), 3, true)
-				antes = Vector2(r.end.x, y + 33)
-			y += 76
+				antes = Vector2(r.end.x, r.get_center().y)
+			y += passo
 	_tela.draw_rect(Rect2(0, 0, s.x, 84), Color("#0a0d11"))
-	_tela.draw_string(f, Vector2(70, 56), "A primeira noite", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Cenas.CLARO)
+	_tela.draw_string(f, Vector2(70, 56), Noites.titulo(), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Cenas.CLARO)
 	var conta := "%d de %d caminhos" % [feitas, total]
 	_tela.draw_string(f, Vector2(s.x - 110 - f.get_string_size(conta, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, 54), conta, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(Cenas.CLARO, 0.65))
 	_tela.draw_rect(Rect2(0, s.y - 118, s.x, 118), Color(0.04, 0.05, 0.067, 0.94))

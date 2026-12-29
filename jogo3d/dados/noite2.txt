@@ -59,7 +59,7 @@ senao
 			Lívia: Dez metros até a recepção. Torce por mim.
 			& livia +1
 	senao
-		. Ela tropeça onde sempre tropeça. E segura. Desta vez, sem ninguém ajudar.
+		. Ela tropeça e a caixa vai. E ela segura. Sem ninguém ajudar.
 		! tacas-salvas
 		@ tacas inteiras
 		. Fica olhando para as próprias mãos.
@@ -349,6 +349,14 @@ Kaio: O que a gente faz com isso?
 	Kaio: Isso eu ia fazer de qualquer jeito.
 -~ Eu ainda não sei.
 	Kaio: Honesto. Põe aí: "não sabe".
+
+== kaio-2-corredor | kaio | 22h46-23h40 | kaio-foi
+Kaio: Eu fiquei no corredor. A luz caiu às 22h43 e eu acendi o celular.
+Kaio: A porta de metal não abriu. Ninguém passou por mim.
+Kaio: Entrei. O rádio tava na bancada. O Mauro, não.
+. Ele mostra o guardanapo. Tem um desenho do corredor, com medidas.
+Kaio: Não tem outra saída. Eu medi.
+& kaio +1
 
 # ------------------------------------------------------------ LEROY: AS TRÊS NOTAS
 
@@ -768,7 +776,7 @@ se antes:prometi-contar
 	Lívia: Oi! Posso ajudar? …Por que eu acho que você tem uma coisa pra me contar?
 	& livia +2
 senao
-	se antes:livia-fofoca
+	se antes:livia-seis
 		Lívia: Oi! Toalha? Lenha? …Eu ia oferecer fofoca. Pra hóspede que eu nem conheço!
 	senao
 		Lívia: Oi! Você é a linha seis, né? Precisa de alguma coisa?
@@ -1106,6 +1114,7 @@ se !sabe-rodada
 > jantar-outra-luz
 
 == jantar-outra-luz
+@ hora 20h12
 @ olha helena
 se mesa-um
 	Helena: Quem é você?
@@ -1272,6 +1281,9 @@ se noite=1
 	. O escuro, a vela que ninguém acha, a Lívia olhando para a porta do salão. Eu sei a próxima frase.
 senao
 	. A Lívia já está virada para a porta. Todo o resto muda um pouco. Isto, não.
+se livia-avisada
+	Lívia: Você falou que a luz ia acabar. Você falou.
+	& livia +1
 ? 13
 - "É só até o fim do corredor." (Dizer junto com ela)
 	Lívia: É só até o fim do…
@@ -1322,8 +1334,12 @@ senao
 			Beatriz: Não faço ideia.
 			. Ela mente muito mal. Hoje, tudo bem.
 	senao
-		Lívia: Apagou na hora que você falou. Eu prometi, eu fico.
-. É a primeira vez que ela não vai.
+		se livia-prometeu
+			Lívia: Apagou na hora que você falou. Eu prometi, eu fico.
+		senao
+			Lívia: O Kim não sai da frente da porta. Diz que tá me contando uma história. É a pior história do mundo.
+se !antes:livia-fica
+	. É a primeira vez que ela não vai.
 
 == livia-fica-outra | livia | 22h50-23h56 | livia-fica | sempre
 se mauro-fica
@@ -1352,10 +1368,16 @@ se perto-agnes crente-agnes
 
 == conselho-outra
 @ olha kim
-Kim: Tá. Faltam quarenta e sete minutos, é isso?
-se crente-kaio perto-kaio
-	@ olha kaio
-	Kaio: Quarenta e seis. Você demorou pra falar.
+se hora<1393
+	Kim: Tá. Faltam quarenta e sete minutos, é isso?
+	se crente-kaio perto-kaio
+		@ olha kaio
+		Kaio: Quarenta e seis. Você demorou pra falar.
+senao
+	Kim: Tá. Quanto falta?
+	se crente-kaio perto-kaio
+		@ olha kaio
+		Kaio: Menos do que quando você perguntou.
 se crente-agnes perto-agnes
 	@ olha agnes
 	Agnes: Fugir não adianta. {nome} já foi e voltou. Então onde é que a gente fica?
@@ -1405,6 +1427,9 @@ se perto-caio crente-caio
 se perto-gustavo crente-gustavo
 	@ olha gustavo
 	Gustavo: {nome}. Pronto, agora você me deve uma piada.
+se kaio-conta perto-kaio
+	@ olha kaio
+	Kaio: Um minuto. Eu disse que ia contar. Não disse que ia gostar.
 @ silencio
 . 23h58. A chuva para. As vozes ainda estão no ar quando o som acaba.
 ! final-nome
@@ -1418,6 +1443,9 @@ senao
 se perto-helena
 	@ olha helena
 	Helena: Você quer um cobertor? Tem um sobrando. Tem sempre um sobrando.
+se leroy-agnes perto-leroy perto-agnes
+	@ olha leroy
+	. Leroy não saiu do lado da Agnes. Ela finge que não reparou. Está segurando a manga dele.
 @ silencio
 . 23h58. A chuva para. O fogo se mexe sem fazer barulho.
 se perto-kim

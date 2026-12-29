@@ -30,6 +30,8 @@ var _t := randf() * 10.0
 var _base_y := 0.0
 var carga: Node3D                     # o que leva nas mãos
 var _pega := Transform3D.IDENTITY     # onde a carga está, ou estava, em relação ao corpo
+var maos_em := {}                     # "_d"/"_e" -> ponto do mundo em que essa mão segura algo que não é carga (o taco)
+var _pontos := {}
 var _firmeza := 0.0                  # 1 = braços na carga; volta a 0 aos poucos quando larga
 var posando := Vector3.INF            # numa foto: o corpo fica virado para cá, mesmo que a cabeça vire para alguém
 var curvado := 0.0                    # 1 = dobrado para a frente, juntando algo do chão
@@ -203,11 +205,14 @@ func _firmar() -> void:
 ## Cada braço dobra no cotovelo para a mão chegar no lado da caixa.
 func _segurar_carga() -> void:
 	for l in [["_d", -1.0], ["_e", 1.0]]:
+		var solto := carga == null and not _pontos.is_empty()
+		if solto and not _pontos.has(l[0]):
+			continue
 		var o := [_osso.find_bone("braco" + l[0]), _osso.find_bone("antebraco" + l[0]), _osso.find_bone("mao" + l[0])]
 		if -1 in o:
 			return
 		var para_osso := _osso.global_transform.affine_inverse()
-		var mao: Vector3 = para_osso * (global_transform * _pega * (_maos * Vector3(l[1], 1, 1)))
+		var mao: Vector3 = para_osso * (_pontos[l[0]] if solto else global_transform * _pega * (_maos * Vector3(l[1], 1, 1)))
 		var fora := (para_osso.basis * (global_basis * Vector3(l[1] * 0.7, -1.0, -0.5))).normalized()
 		var ombro := _osso.get_bone_global_pose(o[0]).origin
 		var a := _osso.get_bone_rest(o[1]).origin.length()
@@ -363,7 +368,9 @@ func _process(delta: float) -> void:
 	if carga:
 		_firmar()
 	else:
-		_firmeza = move_toward(_firmeza, 0.0, delta * 2.0)
+		_firmeza = move_toward(_firmeza, 0.0 if maos_em.is_empty() else 1.0, delta * 2.0)
+		if not maos_em.is_empty() or _firmeza == 0.0:
+			_pontos = maos_em
 	if andando():
 		var d: Vector3 = _caminho[0] - position
 		var passo := PASSO * _pressa * delta

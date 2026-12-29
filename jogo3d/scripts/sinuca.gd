@@ -27,6 +27,7 @@ const PONTOS := 60
 ## Por onde o Gustavo anda em volta da mesa, e até onde a câmera pode recuar sem encostar em ninguém.
 const ANEL := Vector2(1.66, 1.09)
 const FORA := Vector2(2.32, 1.76)
+const PERTO := Vector2(1.56, 0.99)            # encostado na mesa, para alcançar a branca
 
 enum { PARADA, MIRA, BATENDO, ROLANDO, PENSA, FIM, SAINDO }
 
@@ -147,6 +148,8 @@ func _montar() -> void:
 	_gustavo = mundo.pessoas.get("gustavo")
 	if _gustavo:
 		_receber(_gustavo)
+		mundo.taco.da_partida = true
+		mundo.taco.descansar()
 		if not _gustavo.visible or Comodos.de(_gustavo.position) != "jogos":
 			_gustavo.position = Vector3(-10.85, 0, -7.0)
 			_gustavo.visible = true
@@ -187,6 +190,7 @@ func _montar() -> void:
 
 func _desmontar() -> void:
 	estado = PARADA
+	mundo.taco.da_partida = false
 	set_process(false)
 	set_process_input(false)
 	_dedos.clear()
@@ -545,7 +549,7 @@ func _escolher() -> void:
 	var atras := fis.p[0]
 	while absf(atras.x) < ANEL.x and absf(atras.y) < ANEL.y:
 		atras -= d * 0.02
-	var lugar := _do_anel(_no_anel(atras + d.orthogonal() * 0.3))      # o taco passa pela mão direita
+	var lugar := _do_anel(_no_anel(atras - d.orthogonal() * 0.18)) * PERTO / ANEL      # o taco passa pela mão direita
 	_andar_ate(_dar_a_volta(_na_mesa(_gustavo.position), lugar), 2.1)
 
 
@@ -600,7 +604,7 @@ func _process(delta: float) -> void:
 		PENSA:
 			# anda, pensa um instante, puxa o taco e bate
 			var pronto := _gustavo == null or not _gustavo.andando()
-			if (_t > 1.3 and pronto) or _t > 2.9:
+			if _t > 1.3 and pronto and (_gustavo == null or mundo.taco.pronto()) or _t > 4.2:
 				estado = BATENDO
 				_t = 0.0
 				_recuo_de = 0.0
@@ -685,7 +689,10 @@ func _por_bolas(andou: float) -> void:
 func _por_taco() -> void:
 	var guardou := 1.0 if estado != ROLANDO else 1.0 - smoothstep(0.25, 0.5, _t)
 	_taco.visible = guardou > 0.0 and estado in [MIRA, BATENDO, ROLANDO, PENSA] and not (estado == PENSA and _t < 0.9)
-	if not _taco.visible:
+	var dele := _gustavo != null and vez == 1    # o taco dele é outro, e está nas mãos dele
+	_taco.visible = _taco.visible and not dele
+	if not (_taco.visible or dele):
+		mundo.taco.descansar()
 		return
 	var d := Vector2.from_angle(angulo)
 	# mais inclinado quando a branca está colada na tabela, para o cabo passar por cima
@@ -697,6 +704,12 @@ func _por_taco() -> void:
 		tras = Fisica.R - 0.05 * smoothstep(0.0, 0.08, _t) + 0.4 * smoothstep(0.15, 0.5, _t)
 	var eixo := Vector3(d.x * cos(sobe), -sin(sobe), d.y * cos(sobe))
 	var ponta := Vector3(o.x, PANO + Fisica.R + 0.004, o.y) - eixo * tras
+	if dele:
+		if estado == PENSA or estado == BATENDO or estado == ROLANDO and _t < 0.9:
+			mundo.taco.mirar(_raiz.global_transform * ponta, _raiz.global_basis * eixo)
+		else:
+			mundo.taco.descansar()
+		return
 	_taco.basis = _base_do_taco(eixo)
 	_taco.position = ponta - eixo * TACO_COMPRIDO - _taco.basis.y * float(_taco.get_meta("eixo", 0.0))
 

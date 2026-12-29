@@ -171,6 +171,8 @@ func _montar_objetos() -> void:
 		if Noite1.vale():
 			m.noite1.conversar("beatriz")
 			return
+		if (Estado.tem("p-invisivel") or Estado.hora() >= 1075) and m.noites.conversar("beatriz"):
+			return
 		if Comodos.de(m.pessoas["beatriz"].position) == "recepcao":
 			m.pensa("Falei na cara dela. Ela continuou digitando, sem errar uma tecla." if energia else "Falei na cara dela, no escuro. Ela só olhou o relógio do pulso.", "p-invisivel")
 		else:

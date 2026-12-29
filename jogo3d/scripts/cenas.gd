@@ -58,7 +58,7 @@ func _ready() -> void:
 func conversa_de(quem: String) -> String:
 	for id: String in roteiro.ordem:
 		var c: Dictionary = roteiro.cenas[id]
-		if c["quem"] == quem and Estado.hora() >= c["de"] and Estado.hora() < c["ate"] and (c["sempre"] or not Estado.fatos.has("cena:" + id)) and Estado.vale(c["se"]):
+		if c["quem"] == quem and c.has("outra") == (Estado.noites > 0) and Estado.hora() >= c["de"] and Estado.hora() < c["ate"] and (c["sempre"] or not Estado.fatos.has("cena:" + id)) and Estado.vale(c["se"]):
 			return id
 	return ""
 
@@ -152,7 +152,7 @@ func _passos(lista: Array, vez: int) -> String:
 				if Estado.dar(p["id"]):
 					mundo.sons.toca("ideia")
 			"laco": Estado.laco(p["quem"], p["n"])
-			"faz": await acoes.call("faz_" + p["nome"], p["args"])
+			"faz": await (acoes if acoes.has_method("faz_" + p["nome"]) else mundo.noites).call("faz_" + p["nome"], p["args"])
 			"se": r = await _passos(p["sim"] if Estado.vale(p["se"]) else p["nao"], vez)
 			"acao": r = await _passos(p["sim"] if await agir(p["lista"]) else p["nao"], vez)
 			"escolha": r = await _escolher(p, vez)

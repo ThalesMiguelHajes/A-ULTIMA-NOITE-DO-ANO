@@ -149,6 +149,8 @@ func _ready() -> void:
 	ok(chegou, "Lívia chega andando à casa de máquinas às %s" % Estado.hora_texto())
 	hora(1393, 1)
 	ok(Comodos.de(mundo.pessoas["beatriz"].position) == "servico", "Beatriz no corredor às 23h13")
+	while mundo.cenas.ocupada():                 # as três batidas das 23h06
+		await get_tree().process_frame
 	hora(1436.8, 1)
 	await espera(1.5)
 	ok(Estado.tem("p-ultimo"), "23h57: a viga estala")

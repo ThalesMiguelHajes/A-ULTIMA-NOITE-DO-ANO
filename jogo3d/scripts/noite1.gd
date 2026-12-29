@@ -76,6 +76,7 @@ var mundo: Mundo
 var carro: Abertura                  # enquanto estamos nele
 var _arvore: Node3D
 var _seguindo: Pessoa
+var _noite_dele := 0                 # ninguém segue você de uma noite para a outra
 var _passou := {}                    # pessoa -> quantas falas de passagem ela já disse
 var _desde := 0.0
 var _folga := 0.0
@@ -279,7 +280,7 @@ func _seguir() -> void:
 	if not _seguindo or not mundo.jogando or mundo.cenas.ativa != "":
 		return
 	var j := mundo.jogador.position
-	if not vale() or Estado.hora() >= 1438:
+	if _noite_dele != Estado.noites or Estado.hora() >= 1438:
 		_seguindo.ocupada = false
 		_seguindo = null
 		return
@@ -402,6 +403,7 @@ func faz_apagao3(_a: Array) -> void:
 func faz_segue(a: Array) -> void:
 	if a[0] == "kim":
 		_seguindo = mundo.pessoas["kim"]
+		_noite_dele = Estado.noites
 
 
 func faz_carro_espera(_a: Array) -> void:
@@ -658,7 +660,7 @@ func situar(minuto: int) -> void:
 	_arvore.visible = minuto >= 1337
 	_arvore.rotation.y = 1.1 if Estado.fatos.has("arvore-fora") else 0.12
 	_arvore.position.x = 5.0 if Estado.fatos.has("arvore-fora") else 0.0
-	if _seguindo and not vale():
+	if _seguindo and _noite_dele != Estado.noites:
 		_seguindo = null
 	if _farol and mundo.cenas.ativa == "":
 		_farol.queue_free()

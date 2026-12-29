@@ -151,7 +151,7 @@ func _olhar_medidor() -> void:
 
 
 func _tocar_radio() -> void:
-	if Estado.hora() >= Comodos.QUEDA and not Estado.tem("p-sumiu"):
+	if Estado.hora() >= Comodos.QUEDA and not Estado.tem("p-sumiu") and not Estado.fatos.has("mauro-fica"):
 		mundo.pensa("O rádio do Mauro, largado na bancada. Ele não larga este rádio nem para comer.", "p-sumiu")
 		return
 	mundo.sons.toca("radio_chiado")
@@ -182,7 +182,7 @@ func no_minuto(minuto: int) -> void:
 			_piscar()
 		Comodos.QUEDA:
 			_ligar(false)
-			if aqui == "maquinas" and Estado.noites > 0:
+			if aqui == "maquinas" and Estado.noites > 0 and not Estado.fatos.has("mauro-fica"):
 				_mauro_sumiu()
 			if Estado.noites > 2:                    # na quarta noite ele volta sozinho
 				await get_tree().create_timer(6.0).timeout
@@ -192,10 +192,7 @@ func no_minuto(minuto: int) -> void:
 			var livia: Pessoa = mundo.pessoas["livia"]
 			if aqui == "maquinas" and livia.visible and Comodos.de(livia.position) == "maquinas":
 				mundo.sons.toca("viga_range")
-				if Noite1.vale():                    # na primeira noite, a cena final começa agora e fala por si
-					comodos._achar("p-ultimo")
-				else:
-					mundo.pensa("A viga estalou. A Lívia está bem embaixo dela.", "p-ultimo")
+				comodos._achar("p-ultimo")           # a cena final começa agora e fala por si
 
 
 func _mauro_sumiu() -> void:

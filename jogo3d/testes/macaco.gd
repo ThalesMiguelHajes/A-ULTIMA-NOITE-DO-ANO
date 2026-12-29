@@ -50,6 +50,12 @@ func _ready() -> void:
 	Estado.salvar_ligado = false
 	Estado.recomecar_do_zero()
 	await novo()
+	if arg("noite", 0) > 0:                      # começa de uma noite em que ninguém lembra de você
+		Estado.nome = "Téo"
+		Estado.dar("eco")
+		Estado.noites = int(arg("noite", 0)) - 1
+		Estado.recomecar_noite()
+		mundo.situar_tudo()
 	var fim := Time.get_ticks_msec() + arg("seg", 45) * 1000.0
 	var quadros := 0
 	var mem := []

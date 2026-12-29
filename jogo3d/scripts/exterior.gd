@@ -247,6 +247,8 @@ func _falar_com(id: String) -> void:
 	if Noite1.vale():
 		mundo.noite1.conversar(id)
 		return
+	if mundo.noites.conversar(id):
+		return
 	var escuro := Estado.hora() >= 1363
 	var antes := "Ontem" if Estado.noites == 1 else "Na primeira noite"
 	match id:
@@ -390,9 +392,9 @@ func _process(delta: float) -> void:
 	var l: Pessoa = mundo.pessoas.get("livia")
 	if l == null or l.carga == null:
 		return
-	var na_cena := mundo.cenas.ativa == "tacas" and not Estado.fatos.has("tacas-salvas")
+	var na_cena := mundo.cenas.ativa in ["tacas", "tacas-outra"] and not Estado.fatos.has("tacas-salvas")
 	l.balanco = move_toward(l.balanco, 1.0 if na_cena else 0.0, delta * (0.35 if na_cena else 1.5))
-	if Estado.fatos.has("tacas-salvas") and (mundo.cenas.ativa == "checkin" or not l.andando() and not l.conversando and l.position.distance_to(Vector3(2.7, l.position.y, -0.5)) < 0.4):
+	if Estado.fatos.has("tacas-salvas") and (mundo.cenas.ativa in ["checkin", "hospede"] or not l.andando() and not l.conversando and l.position.distance_to(Vector3(2.7, l.position.y, -0.5)) < 0.4):
 		_na_mao(false)
 		_queda = create_tween().set_trans(Tween.TRANS_SINE).set_parallel()
 		_queda.tween_property(_caixa, "position", PERTO_DO_BALCAO, 0.8)
@@ -401,7 +403,7 @@ func _process(delta: float) -> void:
 
 func no_minuto(minuto: int) -> void:
 	if minuto == 1063:
-		if not Estado.fatos.has("cena:tacas"):
+		if not Estado.fatos.has("cena:tacas") and not Estado.fatos.has("cena:tacas-outra"):
 			quebrar_tacas()
 	elif minuto == 1077:
 		if not Estado.fatos.has("tacas-salvas"):

@@ -1016,7 +1016,7 @@ func no_minuto(minuto: int) -> void:
 		QUEDA:
 			_energia(false)
 	for c: Dictionary in Estado.dados["cenas"]:
-		if int(c["as"]) == minuto and Estado.vale(c.get("se", "")) and _presentes(c["falas"]) and Estado.noites >= int(c.get("desde", 0)) and Estado.noites <= int(c.get("ultima", 999)) and de(mundo.jogador.position) == c["onde"]:
+		if int(c["as"]) == minuto and not mundo.cenas.ocupada() and Estado.vale(c.get("se", "")) and _presentes(c["falas"]) and Estado.noites >= int(c.get("desde", 0)) and Estado.noites <= int(c.get("ultima", 999)) and de(mundo.jogador.position) == c["onde"]:
 			mundo.ui.falar(c["falas"])
 
 
