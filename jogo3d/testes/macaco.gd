@@ -61,7 +61,7 @@ func _ready() -> void:
 		if Estado.noites != noite:
 			noite = Estado.noites
 			mem.append(OS.get_static_memory_usage() / 1048576.0)
-			nos.append(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+			nos.append(Performance.get_monitor(Performance.OBJECT_NODE_COUNT) - mundo.celular.find_children("*", "", true, false).size())      # a tela aberta no celular não conta
 		var j := mundo.jogador
 		if j.position.y < -3.0 or absf(j.position.x) > 40.0 and mundo.jogando:
 			ok(false, "saiu do mundo em %s às %s" % [j.position, Estado.hora_texto()])

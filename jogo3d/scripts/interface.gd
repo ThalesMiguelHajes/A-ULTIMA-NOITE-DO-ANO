@@ -436,6 +436,7 @@ func _creditos() -> void:
 func _sair() -> void:
 	mundo.guardar()
 	Estado.anotar_sessao(false)
+	Estado.passo("")
 	get_tree().quit()
 
 
@@ -481,6 +482,7 @@ func _fechar_menu() -> void:
 func _notification(o: int) -> void:
 	# saiu do app: a noite espera
 	if o == NOTIFICATION_APPLICATION_PAUSED and mundo:
+		Estado.passo("")
 		mundo.guardar()
 		Estado.anotar_sessao(false)
 		if mundo.jogando:

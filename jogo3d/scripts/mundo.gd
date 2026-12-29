@@ -33,7 +33,7 @@ var jogando := false                 # fora da abertura, do menu e do recomeço
 
 var _env := Environment.new()
 var _ceu := DirectionalLight3D.new()
-var _chuva := GPUParticles3D.new()
+var _chuva := CPUParticles3D.new()           # pela placa de vídeo, fecha o jogo em alguns celulares
 var _lanterna := SpotLight3D.new()
 var _lugar := ""
 var _dentro := 0.0                   # 0 fora, 1 dentro da casa: menos luz do céu e neblina
@@ -133,6 +133,14 @@ func _continuar() -> void:
 func guardar() -> void:
 	if jogando:
 		Estado.guardar(jogador.position, jogador.rotation.y)
+
+
+## Os primeiros segundos desenhados são onde um celular incompatível fecha: anota até onde chegou.
+var _marcos := [[0.0, "desenhar o primeiro quadro"], [0.5, "abertura, primeiros segundos"], [8.0, "abertura, 8 segundos"], [25.0, ""]]
+
+func _anotar_comeco() -> void:
+	while not _marcos.is_empty() and _t >= _marcos[0][0]:
+		Estado.passo(_marcos.pop_front()[1])
 
 
 func _guardar_sempre(delta: float) -> void:
@@ -363,14 +371,13 @@ func _montar_clima() -> void:
 	_ceu.light_color = Color("#b9c8dc")
 	add_child(_ceu)
 
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(9, 0.5, 9)
-	pm.direction = Vector3(0.08, -1, 0)
-	pm.spread = 2.0
-	pm.initial_velocity_min = 11.0
-	pm.initial_velocity_max = 14.0
-	pm.gravity = Vector3.ZERO
+	_chuva.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_chuva.emission_box_extents = Vector3(9, 0.5, 9)
+	_chuva.direction = Vector3(0.08, -1, 0)
+	_chuva.spread = 2.0
+	_chuva.initial_velocity_min = 11.0
+	_chuva.initial_velocity_max = 14.0
+	_chuva.gravity = Vector3.ZERO
 	var q := QuadMesh.new()
 	q.size = Vector2(0.012, 0.42)
 	var qm := StandardMaterial3D.new()
@@ -379,9 +386,8 @@ func _montar_clima() -> void:
 	qm.albedo_color = Color(0.75, 0.82, 0.92, 0.22)
 	qm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	q.material = qm
-	_chuva.process_material = pm
-	_chuva.draw_pass_1 = q
-	_chuva.amount = 500
+	_chuva.mesh = q
+	_chuva.amount = 200 if Estado.leve else 500
 	_chuva.lifetime = 0.75
 	_chuva.visibility_aabb = AABB(Vector3(-12, -12, -12), Vector3(24, 24, 24))
 	add_child(_chuva)
@@ -417,6 +423,7 @@ func coberto(p: Vector3) -> bool:
 # ---------------------------------------------------------------- a cada quadro
 
 func _process(delta: float) -> void:
+	_anotar_comeco()
 	_t += delta
 	_dentro = move_toward(_dentro, 1.0 if jogador.global_position.z < 3.0 else 0.0, delta * 1.2)
 	_aplicar_clima(Estado.minuto)

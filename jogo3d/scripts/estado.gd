@@ -38,10 +38,28 @@ var feitos := {}                             # caminhos já vividos em qualquer 
 var queda := ""                              # como terminou a última vez, se o jogo fechou sozinho
 
 
+var parou_em := ""                           # em que ponto do começo o jogo fechou sozinho da última vez
+var leve := false                            # celular que não aguentou: menos chuva, 30 quadros por segundo
+
+const PASSO := "user://comeco.txt"
+
+## Anota em que ponto do começo o jogo está, direto no disco. "" = passou do começo, ou saiu por bem.
+func passo(onde: String) -> void:
+	if salvar_ligado and OS.has_feature("mobile"):
+		var f := FileAccess.open(PASSO, FileAccess.WRITE)
+		if f:
+			f.store_string(onde)
+			f.close()
+
+
 func _ready() -> void:
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://dados/mundo.json"))
 	_ler_sessao()
 	_ler_opcoes()
+	if FileAccess.file_exists(PASSO):
+		parou_em = FileAccess.get_file_as_string(PASSO)
+	if leve:
+		Engine.max_fps = 30
 
 
 func tem(id: String) -> bool:
@@ -299,6 +317,7 @@ func guardar_opcoes() -> void:
 	if salvar_ligado:
 		var c := ConfigFile.new()
 		c.set_value("texto", "ritmo", ritmo)
+		c.set_value("video", "leve", leve)
 		c.save(OPCOES)
 
 
@@ -306,6 +325,7 @@ func _ler_opcoes() -> void:
 	var c := ConfigFile.new()
 	if c.load(OPCOES) == OK:
 		ritmo = clampi(int(c.get_value("texto", "ritmo", 0)), 0, 2)
+		leve = bool(c.get_value("video", "leve", false))
 
 
 func recomecar_do_zero() -> void:

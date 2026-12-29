@@ -426,7 +426,7 @@ func _estudio() -> SubViewport:
 	var v := SubViewport.new()
 	v.own_world_3d = true
 	v.transparent_bg = true
-	v.msaa_3d = Viewport.MSAA_4X
+	v.msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") else Viewport.MSAA_4X      # há celulares que fecham com ele
 	v.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var amb := Environment.new()
 	amb.background_mode = Environment.BG_CLEAR_COLOR
@@ -668,7 +668,6 @@ static func _embrulho() -> Node3D:
 func _fotinho(id: String) -> Texture2D:
 	if not _fotinhos.has(id):
 		var v := _estudio()
-		v.msaa_3d = Viewport.MSAA_4X
 		v.size = Vector2i(224, 160)
 		(v.get_node("camera") as Camera3D).position.z = 2.35
 		v.get_node("eixo").add_child(modelo(id))
