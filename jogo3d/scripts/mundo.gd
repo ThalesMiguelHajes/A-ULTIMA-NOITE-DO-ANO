@@ -363,6 +363,7 @@ func _montar_clima() -> void:
 	_env.background_mode = Environment.BG_COLOR
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED      # em Vulkan, o céu azularia o chão dentro de casa
 	_env.fog_enabled = true
 	var we := WorldEnvironment.new()
 	we.environment = _env
